@@ -44,7 +44,7 @@ test('dist-wallpaper/index.html is file:// safe with no type="module" scripts an
   assert.match(wallpaperCss, /--we-glass-float-scrim:/);
   assert.match(wallpaperCss, /--we-glass-pocket-bg:/);
   assert.equal(wallpaperCss.includes('rgba(6, 11, 22, 0.90)'), false);
-  assert.doesNotMatch(wallpaperCss, /\.desktop-launcher-drawer\s*\{[^}]*backdrop-filter:\s*blur\(/i);
+  assert.match(wallpaperCss, /\.desktop-launcher-drawer\s*\{[^}]*backdrop-filter:\s*blur\(/i);
   assert.equal(wallpaperCss.includes('clip-path: inset(0 round 22px)'), false);
   assert.match(wallpaperBundle, /__weCustomRenderNewsCards/);
   assert.match(wallpaperBundle, /__weLoadEnglishNewsCategory/);

@@ -78,9 +78,9 @@ function transformForWallpaper(code, relPath) {
     );
   }
 
-  // Keep logical world grid (pw, ph) at PIXEL_SCALE = 3 so creatures never shrink or slow down,
-  // while scaling hardware canvas resolution & sub-pixel detail by window.__weDetailTier (1x, 2x HD, 3x Ultra).
-  // Also size ph to the visible desktop above the Windows Taskbar with zero stretched bottom artifacts!
+  // Keep logical world grid (pw, ph) at PIXEL_SCALE = 3 identically between Web & Wallpaper Engine!
+  // Never inflate the CPU Canvas2D backing store or snap pRect to fractional sub-pixels (which tore Koi tails);
+  // GPU detail tiers (1x / 2x HD / 3x Ultra) run in WebGL2 resizeGpuCompositor & shaders at near-zero CPU cost.
   if (relPath === 'js/07-habitat-state.js') {
     transformed = replaceRequired(
       transformed,
@@ -90,25 +90,9 @@ function transformForWallpaper(code, relPath) {
     );
     transformed = replaceRequired(
       transformed,
-      `        function resizePixelCanvas() {\n            const previousWidth = pw;\n            const previousHeight = ph;\n            const nextWidth = Math.max(1, Math.ceil(window.innerWidth / PIXEL_SCALE));\n            const nextHeight = Math.max(1, Math.ceil(window.innerHeight / PIXEL_SCALE));\n            if (nextWidth === previousWidth && nextHeight === previousHeight) return;\n\n            pw = nextWidth;\n            ph = nextHeight;\n            canvas.width = pw;\n            canvas.height = ph;\n            lastFillStyle = '';\n            ctx.imageSmoothingEnabled = false;\n            invalidateBackgroundCache();\n\n            if (previousWidth > 0 && previousHeight > 0 && creatures.length + stimuli.length + ambientParticles.length + flora.length + shootingStars.length > 0) {\n                scaleSceneCollections(\n                    [creatures, stimuli, ambientParticles, flora, shootingStars],\n                    pw / previousWidth,\n                    ph / previousHeight,\n                );\n            }\n        }`,
-      `        let cachedDetailTier = [1, 2, 3].includes(Number(window.__weDetailTier)) ? Number(window.__weDetailTier) : 1;\n\n        function resizePixelCanvas(forceRebuild = false) {\n            const previousWidth = pw;\n            const previousHeight = ph;\n            const taskbarPx = Math.max(0, Math.min(140, Number(window.__weTaskbarHeightPx ?? 48)));\n            const visibleWinH = Math.max(240, window.innerHeight - taskbarPx);\n            const rScale = [1, 2, 3].includes(Number(window.__weDetailTier)) ? Number(window.__weDetailTier) : 1;\n            cachedDetailTier = rScale;\n            const nextWidth = Math.max(1, Math.ceil(window.innerWidth / PIXEL_SCALE));\n            const nextHeight = Math.max(80, Math.ceil(visibleWinH / PIXEL_SCALE));\n            const targetCanvasW = nextWidth * rScale;\n            const targetCanvasH = nextHeight * rScale;\n            if (!forceRebuild && nextWidth === previousWidth && nextHeight === previousHeight && canvas.width === targetCanvasW && canvas.height === targetCanvasH) return;\n\n            pw = nextWidth;\n            ph = nextHeight;\n            canvas.width = targetCanvasW;\n            canvas.height = targetCanvasH;\n            lastFillStyle = '';\n            ctx.setTransform(rScale, 0, 0, rScale, 0, 0);\n            ctx.imageSmoothingEnabled = false;\n            invalidateBackgroundCache();\n\n            if (previousWidth > 0 && previousHeight > 0) {\n                if (creatures.length + stimuli.length + ambientParticles.length + shootingStars.length > 0) {\n                    scaleSceneCollections(\n                        [creatures, stimuli, ambientParticles, shootingStars],\n                        pw / previousWidth,\n                        ph / previousHeight,\n                    );\n                }\n                if (typeof populateHabitatFlora === 'function' && HABITATS[currentHabitatIdx]) {\n                    flora.length = 0;\n                    populateHabitatFlora(HABITATS[currentHabitatIdx]);\n                }\n            }\n        }`,
+      `        function resizePixelCanvas() {\n            const previousWidth = pw;\n            const previousHeight = ph;\n            const nextWidth = Math.max(1, Math.ceil(window.innerWidth / PIXEL_SCALE));\n            const nextHeight = Math.max(1, Math.ceil(window.innerHeight / PIXEL_SCALE));\n            const sizeChanged = nextWidth !== previousWidth || nextHeight !== previousHeight;\n            if (!sizeChanged) {\n                resizeGpuCompositor(pw, ph, (canvas.clientWidth || window.innerWidth), (canvas.clientHeight || window.innerHeight), 1);\n                return;\n            }\n\n            pw = nextWidth;\n            ph = nextHeight;\n            canvas.width = pw;\n            canvas.height = ph;\n            lastFillStyle = '';\n            ctx.imageSmoothingEnabled = false;\n            invalidateBackgroundCache();\n            resizeGpuCompositor(pw, ph, (canvas.clientWidth || window.innerWidth), (canvas.clientHeight || window.innerHeight), 1);\n\n            if (previousWidth > 0 && previousHeight > 0 && creatures.length + stimuli.length + ambientParticles.length + flora.length + shootingStars.length > 0) {\n                scaleSceneCollections(\n                    [creatures, stimuli, ambientParticles, flora, shootingStars],\n                    pw / previousWidth,\n                    ph / previousHeight,\n                );\n            }\n        }`,
+      `        function resizePixelCanvas(forceRebuild = false) {\n            const previousWidth = pw;\n            const previousHeight = ph;\n            const taskbarPx = Math.max(0, Math.min(140, Number(window.__weTaskbarHeightPx ?? 48)));\n            const visibleWinH = Math.max(240, window.innerHeight - taskbarPx);\n            const rScale = [1, 2, 3].includes(Number(window.__weDetailTier)) ? Number(window.__weDetailTier) : 1;\n            const nextWidth = Math.max(1, Math.ceil(window.innerWidth / PIXEL_SCALE));\n            const nextHeight = Math.max(80, Math.ceil(visibleWinH / PIXEL_SCALE));\n            const sizeChanged = nextWidth !== previousWidth || nextHeight !== previousHeight || canvas.width !== nextWidth || canvas.height !== nextHeight;\n            if (!forceRebuild && !sizeChanged) return;\n\n            if (sizeChanged) {\n                pw = nextWidth;\n                ph = nextHeight;\n                canvas.width = pw;\n                canvas.height = ph;\n                lastFillStyle = '';\n                ctx.imageSmoothingEnabled = false;\n                invalidateBackgroundCache();\n            }\n            resizeGpuCompositor(pw, ph, (canvas.clientWidth || window.innerWidth), (canvas.clientHeight || visibleWinH), rScale);\n\n            if (sizeChanged && previousWidth > 0 && previousHeight > 0) {\n                if (creatures.length + stimuli.length + ambientParticles.length + shootingStars.length > 0) {\n                    scaleSceneCollections(\n                        [creatures, stimuli, ambientParticles, shootingStars],\n                        pw / previousWidth,\n                        ph / previousHeight,\n                    );\n                }\n                if (typeof populateHabitatFlora === 'function' && HABITATS[currentHabitatIdx]) {\n                    flora.length = 0;\n                    populateHabitatFlora(HABITATS[currentHabitatIdx]);\n                }\n            }\n        }`,
       '07-habitat-state resizePixelCanvas',
-    );
-    transformed = replaceRequired(
-      transformed,
-      `        export function pRect(x, y, w, h, color) {\n            if (color !== lastFillStyle) {\n                ctx.fillStyle = color;\n                lastFillStyle = color;\n            }\n            ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));\n        }`,
-      `        export function pRect(x, y, w, h, color) {\n            if (cachedDetailTier <= 1) {\n                if (color !== lastFillStyle) {\n                    ctx.fillStyle = color;\n                    lastFillStyle = color;\n                }\n                ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));\n                return;\n            }\n            const tier = cachedDetailTier;\n            const rx = Math.round(x * tier) / tier;\n            const ry = Math.round(y * tier) / tier;\n            const rw = Math.max(1 / tier, Math.round(w * tier) / tier);\n            const rh = Math.max(1 / tier, Math.round(h * tier) / tier);\n            if (color !== lastFillStyle) {\n                ctx.fillStyle = color;\n                lastFillStyle = color;\n            }\n            ctx.fillRect(rx, ry, rw, rh);\n            if (rw >= 5 && rh >= 3 && typeof color === 'string' && color.charCodeAt(0) === 35) {\n                const step = 1 / tier;\n                ctx.fillStyle = tier === 3 ? 'rgba(255, 255, 255, 0.11)' : 'rgba(255, 255, 255, 0.07)';\n                ctx.fillRect(rx, ry, rw, step);\n                const shCol = 'rgba(0, 0, 0, 0.12)';\n                ctx.fillStyle = shCol;\n                ctx.fillRect(rx, ry + rh - step, rw, step);\n                lastFillStyle = shCol;\n            }\n        }`,
-      '07-habitat-state pRect',
-    );
-  }
-
-  // Upgrade static background layer to match the active Detail Tier (1x, 2x HD, 3x Ultra) with micro-bevel shading
-  if (relPath === 'js/habitat-backgrounds.js') {
-    transformed = replaceRequired(
-      transformed,
-      `const off = document.createElement('canvas');\n    off.width = pw;\n    off.height = ph;\n    const sCtx = off.getContext('2d');\n    const sRect = (x, y, w, h, col) => {\n        sCtx.fillStyle = col;\n        sCtx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));\n    };`,
-      `const tier = [1, 2, 3].includes(Number(window.__weDetailTier)) ? Number(window.__weDetailTier) : 1;\n    const off = document.createElement('canvas');\n    off.width = pw * tier;\n    off.height = ph * tier;\n    const sCtx = off.getContext('2d');\n    sCtx.setTransform(tier, 0, 0, tier, 0, 0);\n    const sRect = (x, y, w, h, col) => {\n        sCtx.fillStyle = col;\n        if (tier <= 1) {\n            sCtx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));\n            return;\n        }\n        const rx = Math.round(x * tier) / tier;\n        const ry = Math.round(y * tier) / tier;\n        const rw = Math.max(1 / tier, Math.round(w * tier) / tier);\n        const rh = Math.max(1 / tier, Math.round(h * tier) / tier);\n        sCtx.fillRect(rx, ry, rw, rh);\n        if (rw >= 4 && rh >= 2 && typeof col === 'string' && col.charCodeAt(0) === 35) {\n            const step = 1 / tier;\n            sCtx.fillStyle = 'rgba(255, 255, 255, 0.06)';\n            sCtx.fillRect(rx, ry, rw, step);\n        }\n    };`,
-      'habitat-backgrounds sRect',
     );
   }
 
@@ -147,25 +131,13 @@ function transformForWallpaper(code, relPath) {
     );
   }
 
-  // Draw scaled staticEnvCache cleanly onto logical (0, 0, pw, ph) with zero bottom-stretch artifacts
-  if (relPath === 'js/09-scenery.js') {
-    transformed = replaceRequired(transformed, 'ctx.drawImage(sceneCache.bgCache.img, 0, 0);', 'ctx.drawImage(sceneCache.bgCache.img, 0, 0, pw, ph);', '09-scenery bgCache');
-    transformed = replaceRequired(transformed, 'ctx.drawImage(sceneCache.staticEnvCache.img, 0, 0);', 'ctx.drawImage(sceneCache.staticEnvCache.img, 0, 0, pw, ph);', '09-scenery staticEnvCache');
-  }
-
-  // Align 1:1 optical liquid glass sampling with #habitatCanvas clientHeight & rScale in Wallpaper Engine
+  // Align 1:1 optical liquid glass sampling with #habitatCanvas clientHeight (above Windows Taskbar)
   if (relPath === 'js/10-glass-renderer.js') {
     transformed = replaceRequired(
       transformed,
       `const winW = window.innerWidth;\n            const winH = window.innerHeight;`,
-      `const winW = canvas.clientWidth || window.innerWidth;\n            const winH = canvas.clientHeight || window.innerHeight;\n            const rScale = [1, 2, 3].includes(Number(window.__weDetailTier)) ? Number(window.__weDetailTier) : 1;`,
+      `const winW = canvas.clientWidth || window.innerWidth;\n            const winH = canvas.clientHeight || window.innerHeight;`,
       '10-glass-renderer dimensions',
-    );
-    transformed = replaceRequired(
-      transformed,
-      'lctx.drawImage(canvas, sx, sy, sw, sh, 0, 0, lw, lh);',
-      'lctx.drawImage(canvas, sx * rScale, sy * rScale, sw * rScale, sh * rScale, 0, 0, lw, lh);',
-      '10-glass-renderer drawImage scale',
     );
   }
 

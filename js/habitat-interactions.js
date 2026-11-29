@@ -2,6 +2,7 @@ import { stimuli, canvas, PIXEL_SCALE, HABITATS, currentHabitatIdx, pw, ph, fram
 import { getArcticLandingY } from './arctic-geometry.js';
 import { getGroundY } from './habitat-geometry.js';
 import { tryInteractAmbientWildlife, hasAmbientWildlifeAt } from './habitat-ambient-wildlife.js';
+import { pushGpuWaterRipple } from './pixel-gpu-engine.js';
 
 /* HABITAT INTERACTIONS — user input that spawns food/stimuli or triggers direct ambient wildlife reactions. */
 
@@ -53,46 +54,56 @@ function handleCanvasPress(e) {
 
     if (interactionProfile === 'nectar') {
         for (let i = 0; i < 3; i++) {
-            const offset = (i - 1) * (8 + Math.random() * 4);
-            const bx = Math.max(14, Math.min(pw - 14, px + offset));
+            const offset = (i - 1) * (7 + Math.random() * 4);
+            const bx = Math.max(16, Math.min(pw - 16, px + offset));
             const groundY = getGroundY(bx, 'meadow', pw, ph);
-            const naturalTopY = groundY - (14 + i * 6 + Math.floor(Math.random() * 5));
-            const targetY = py >= groundY - 40
-                ? Math.max(groundY - 38, Math.min(groundY - 10, py + (i - 1) * 3))
-                : naturalTopY;
-            const startsInAir = py < targetY - 4;
+            // Always lands solidly onto the earth bank and sprouts a grounded wildflower (zero floating blossoms!)
+            const bloomH = 8 + i * 2 + Math.floor(Math.random() * 4);
+            const targetY = groundY - bloomH;
+            const startsInAir = py < groundY - 4;
             stimuli.push({
                 type: 'honey_nectar',
                 x: bx,
-                y: startsInAir ? py : targetY,
-                baseY: startsInAir ? py : targetY,
+                y: startsInAir ? Math.min(py, groundY - 6) : groundY,
+                baseY: startsInAir ? Math.min(py, groundY - 6) : groundY,
                 targetY,
-                vy: 0.45,
+                bloomH,
+                grow: startsInAir ? 0 : 1,
+                vy: 0.55,
                 landed: !startsInAir,
                 variant: i % 3,
                 phase: Math.random() * Math.PI * 2,
                 ripple: 0,
-                life: 260,
+                life: 520,
                 claimedBy: null
             });
         }
     } else if (interactionProfile === 'blossom') {
-        for (let i = 0; i < 2; i++) {
-            const bx = Math.max(14, Math.min(pw - 14, px + (i - 0.5) * 12));
+        const paletteChoices = [
+            { kind: 'sakura', hi: '#fff1f5', color: '#f7b2c7', shade: '#c95d7e', core: '#fde047' },
+            { kind: 'wisteria', hi: '#f5e8ff', color: '#cfa3eb', shade: '#7e48a3', core: '#fef08a' },
+            { kind: 'tearose', hi: '#fffbeb', color: '#fcd378', shade: '#d4822a', core: '#ffffff' },
+        ];
+        for (let i = 0; i < 3; i++) {
+            const bx = Math.max(14, Math.min(pw - 14, px + (i - 1) * 14));
             const groundY = getGroundY(bx, 'botanical', pw, ph);
-            const by = Math.max(12, Math.min(groundY - 2, py + (Math.random() - 0.5) * 8));
+            const by = Math.max(14, Math.min(groundY - 4, py + (Math.random() - 0.5) * 12));
+            const pick = paletteChoices[i % paletteChoices.length];
             stimuli.push({
                 type: 'floating_blossom',
+                kind: pick.kind,
                 x: bx,
                 y: by,
-                vx: (Math.random() - 0.5) * 0.08,
-                vy: 0.14 + Math.random() * 0.06,
-                landed: by >= groundY - 3,
+                vx: (Math.random() - 0.5) * 0.05,
+                vy: 0.07 + Math.random() * 0.035,
+                landed: by >= groundY - 4,
+                beingSipped: false,
                 phase: Math.random() * Math.PI * 2,
-                color: i === 0 ? '#f0abfc' : '#7dd3fc',
-                petalShade: i === 0 ? '#c084fc' : '#38bdf8',
-                core: '#fef08a',
-                life: 280,
+                hi: pick.hi,
+                color: pick.color,
+                petalShade: pick.shade,
+                core: pick.core,
+                life: 720,
                 claimedBy: null
             });
         }
@@ -148,6 +159,7 @@ function handleCanvasPress(e) {
             });
         }
     } else if (interactionProfile === 'pellet') {
+        pushGpuWaterRipple(px / Math.max(1, pw), py / Math.max(1, ph), 0.92);
         for (let i = 0; i < 3; i++) {
             const rawX = Math.max(20, Math.min(pw - 24, px + (i - 1) * 6 + (Math.random() - 0.5) * 4));
             const nx = rawX / Math.max(1, pw);
@@ -167,41 +179,62 @@ function handleCanvasPress(e) {
             });
         }
     } else if (interactionProfile === 'fruit') {
-        // Spawn a trio of detailed pixel-art tropical fruits: Mango, Pink Guava & Golden Banana Cluster
-        const kinds = ['mango', 'guava', 'banana'];
+        // Spawn a trio of realistic gravity-falling rainforest fruits (Mango, Cut Dragonfruit, Golden Banana Hand / Papaya)
+        // They fall gently from the click height and settle naturally onto the mossy riverbank or float on the river — ZERO floating mid-air fruit!
+        const kinds = ['mango', 'dragonfruit', 'banana', 'papaya'];
+        const basePick = Math.floor(Math.random() * 4);
         for (let i = 0; i < 3; i++) {
-            const offset = (i - 1) * 11;
-            const fruitX = Math.max(14, Math.min(pw - 14, px + offset + (Math.random() - 0.5) * 3));
+            const offset = (i - 1) * 12;
+            const fruitX = Math.max(16, Math.min(pw - 16, px + offset + (Math.random() - 0.5) * 4));
             const groundY = getGroundY(fruitX, 'rainforest', pw, ph);
-            const rawY = Math.max(18, Math.min(groundY - 4, py + (Math.random() - 0.5) * 6));
-            const isGroundFruit = rawY >= groundY - 22;
+            const waterlineY = Math.round(ph * 0.818);
+            const inRiverMouth = Math.abs(fruitX - Math.round(pw * 0.495)) < Math.max(16, Math.round(pw * 0.040));
+            const targetY = inRiverMouth ? (waterlineY + 4 + (i % 2) * 3) : (groundY - 4);
+            const startY = Math.max(18, Math.min(targetY, py + (Math.random() - 0.5) * 8));
+            const alreadyLanded = startY >= targetY - 2;
             stimuli.push({
                 type: 'tropical_fruit',
-                kind: kinds[i],
+                kind: kinds[(basePick + i) % kinds.length],
                 x: fruitX,
-                y: isGroundFruit ? groundY - 5 : rawY,
-                baseY: isGroundFruit ? groundY - 5 : rawY,
-                onGround: isGroundFruit,
-                vineTopY: 4 + (i % 3) * 3,
+                y: alreadyLanded ? targetY : startY,
+                baseY: targetY,
+                vy: alreadyLanded ? 0 : (0.55 + Math.random() * 0.15),
+                landed: alreadyLanded,
+                onWater: inRiverMouth,
                 phase: Math.random() * Math.PI * 2,
-                life: 300,
-                claimedBy: null
+                life: 480,
+                claimedBy: null,
+                beingEaten: false
             });
         }
     } else if (interactionProfile === 'cloudberry') {
-        // Spawn Golden Arctic Cloudberries that fall and land onto the nearest snow platform below!
+        // Spawn 2 freshly caught glistening Arctic Char / Salmon fish that leap out of the river or splash onto snow ledges and flop energetically!
+        const waterlineY = Math.round(ph * 0.822);
+        const fromRiver = py >= Math.round(ph * 0.74);
+        if (fromRiver) {
+            pushGpuWaterRipple(px / Math.max(1, pw), waterlineY / Math.max(1, ph), 0.90);
+        }
         for (let i = 0; i < 2; i++) {
-            const bx = Math.max(12, Math.min(pw - 12, px + (i - 0.5) * 14));
-            const landY = getArcticLandingY(bx, py, pw, ph);
+            const spread = (i === 0 ? -1 : 1) * (9 + Math.random() * 5);
+            const bx = Math.max(18, Math.min(pw - 18, px + spread));
+            const landY = getArcticLandingY(bx, fromRiver ? 0 : py, pw, ph);
             stimuli.push({
                 type: 'cloudberry',
-                x: bx,
-                y: Math.min(py, landY - 12),
+                x: fromRiver ? Math.max(18, Math.min(pw - 18, px + (i === 0 ? -3 : 3))) : bx,
+                targetX: bx,
+                y: fromRiver ? (waterlineY + 3) : Math.min(py, landY - 10),
                 targetY: landY - 2,
-                vy: 0.4,
+                vx: fromRiver ? ((i === 0 ? -0.42 : 0.42) + (Math.random() - 0.5) * 0.14) : ((i === 0 ? -0.22 : 0.22)),
+                vy: fromRiver ? (-2.35 - i * 0.28) : (-0.75 - i * 0.2),
                 landed: false,
-                phase: Math.random() * Math.PI * 2,
-                life: 360,
+                fromRiver,
+                splashX: px,
+                splashY: waterlineY + 1,
+                splashLife: fromRiver ? 22 : 12,
+                dir: i === 0 ? -1 : 1,
+                species: i % 2, // 0: silver Arctic salmon, 1: coral-bellied Arctic char
+                phase: i * 2.4 + Math.random() * 1.4,
+                life: 440,
                 claimedBy: null
             });
         }
@@ -232,206 +265,310 @@ export function drawHabitatStimuli() {
         s.life -= frameScale;
 
         if (s.type === 'tropical_fruit') {
-            s.phase += 0.08 * frameScale;
+            s.phase += (s.beingEaten ? 0.16 : 0.08) * frameScale;
             const groundY = getGroundY(s.x, 'rainforest', pw, ph);
-            const onGround = Boolean(s.onGround) || s.baseY >= groundY - 18;
-            const sway = onGround ? 0 : Math.sin(s.phase * 0.7) * 1.2;
-            const fx = Math.round(s.x + sway);
-            const fy = onGround
-                ? groundY - 5
-                : Math.round(s.baseY + Math.sin(s.phase) * 1.1);
-            s.y = fy;
+            const waterlineY = Math.round(ph * 0.818);
+            const targetY = s.baseY !== undefined ? s.baseY : (groundY - 4);
 
-            if (onGround) {
-                pRect(fx - 6, groundY - 1, 13, 2, 'rgba(2, 10, 10, 0.45)');
-                pRect(fx - 6, groundY - 2, 13, 2, '#14532d');
-                pRect(fx - 5, groundY - 3, 11, 1, '#16a34a');
-            } else {
-                const startY = s.vineTopY !== undefined ? s.vineTopY : 5;
-                pRect(Math.round(s.x) - 1, startY - 1, 3, 2, '#321e17');
-                const vineLen = Math.max(4, (fy - 4) - startY);
-                for (let vy = 0; vy <= vineLen; vy += 2) {
-                    const prog = vy / vineLen;
-                    const vx = Math.round(s.x + sway * Math.pow(prog, 1.2));
-                    const py = startY + vy;
-                    pRect(vx, py, 1, 2, '#15803d');
-                    if (vy > 6 && vy % 12 === 0 && vy < vineLen - 4) {
-                        const lSide = (vy % 24 === 0) ? -1 : 1;
-                        pRect(vx + lSide, py, 3 * lSide, 2, '#22c55e');
-                    }
+            // Crisp, natural gravity fall from canopy down to mossy riverbank or river surface!
+            if (!s.landed) {
+                s.vy = Math.min(2.15, (s.vy || 0.65) + 0.095 * frameScale);
+                s.y += s.vy * frameScale;
+                s.x += Math.sin(s.phase * 0.9) * 0.06 * frameScale;
+                if (s.y >= targetY) {
+                    s.y = targetY;
+                    s.vy = 0;
+                    s.landed = true;
                 }
             }
 
-            const sparkX = fx + Math.round(Math.cos(s.phase * 1.4) * 6);
-            const sparkY = fy + Math.round(Math.sin(s.phase * 1.4) * 4);
-            pRect(sparkX, sparkY, 1, 1, 'rgba(254, 240, 138, 0.75)');
+            const fx = Math.round(s.x);
+            const bobY = (s.landed && s.onWater) ? Math.round(Math.sin(s.phase * 0.8) * 0.9) : 0;
+            const fy = Math.round(s.y) + bobY;
 
-            if (s.kind === 'mango' || (!s.kind && i % 3 === 0)) {
-                pRect(fx - 3, fy - 1, 7, 5, '#f97316');
-                pRect(fx - 2, fy - 2, 5, 2, '#ef4444');
-                pRect(fx - 2, fy + 2, 6, 2, '#facc15');
-                pRect(fx + 2, fy + 1, 3, 2, '#fde047');
-                pRect(fx - 2, fy - 1, 2, 1, 'rgba(255, 255, 255, 0.75)');
-                pRect(fx - 1, fy - 4, 1, 2, '#78350f');
-                pRect(fx - 4, fy - 4, 3, 2, '#16a34a');
-                pRect(fx, fy - 4, 3, 2, '#22c55e');
-                pRect(fx + 1, fy - 5, 2, 1, '#86efac');
-            } else if (s.kind === 'guava' || (!s.kind && i % 3 === 1)) {
-                pRect(fx - 4, fy + 1, 9, 2, '#16a34a');
-                pRect(fx - 3, fy + 2, 7, 1, '#15803d');
-                pRect(fx - 3, fy - 2, 7, 3, '#f43f5e');
-                pRect(fx - 2, fy - 3, 5, 2, '#fb7185');
-                pRect(fx - 2, fy - 1, 1, 1, '#fef08a');
-                pRect(fx, fy - 2, 1, 1, '#1e293b');
-                pRect(fx + 2, fy - 1, 1, 1, '#fef08a');
-                pRect(fx - 1, fy, 1, 1, '#1e293b');
-                pRect(fx - 2, fy - 3, 2, 1, '#ffe4e6');
+            // Grounded leaf bed shadow OR shimmering water ripple ring when resting on river!
+            if (s.landed) {
+                if (s.onWater) {
+                    const ripR = 5 + Math.round((s.phase * 1.4) % 5);
+                    pRect(fx - ripR, fy + 3, ripR * 2 + 1, 1, 'rgba(186, 238, 250, 0.34)');
+                } else {
+                    pRect(fx - 6, groundY - 1, 13, 2, 'rgba(3, 12, 10, 0.44)');
+                    pRect(fx - 5, groundY - 2, 11, 2, '#143836');
+                    pRect(fx - 4, groundY - 3, 9, 1, '#30784a');
+                }
             } else {
-                pRect(fx - 3, fy - 3, 3, 2, '#65a30d');
-                pRect(fx - 4, fy - 1, 3, 5, '#eab308');
-                pRect(fx - 1, fy - 1, 3, 6, '#facc15');
-                pRect(fx + 2, fy - 1, 3, 5, '#fde047');
-                pRect(fx, fy, 1, 3, '#fef9c3');
-                pRect(fx - 3, fy + 4, 2, 1, '#78350f');
-                pRect(fx, fy + 5, 2, 1, '#78350f');
-                pRect(fx + 3, fy + 4, 2, 1, '#78350f');
+                // Tiny falling green twig leaf tumbling beside the dropping fruit
+                pRect(fx + Math.round(Math.cos(s.phase * 1.6) * 5), fy - 5, 2, 1, '#52a152');
+            }
+
+            // Delicate aroma sparkles when freshly dropped or being eaten by a bird
+            if (s.beingEaten || !s.landed) {
+                const sparkX = fx + Math.round(Math.cos(s.phase * 1.5) * 6);
+                const sparkY = fy - 2 + Math.round(Math.sin(s.phase * 1.5) * 4);
+                pRect(sparkX, sparkY, 1, 1, 'rgba(254, 240, 138, 0.78)');
+            }
+
+            if (s.kind === 'mango' || (!s.kind && i % 4 === 0)) {
+                // Rounded Sunburst Tropical Mango (organic tapered silhouette — ZERO boxy block!)
+                pRect(fx - 2, fy - 2, 5, 1, '#ef4444');
+                pRect(fx - 3, fy - 1, 7, 3, '#ea580c');
+                pRect(fx - 2, fy + 2, 6, 2, '#f59e0b');
+                pRect(fx, fy + 3, 3, 1, '#facc15');
+                pRect(fx - 2, fy - 1, 2, 1, '#fef9c3');
+                pRect(fx, fy - 4, 1, 2, '#451a03');
+                pRect(fx + 1, fy - 4, 3, 1, '#1f5944');
+                pRect(fx + 2, fy - 5, 2, 1, '#87cf62');
+            } else if (s.kind === 'dragonfruit' || s.kind === 'guava') {
+                // Organic Oval Halved Dragonfruit (chamfered rounded pink rind, snow flesh & seeds!)
+                pRect(fx - 2, fy - 3, 5, 1, '#ec4899');
+                pRect(fx - 4, fy - 2, 9, 4, '#be185d');
+                pRect(fx - 3, fy + 2, 7, 1, '#9d174d');
+                pRect(fx - 5, fy - 1, 1, 2, '#52a152');
+                pRect(fx + 5, fy - 1, 1, 2, '#52a152');
+                pRect(fx - 3, fy - 1, 7, 3, '#f8fafc');
+                pRect(fx - 2, fy - 2, 5, 1, '#fdf2f8');
+                pRect(fx - 2, fy, 1, 1, '#0f172a');
+                pRect(fx, fy - 1, 1, 1, '#0f172a');
+                pRect(fx + 2, fy, 1, 1, '#0f172a');
+                pRect(fx - 1, fy + 1, 1, 1, '#0f172a');
+            } else if (s.kind === 'papaya') {
+                // Organic Tapered Halved Papaya (rounded pear-oval silhouette, coral flesh & dark seed core!)
+                pRect(fx - 2, fy - 3, 5, 1, '#65a30d');
+                pRect(fx - 4, fy - 2, 9, 4, '#3f6212');
+                pRect(fx - 3, fy + 2, 7, 1, '#365314');
+                pRect(fx - 3, fy - 1, 7, 3, '#f97316');
+                pRect(fx - 2, fy - 2, 5, 1, '#fb923c');
+                pRect(fx - 1, fy, 3, 2, '#1c1917');
+                pRect(fx, fy, 1, 1, '#78716c');
+            } else {
+                // Crescent-Curved Ripe Golden Jungle Banana Cluster (unmistakable arching crescent — ZERO blocky square!)
+                pRect(fx - 3, fy - 4, 2, 2, '#3f6212'); // green crown stem
+                pRect(fx - 4, fy - 2, 3, 2, '#ca8a04');
+                pRect(fx - 3, fy, 4, 2, '#eab308');
+                pRect(fx - 1, fy + 1, 5, 2, '#facc15');
+                pRect(fx + 2, fy, 3, 2, '#eab308');
+                pRect(fx - 1, fy, 4, 1, '#fef9c3'); // curved sunlit highlight
+                pRect(fx + 4, fy - 1, 1, 1, '#451a03'); // curved dark banana tip
+                // Second tucked companion banana behind
+                pRect(fx - 2, fy - 3, 3, 1, '#eab308');
+                pRect(fx, fy - 2, 3, 1, '#facc15');
+                pRect(fx + 3, fy - 2, 1, 1, '#451a03');
             }
 
         } else if (s.type === 'cloudberry') {
+            // Twin freshly caught flopping Arctic Salmon / Arctic Char fish!
             if (!s.landed) {
-                s.vy = Math.min(2.2, s.vy + 0.08 * frameScale);
+                s.vy = Math.min(2.4, s.vy + 0.125 * frameScale);
+                s.x = Math.max(14, Math.min(pw - 14, s.x + (s.vx || 0) * frameScale));
                 s.y += s.vy * frameScale;
-                if (s.y >= s.targetY) {
+                if (s.vy > 0 && s.y >= s.targetY) {
                     s.y = s.targetY;
                     s.landed = true;
+                    s.splashLife = 16;
+                    s.splashX = s.x;
+                    s.splashY = s.targetY;
                 }
             }
-            s.phase += 0.09 * frameScale;
-            const bx = Math.round(s.x);
-            const by = Math.round(s.y);
+            if (s.splashLife > 0) s.splashLife -= frameScale;
+            s.phase += 0.24 * frameScale;
 
-            if (s.landed) {
-                pRect(bx - 4, by + 1, 9, 2, 'rgba(15, 23, 42, 0.32)');
-                pRect(bx - 3, by + 1, 7, 1, '#bae6fd');
-                pRect(bx, by - 1, 1, 2, '#451a03');
-                pRect(bx - 4, by, 3, 1, '#14532d');
-                pRect(bx + 2, by, 3, 1, '#14532d');
-                pRect(bx - 3, by - 1, 7, 1, '#15803d');
-            } else {
-                pRect(bx - 2, by, 5, 1, '#15803d');
-                pRect(bx, by - 6, 1, 1, 'rgba(254, 240, 138, 0.85)');
+            // Lively periodic flopping bursts on the snow (rest -> arch -> spring flop -> tail slap!)
+            const burst = Math.sin(s.phase * 0.28);
+            const flopping = s.landed && burst > -0.18;
+            const wiggle = flopping ? Math.sin(s.phase * 2.1) : Math.sin(s.phase * 0.6) * 0.25;
+            const hopY = flopping ? Math.max(0, Math.round(Math.abs(Math.sin(s.phase * 1.05)) * 3.6)) : 0;
+            const d = s.dir || 1;
+            const bx = Math.round(s.x);
+            const by = Math.round(s.y) - hopY;
+
+            // Sparkling splash rings & water droplets when leaping out of river or hitting snow!
+            if (s.splashLife > 0) {
+                const sp = 1 - s.splashLife / 22;
+                const spAlpha = Math.max(0.1, (1 - sp) * 0.78).toFixed(2);
+                const sx = Math.round(s.splashX || bx);
+                const sy = Math.round(s.splashY || by);
+                const rad = Math.round(2 + sp * 11);
+                pRect(sx - rad, sy, 2, 1, `rgba(224, 242, 254, ${spAlpha})`);
+                pRect(sx + rad - 1, sy, 2, 1, `rgba(224, 242, 254, ${spAlpha})`);
+                pRect(sx - Math.round(rad * 0.5), sy - Math.round(Math.sin(sp * Math.PI) * 6), 1, 1, `rgba(255, 255, 255, ${spAlpha})`);
+                pRect(sx + Math.round(rad * 0.4), sy - Math.round(Math.sin(sp * Math.PI) * 8), 1, 1, `rgba(186, 230, 253, ${spAlpha})`);
             }
 
-            pRect(bx - 3, by - 3, 7, 2, '#d97706');
-            pRect(bx - 2, by - 4, 5, 3, '#f59e0b');
-            pRect(bx - 2, by - 3, 2, 2, '#fbbf24');
-            pRect(bx + 1, by - 3, 2, 2, '#fbbf24');
-            pRect(bx - 1, by - 5, 3, 2, '#fde047');
-            pRect(bx - 1, by - 4, 1, 1, '#fef9c3');
-            pRect(bx + 1, by - 4, 1, 1, '#fef9c3');
+            // Soft snow contact shadow underneath the flopping fish
+            if (s.landed) {
+                pRect(bx - 6, Math.round(s.y) + 1, 13, 2, 'rgba(15, 28, 52, 0.30)');
+            }
+
+            // Crisp hand-crafted pixel Arctic Salmon / Char (13x5px with animated curving spine & slapping forked tail!)
+            const backCol = s.species === 1 ? '#0f766e' : '#0369a1';
+            const midCol = s.species === 1 ? '#7dd3fc' : '#bae6fd';
+            const hiCol = '#f8fafc';
+            const bellyCol = s.species === 1 ? '#fb7185' : '#fdba74';
+            const finCol = s.species === 1 ? '#f43f5e' : '#38bdf8';
+
+            const arch = flopping ? Math.round(wiggle * 1.35) : 0;
+            const tailKick = Math.round(wiggle * 2.1);
+
+            // Forked flapping tail fin
+            const tailX = bx - d * 5;
+            pRect(tailX - d * 2, by - 2 + tailKick, 2, 2, backCol);
+            pRect(tailX - d * 2, by + 1 + tailKick, 2, 2, backCol);
+            pRect(tailX - d, by - 1 + Math.round(tailKick * 0.6), 2, 3, midCol);
+
+            // Gleaming curved silvery body segments
+            pRect(bx - 3, by - 2 - arch, 7, 1, backCol);
+            pRect(bx - 4, by - 1 - arch, 9, 2, midCol);
+            pRect(bx - 2, by - 1 - arch, 5, 1, hiCol); // bright metallic scale glint!
+            pRect(bx - 3, by + 1 - Math.round(arch * 0.5), 7, 1, bellyCol);
+
+            // Dorsal & pectoral fins
+            pRect(bx - d, by - 3 - arch, 3, 1, finCol);
+            pRect(bx + d, by + 1 - Math.round(arch * 0.5), 2, 1, finCol);
+
+            // Sculpted fish head, gill curve & bright eye
+            const headX = bx + d * 4;
+            pRect(headX, by - 1 - Math.round(arch * 0.5), 2, 2, midCol);
+            pRect(headX + d, by - Math.round(arch * 0.5), 1, 1, backCol);
+            pRect(headX - d, by - 1 - Math.round(arch * 0.5), 1, 2, backCol); // gill line
+            pRect(headX, by - 1 - Math.round(arch * 0.5), 1, 1, '#090d16'); // crisp dark eye
+
+            // Tiny sparkling water droplets flicked off during lively snow flops!
+            if (flopping && hopY >= 2) {
+                pRect(tailX - d * 3, by - 3, 1, 1, 'rgba(224, 242, 254, 0.90)');
+                pRect(bx + d * 2, by - 4, 1, 1, 'rgba(255, 255, 255, 0.85)');
+            }
 
         } else if (s.type === 'honey_nectar') {
             const groundY = getGroundY(s.x, 'meadow', pw, ph);
-            const restY = s.targetY !== undefined
-                ? Math.min(s.targetY, groundY - 10)
-                : Math.min(s.baseY, groundY - 12);
+            const bloomH = s.bloomH || 10;
 
             if (s.landed === false) {
-                s.vy = Math.min(1.8, (s.vy || 0.45) + 0.06 * frameScale);
+                // Falling golden nectar seed lands all the way onto the soil before sprouting!
+                s.vy = Math.min(2.1, (s.vy || 0.55) + 0.08 * frameScale);
                 s.baseY += s.vy * frameScale;
-                if (s.baseY >= restY) {
-                    s.baseY = restY;
+                if (s.baseY >= groundY) {
+                    s.baseY = groundY;
                     s.landed = true;
+                    s.grow = 0.15;
                 }
                 s.y = s.baseY;
                 const dx = Math.round(s.x);
                 const dy = Math.round(s.y);
-                pRect(dx, dy - 3, 1, 1, 'rgba(254, 240, 138, 0.85)');
-                pRect(dx - 1, dy - 1, 3, 3, '#f59e0b');
-                pRect(dx, dy - 2, 1, 4, '#fbbf24');
-                pRect(dx, dy - 1, 1, 2, '#fef9c3');
-                pRect(dx - 1, groundY - 2, 3, 2, '#15803d');
+                pRect(dx, dy - 3, 1, 2, 'rgba(232, 186, 86, 0.55)');
+                pRect(dx - 1, dy - 1, 3, 2, '#c99234');
+                pRect(dx, dy - 1, 1, 1, '#f0dca0');
             } else {
-                s.phase += 0.10 * frameScale;
-                const sway = Math.sin(s.phase * 0.7) * 1.4;
+                s.grow = Math.min(1, (s.grow ?? 1) + 0.06 * frameScale);
+                s.phase += 0.09 * frameScale;
+                const curH = Math.max(3, Math.round(bloomH * s.grow));
+                const sway = Math.sin(s.phase * 0.7) * 1.1;
                 const cupX = Math.round(s.x + sway);
-                const cupY = Math.round(restY + Math.sin(s.phase) * 0.5);
+                const cupY = groundY - curH;
                 s.y = cupY;
 
-                pRect(s.x - 2, groundY, 5, 2, 'rgba(2, 10, 14, 0.35)');
-                pRect(s.x - 2, groundY - 1, 5, 2, '#14532d');
-                pRect(s.x - 3, groundY - 2, 2, 1, '#16a34a');
-                pRect(s.x + 2, groundY - 2, 2, 1, '#16a34a');
+                // Rooted soil shadow & basal leaves directly on groundY
+                pRect(s.x - 2, groundY, 5, 2, 'rgba(6, 10, 8, 0.40)');
+                pRect(s.x - 2, groundY - 1, 5, 2, '#243820');
+                pRect(s.x - 3, groundY - 2, 2, 1, '#466033');
+                pRect(s.x + 2, groundY - 2, 2, 1, '#466033');
 
-                const stemH = Math.max(4, groundY - cupY);
-                for (let sy = 1; sy < stemH; sy++) {
-                    const prog = sy / stemH;
+                for (let sy = 1; sy < curH; sy++) {
+                    const prog = sy / curH;
                     const sx = Math.round(s.x + sway * Math.pow(prog, 1.2));
                     const py = groundY - sy;
-                    pRect(sx, py, 1, 1, '#15803d');
-                    if (sy === Math.floor(stemH * 0.45) || sy === Math.floor(stemH * 0.72)) {
-                        const lDir = sy % 2 === 0 ? -1 : 1;
-                        pRect(sx + lDir, py, 2 * lDir, 1, '#22c55e');
+                    pRect(sx, py, 1, 1, '#39522c');
+                    if (sy === Math.floor(curH * 0.5)) {
+                        pRect(sx + (s.variant === 1 ? -2 : 1), py, 2, 1, '#587340');
                     }
                 }
 
-                const petalOuter = s.variant === 1 ? '#fb7185' : '#f59e0b';
-                const petalInner = s.variant === 1 ? '#fda4af' : '#fbbf24';
-                pRect(cupX - 1, cupY + 2, 3, 1, '#15803d');
-                pRect(cupX - 2, cupY + 1, 5, 1, '#22c55e');
-                pRect(cupX - 3, cupY, 7, 1, petalOuter);
-                pRect(cupX - 2, cupY - 1, 5, 2, petalInner);
-                pRect(cupX - 1, cupY - 2, 3, 2, '#fde047');
-                pRect(cupX, cupY - 2, 1, 1, '#ffffff');
+                // Richer artisan Meadow wildflower bloom (Buttercup / Scarlet Poppy / Honey Clover)
+                const petalDeep = s.variant === 1 ? '#8f2424' : (s.variant === 2 ? '#8f5282' : '#9c6b14');
+                const petalMid = s.variant === 1 ? '#d9483b' : (s.variant === 2 ? '#cf82bd' : '#ebb838');
+                const petalHi = s.variant === 1 ? '#fca5a5' : (s.variant === 2 ? '#f5d0fe' : '#fef08a');
+                // Sculpted 5-pixel organic bloom crown + calyx
+                pRect(cupX - 1, cupY + 1, 3, 1, '#2f4a24');
+                pRect(cupX - 3, cupY - 1, 7, 2, petalDeep);
+                pRect(cupX - 2, cupY - 2, 5, 3, petalMid);
+                pRect(cupX - 3, cupY - 1, 2, 1, petalHi);
+                pRect(cupX + 2, cupY - 1, 2, 1, petalHi);
+                pRect(cupX - 1, cupY - 3, 3, 1, petalHi);
+                pRect(cupX, cupY - 1, 1, 1, s.variant === 1 ? '#1e1b18' : '#ffffff');
+                // Companion bud peeking beside main stem
+                pRect(cupX + (s.variant === 1 ? -3 : 3), cupY + 2, 2, 2, petalMid);
+                pRect(cupX + (s.variant === 1 ? -3 : 3), cupY + 2, 1, 1, petalHi);
 
-                for (let m = 0; m < 3; m++) {
-                    const a = s.phase * 0.9 + (m * Math.PI * 2) / 3;
-                    const mx = cupX + Math.round(Math.cos(a) * 4);
-                    const my = cupY - 2 + Math.round(Math.sin(a) * 2.5);
-                    pRect(mx, my, 1, 1, 'rgba(254, 240, 138, 0.82)');
+                // Warm shimmering golden nectar pollen motes rising softly
+                for (let m = 0; m < 2; m++) {
+                    const a = s.phase * 0.85 + m * Math.PI;
+                    const mx = cupX + Math.round(Math.cos(a) * 4.0);
+                    const my = cupY - 4 - Math.round((0.5 + 0.5 * Math.sin(a)) * 3.5);
+                    pRect(mx, my, 1, 1, 'rgba(254, 240, 138, 0.80)');
                 }
             }
 
         } else if (s.type === 'floating_blossom') {
-            s.phase += 0.08 * frameScale;
+            s.phase += 0.075 * frameScale;
             const groundY = getGroundY(s.x, 'botanical', pw, ph);
 
-            if (!s.landed) {
-                s.x += (s.vx + Math.sin(s.phase) * 0.16) * frameScale;
-                s.x = Math.max(10, Math.min(pw - 10, s.x));
-                s.y += (Math.max(0.10, s.vy) + Math.cos(s.phase * 0.7) * 0.04) * frameScale;
-                if (s.y >= groundY - 2) {
-                    s.y = groundY - 2;
+            if (!s.landed && !s.beingSipped) {
+                s.x += (s.vx + Math.sin(s.phase * 0.85) * 0.14) * frameScale;
+                s.x = Math.max(12, Math.min(pw - 12, s.x));
+                s.y += (Math.max(0.08, s.vy) + Math.cos(s.phase * 0.65) * 0.025) * frameScale;
+                if (s.y >= groundY - 3) {
+                    s.y = groundY - 3;
                     s.landed = true;
                 }
-            } else {
-                s.y = groundY - 2;
+            } else if (s.landed) {
+                s.y = groundY - 3;
+            } else if (s.beingSipped) {
+                // Gently bob in place while butterfly hovers and drinks its nectar!
+                s.y += Math.sin(s.phase * 1.4) * 0.05 * frameScale;
             }
 
             const bx = Math.round(s.x);
             const by = Math.round(s.y);
-            const shade = s.petalShade || '#c084fc';
+            const hi = s.hi || '#fff5f7';
+            const main = s.color || '#f7b2c7';
+            const shade = s.petalShade || '#c95d7e';
+            const core = s.core || '#fde047';
 
             if (s.landed) {
-                pRect(bx - 4, groundY, 9, 2, 'rgba(2, 8, 16, 0.38)');
-                pRect(bx - 3, by + 1, 7, 1, '#15803d');
-                pRect(bx - 4, by, 2, 1, '#22c55e');
-                pRect(bx + 3, by, 2, 1, '#22c55e');
+                // Grounded freshly fallen flower nestled on tiny emerald leaves (zero boxy halo!)
+                pRect(bx - 4, groundY, 9, 2, 'rgba(4, 8, 14, 0.36)');
+                pRect(bx - 4, by + 2, 9, 1, '#23422f');
+                pRect(bx - 5, by + 1, 3, 1, '#35613e');
+                pRect(bx + 3, by + 1, 3, 1, '#52854d');
             } else {
-                pRect(bx, by + 2, 1, 2, '#15803d');
-                pRect(bx - 2, by + 2, 2, 1, '#22c55e');
+                // Delicate fluttering calyx leaf beneath drifting blossom
+                const leafWag = Math.sin(s.phase) > 0 ? 1 : 0;
+                pRect(bx - 3, by + 2 + leafWag, 2, 1, '#52854d');
+                pRect(bx + 2, by + 2 - leafWag, 2, 1, '#35613e');
             }
 
-            for (let p = 0; p < 5; p++) {
-                const ang = (s.landed ? 0.2 : s.phase * 0.35) + (p * Math.PI * 2) / 5;
-                const px = Math.round(bx + Math.cos(ang) * 2.6);
-                const py = Math.round(by + Math.sin(ang) * (s.landed ? 1.6 : 2.2));
-                pRect(px, py, 2, 2, p % 2 === 0 ? s.color : shade);
-            }
-            pRect(bx - 1, by - 1, 3, 2, s.color);
-            pRect(bx, by - 1, 2, 2, s.core);
-            pRect(bx, by - 1, 1, 1, '#ffffff');
-            pRect(bx + Math.sin(s.phase * 1.8) * 3.5, by - 3, 1, 1, 'rgba(254, 240, 138, 0.75)');
+            // Sculpted layered 5-petal artisan pixel blossom (Sakura / Wisteria / English Tea Rose!)
+            // Top petal
+            pRect(bx - 1, by - 4, 3, 2, main);
+            pRect(bx - 1, by - 4, 2, 1, hi);
+            // Upper-left & upper-right sweeping petals
+            pRect(bx - 4, by - 2, 3, 2, main);
+            pRect(bx - 4, by - 2, 2, 1, hi);
+            pRect(bx + 2, by - 2, 3, 2, main);
+            pRect(bx + 2, by - 2, 2, 1, hi);
+            // Lower-left & lower-right shaded cup petals
+            pRect(bx - 3, by + 1, 3, 2, shade);
+            pRect(bx - 2, by + 1, 2, 1, main);
+            pRect(bx + 1, by + 1, 3, 2, shade);
+            pRect(bx + 1, by + 1, 2, 1, main);
+            // Inner petal throat & glowing golden pollen stamen
+            pRect(bx - 1, by - 2, 3, 3, shade);
+            pRect(bx - 1, by - 1, 3, 2, main);
+            pRect(bx, by - 1, 1, 1, core);
+            pRect(bx - 1, by - 1, 1, 1, '#ffffff');
+            // Orbiting micro-petal / nectar sparkle (replaces flat yellow square box!)
+            const spA = s.phase * 1.4;
+            pRect(Math.round(bx + Math.cos(spA) * 5.2), Math.round(by + Math.sin(spA) * 4.2), 1, 1, hi);
+            pRect(Math.round(bx - Math.cos(spA * 0.8) * 4.5), Math.round(by - 3 - Math.sin(spA * 0.8) * 2.2), 1, 1, 'rgba(254, 240, 138, 0.85)');
 
         } else if (s.type === 'bloodworm') {
             const nx = s.x / Math.max(1, pw);

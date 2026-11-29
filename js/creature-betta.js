@@ -1,5 +1,6 @@
 import { pw, ph, frameScale, pRect, frameSmoothing } from './07-habitat-state.js';
 import { findAvailableStimulus } from './creature-utils.js';
+import { RasterBuffer } from './pixel-shaders.js';
 
 /* PIXELBETTA — dedicated betta baliği behavior and pixel-art rendering. */
 
@@ -44,29 +45,29 @@ export class PixelBetta {
 
         const themes = [
             {
-                kind: 'butterfly', bodyDark: '#1e3a8a', bodyMid: '#2563eb', bodyHi: '#60a5fa',
-                finBase: '#1d4ed8', finMid: '#4f46e5', finRay: '#93c5fd', finRim: '#f8fafc',
-                pec: 'rgba(186, 230, 253, 0.78)', rgb: [56, 189, 248]
+                kind: 'butterfly', bodyDark: '#172554', bodyMid: '#2563eb', bodyHi: '#60a5fa',
+                finBase: '#1d4ed8', finMid: '#3b82f6', finRay: '#7dd3fc', finRim: 'rgba(186, 230, 253, 0.72)',
+                pec: 'rgba(147, 197, 253, 0.65)', rgb: [56, 189, 248]
             },
             {
-                kind: 'dragon', bodyDark: '#7f1d1d', bodyMid: '#e2e8f0', bodyHi: '#ffffff',
-                finBase: '#991b1b', finMid: '#e11d48', finRay: '#fb7185', finRim: '#ffe4e6',
-                pec: 'rgba(254, 205, 211, 0.78)', rgb: [251, 113, 133]
+                kind: 'dragon', bodyDark: '#7f1d1d', bodyMid: '#cbd5e1', bodyHi: '#f1f5f9',
+                finBase: '#991b1b', finMid: '#e11d48', finRay: '#fb7185', finRim: 'rgba(253, 164, 175, 0.72)',
+                pec: 'rgba(253, 164, 175, 0.65)', rgb: [251, 113, 133]
             },
             {
-                kind: 'mustard', bodyDark: '#115e59', bodyMid: '#0d9488', bodyHi: '#5eead4',
-                finBase: '#0f766e', finMid: '#eab308', finRay: '#fde047', finRim: '#fef9c3',
-                pec: 'rgba(254, 240, 138, 0.78)', rgb: [45, 212, 191]
+                kind: 'mustard', bodyDark: '#134e4a', bodyMid: '#0d9488', bodyHi: '#5eead4',
+                finBase: '#0f766e', finMid: '#ca8a04', finRay: '#eab308', finRim: 'rgba(253, 224, 71, 0.72)',
+                pec: 'rgba(253, 224, 71, 0.62)', rgb: [45, 212, 191]
             },
             {
-                kind: 'koi', bodyDark: '#c2410c', bodyMid: '#fffbeb', bodyHi: '#f97316',
-                finBase: '#e11d48', finMid: '#f59e0b', finRay: '#38bdf8', finRim: '#e0f2fe',
-                pec: 'rgba(254, 215, 170, 0.80)', rgb: [251, 146, 60]
+                kind: 'koi', bodyDark: '#9a3412', bodyMid: '#fed7aa', bodyHi: '#f97316',
+                finBase: '#be123c', finMid: '#ea580c', finRay: '#38bdf8', finRim: 'rgba(125, 211, 252, 0.70)',
+                pec: 'rgba(253, 186, 116, 0.65)', rgb: [251, 146, 60]
             },
             {
-                kind: 'orchid', bodyDark: '#090d16', bodyMid: '#312e81', bodyHi: '#818cf8',
-                finBase: '#4c1d95', finMid: '#9333ea', finRay: '#e879f9', finRim: '#fae8ff',
-                pec: 'rgba(245, 208, 254, 0.82)', rgb: [192, 132, 252]
+                kind: 'orchid', bodyDark: '#1e1b4b', bodyMid: '#4338ca', bodyHi: '#818cf8',
+                finBase: '#4c1d95', finMid: '#7e22ce', finRay: '#c084fc', finRim: 'rgba(232, 121, 249, 0.72)',
+                pec: 'rgba(216, 180, 254, 0.65)', rgb: [192, 132, 252]
             }
         ];
         this.pal = themes[Math.floor(Math.random() * themes.length)];
@@ -298,30 +299,34 @@ export class PixelBetta {
             const vx = venBaseX - cos * v * 0.48 + perpX * (v * 0.85 * upSign + vSway);
             const vy = venBaseY - sin * v * 0.48 + perpY * (v * 0.85 * upSign + vSway);
             pRect(vx - cos * 1.3, vy - sin * 1.3, 1, 1, v >= 5 ? this.pal.finRim : this.pal.finBase);
-            pRect(vx, vy, 1, 2, v >= 5 ? '#ffffff' : (v >= 3 ? this.pal.finRay : this.pal.finMid));
+            pRect(vx, vy, 1, 2, v >= 5 ? this.pal.finRim : (v >= 3 ? this.pal.finRay : this.pal.finMid));
         }
 
+        const bettaPal = [null, '#060c1a', this.pal.bodyMid, this.pal.bodyHi, this.pal.bodyDark, '#1e293b'];
+        RasterBuffer.begin(this.x - 12, this.y - 12, 24, 24);
         for (let b = -5; b <= 6; b++) {
             const dorsalArch = b >= -2 && b <= 3 ? 0.45 : 0;
             const halfThick = (b > 3 ? (6.4 - b) * 0.74 : (b < -2 ? (6.2 + b) * 0.72 : 2.5)) + dorsalArch;
             for (let w = -Math.floor(halfThick); w <= Math.floor(halfThick); w++) {
                 const bx = this.x + cos * b + perpX * w;
                 const by = this.y + sin * b + perpY * w;
-                let col = this.pal.bodyMid;
+                let cIdx = 2;
 
                 if (this.pal.kind === 'koi') {
-                    if ((b + w + this.seed) % 4 === 0) col = '#0f172a';
-                    else if ((b * w + this.seed) % 3 === 0) col = this.pal.bodyHi;
-                    else if (b < -1) col = this.pal.bodyDark;
+                    if ((b + w + this.seed) % 4 === 0) cIdx = 5;
+                    else if ((b * w + this.seed) % 3 === 0) cIdx = 3;
+                    else if (b < -1) cIdx = 4;
                 } else if (this.pal.kind === 'dragon') {
-                    col = ((b + w) % 2 === 0 && Math.abs(w) <= 1 && b <= 3) ? this.pal.bodyHi : (w * upSign > 1 ? this.pal.bodyDark : this.pal.bodyMid);
+                    cIdx = ((b + w) % 2 === 0 && Math.abs(w) <= 1 && b <= 3) ? 3 : (w * upSign > 1 ? 4 : 2);
                 } else {
-                    if (w * upSign < 0) col = ((b + w) % 2 === 0 && b <= 3) ? this.pal.bodyHi : this.pal.bodyMid;
-                    else if (w * upSign > 0) col = this.pal.bodyDark;
+                    if (w * upSign < 0) cIdx = ((b + w) % 2 === 0 && b <= 3) ? 3 : 2;
+                    else if (w * upSign > 0) cIdx = 4;
                 }
-                pRect(bx, by, 1, 1, col);
+                RasterBuffer.plotWorld(bx, by, cIdx);
             }
         }
+        // Seal rotation pinholes without drawing a dark ring that severs the body from its silk fins
+        RasterBuffer.finalizeAndFlush(pRect, bettaPal, 0, true);
 
         const lipX = this.x + cos * 6.3 - perpX * 0.5 * upSign;
         const lipY = this.y + sin * 6.3 - perpY * 0.5 * upSign;
@@ -346,7 +351,7 @@ export class PixelBetta {
             const px = pecAnchorX - cos * pecReach * 0.5 + perpX * (pr + 0.8 * upSign);
             const py = pecAnchorY - sin * pecReach * 0.5 + perpY * (pr + 0.8 * upSign);
             pRect(px, py, 2, 2, this.pal.pec);
-            pRect(px - cos * 0.8, py - sin * 0.8, 1, 1, '#ffffff');
+            pRect(px - cos * 0.8, py - sin * 0.8, 1, 1, this.pal.finRay);
         }
 
         const eyeX = this.x + cos * 4.5 - perpX * 0.6 * upSign;

@@ -420,13 +420,73 @@ import { refreshWeatherPreviewButtons, refreshDataManagerStats } from './service
             { btn: document.getElementById('dataManagerBtn'), panel: document.getElementById('dataManagerPopover') }
         ];
 
+        function positionPopoverSmart(entry) {
+            const panel = entry?.panel;
+            const btn = entry?.btn;
+            if (!panel || !panel.style || typeof panel.getBoundingClientRect !== 'function') return;
+            const winW = typeof window !== 'undefined' ? (window.innerWidth || 0) : 0;
+            if (winW < 64) return;
+
+            panel.style.setProperty('--popover-shift-x', '0px');
+            const prevTransition = panel.style.transition;
+            panel.style.transition = 'none';
+            panel.style.transform = 'none';
+            const panelRect = panel.getBoundingClientRect();
+            panel.style.transform = '';
+            void panel.offsetWidth;
+            panel.style.transition = prevTransition;
+            const btnRect = btn && typeof btn.getBoundingClientRect === 'function' ? btn.getBoundingClientRect() : null;
+            if (!panelRect || panelRect.width < 10) return;
+
+            let shiftX = 0;
+            const margin = 16;
+            if (panelRect.left < margin) {
+                shiftX = Math.round(margin - panelRect.left);
+            } else if (panelRect.right > winW - margin) {
+                shiftX = Math.round((winW - margin) - panelRect.right);
+            }
+            if (panelRect.width >= winW - margin * 2) {
+                shiftX = Math.round((winW - panelRect.width) * 0.5 - panelRect.left);
+            }
+            panel.style.setProperty('--popover-shift-x', `${shiftX}px`);
+
+            if (btnRect && btnRect.width > 0) {
+                const originX = Math.max(24, Math.min(panelRect.width - 24, (btnRect.left + btnRect.width * 0.5) - (panelRect.left + shiftX)));
+                panel.style.transformOrigin = `${originX.toFixed(0)}px 0px`;
+            } else {
+                panel.style.transformOrigin = 'top right';
+            }
+        }
+
         export function setPopoverOpen(entry, open, restoreFocus = false) {
+            if (!entry || !entry.panel || !entry.btn) return;
+            if (open) {
+                positionPopoverSmart(entry);
+            }
             entry.panel.classList.toggle('open', open);
             entry.panel.setAttribute('aria-hidden', open ? 'false' : 'true');
             entry.panel.inert = !open;
             entry.btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            entry.btn.classList.toggle('is-popover-open', open);
+            const pillContainer = typeof entry.btn.closest === 'function' ? entry.btn.closest('.habitat-control-pill') : null;
+            if (pillContainer) pillContainer.classList.toggle('is-popover-open', open);
+
+            const anyOpen = popovers.some((p) => p?.panel?.classList?.contains('open'));
+            if (document.body && document.body.classList) {
+                document.body.classList.toggle('has-open-popover', anyOpen);
+            }
             window.__weGlassRectsDirty = true;
+            if (typeof window.__weTrackGlassTransition === 'function') {
+                window.__weTrackGlassTransition(420);
+            }
             if (!open && restoreFocus && entry.panel.contains(document.activeElement)) entry.btn.focus();
+        }
+
+        if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+            window.addEventListener('resize', () => {
+                const openEntry = popovers.find((p) => p?.panel?.classList?.contains('open'));
+                if (openEntry) positionPopoverSmart(openEntry);
+            }, { passive: true });
         }
 
         export function closeAllPopovers(restoreFocus = false) {

@@ -1,33 +1,504 @@
-import { pw, ph, frameScale, pRect } from './07-habitat-state.js';
+import { pw, ph, frameScale, creatures, pRect, ctx } from './07-habitat-state.js';
+import { isLightMode } from './01-core-ui.js';
 import { findAvailableStimulus } from './creature-utils.js';
 import { getArcticLedges, ARCTIC_LEDGE_LINKS } from './arctic-geometry.js';
+import { RasterBuffer } from './pixel-shaders.js';
 
-/* PIXELARCTICFOX — dedicated kutup ti̇lki̇si̇ ve kar baykuşu behavior and pixel-art rendering. */
+/* PIXELARCTICFOX (af_v4) — Hand-Crafted Pixel-Art Arctic Foxes + Majestic Snowy Owl & Fork-Tailed Arctic Tern!
+   - Foxes: True hand-crafted ASCII pixel-art matrices + slender 2-segment articulated legs + flowing brush tail
+     (8-frame silky fox trot, cozy tail-curled sit with blinking, crouched stalk, arched ledge leap, playful
+     fish-pounce & peer anti-clumping spacing — ZERO fat capsule blobs, ZERO harsh black box outlines!).
+   - Sky Birds: Hand-drawn 1:1 native pixel-art Snowy Owl & Fork-Tailed Arctic Tern using multi-tier stepped
+     feathered wings + organic flap-and-glide soaring rhythm (same craft as our Rainforest Macaws!). */
 
 // ============================================================================
-// BÖLÜM BAŞI: KUTUP TİLKİSİ VE KAR BAYKUŞU SINIFI VE DAVRANIŞLARI
-// Bu dosya yalnızca ilgili canlının hareket, etkileşim ve çizim kodunu içerir.
+// BÖLÜM BAŞI: EL ÇİZİMİ PİKSEL-MATRİS KUTUP TİLKİSİ SPRITE MOTORU
 // ============================================================================
 
-/* ============================================================================
-   CREATURE 8: ARCTIC FOXES ON STEPPED FJORD LEDGES & SOARING SNOWY OWLS
-   True platformer navigation: Foxes walk along multi-tiered snow ledges, curl
-   their fluffy tails while sitting, perform parabolic physics jumps between
-   platforms, and pounce into the snow for Golden Cloudberries!
-   ============================================================================ */
+const foxSpriteCache = new Map();
+
+function fxHexToU32(hex, a = 255) {
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    return ((a & 255) << 24) | (b << 16) | (g << 8) | r;
+}
+
+function fxCreateSurf(w, h) {
+    const data = new Uint32Array(w * h);
+    const setPx = (x, y, c) => {
+        const ix = x | 0;
+        const iy = y | 0;
+        if (ix >= 0 && ix < w && iy >= 0 && iy < h) data[iy * w + ix] = c;
+    };
+    const fillRect = (x, y, rw, rh, c) => {
+        const x0 = Math.max(0, Math.round(x));
+        const y0 = Math.max(0, Math.round(y));
+        const x1 = Math.min(w, Math.round(x) + Math.round(rw));
+        const y1 = Math.min(h, Math.round(y) + Math.round(rh));
+        for (let py = y0; py < y1; py++) {
+            const row = py * w;
+            for (let px = x0; px < x1; px++) data[row + px] = c;
+        }
+    };
+    const stamp = (rows, ox, oy, cmap) => {
+        for (let r = 0; r < rows.length; r++) {
+            const line = rows[r];
+            const py = oy + r;
+            if (py < 0 || py >= h) continue;
+            const rowOff = py * w;
+            for (let c = 0; c < line.length; c++) {
+                const ch = line[c];
+                if (ch === '.' || ch === ' ') continue;
+                const col = cmap[ch];
+                if (!col) continue;
+                const px = ox + c;
+                if (px >= 0 && px < w) data[rowOff + px] = col;
+            }
+        }
+    };
+    const line = (x0, y0, x1, y1, col, thick = 1) => {
+        const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.6));
+        for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            const px = Math.round(x0 + (x1 - x0) * t);
+            const py = Math.round(y0 + (y1 - y0) * t);
+            setPx(px, py, col);
+            if (thick > 1) setPx(px + 1, py, col);
+        }
+    };
+    const toCanvas = (flipX) => {
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const cctx = c.getContext('2d');
+        const img = (cctx && typeof cctx.createImageData === 'function') ? cctx.createImageData(w, h) : null;
+        if (img && img.data && img.data.buffer) {
+            const dst = new Uint32Array(img.data.buffer);
+            if (!flipX) {
+                dst.set(data);
+            } else {
+                for (let y = 0; y < h; y++) {
+                    const row = y * w;
+                    for (let x = 0; x < w; x++) dst[row + (w - 1 - x)] = data[row + x];
+                }
+            }
+            cctx.putImageData(img, 0, 0);
+        }
+        return c;
+    };
+    return { setPx, fillRect, stamp, line, toCanvas };
+}
+
+// Dainty, sleek, unmistakably cute Arctic Fox upper torso & head (19x9px, facing RIGHT!)
+const FOX_TORSO_TROT = [
+    '.............p.w...',
+    '............pm.wp..',
+    '............rwwww..',
+    '...........rwwgewwn',
+    '.......rrrrwwwwmw..',
+    '...rrrrwwwwwwww....',
+    '..rwwmmmmmwwww.....',
+    '.dwmmmmmmmmww......',
+    '..ddmmm..ddm.......',
+];
+
+// Sleek upright sitting Arctic Fox with CLEAR silhouette gap to its big curving fluffy brush tail (22x14px)!
+const FOX_SIT_NORMAL = [
+    '............p.w.......',
+    '...........pm.wp......',
+    '...........rwwww......',
+    '..........rwwgewwn....',
+    '..........rwwwwmw.....',
+    '.........rwwwwww......',
+    '........rwwmmwww......',
+    '.......rwwmmmmww......',
+    '..rrr..rwwmmmmww......',
+    '.rwwwr.rwwmmmmww......',
+    'rwwwwwrrwwmmmmww......',
+    'dwwwwwwwwwmmmmdw......',
+    '.ddmwwwwwwwmm.dk......',
+    '...ddmmmmdd...kk......',
+];
+const FOX_SIT_BLINK = FOX_SIT_NORMAL.map((row, idx) =>
+    idx === 3 ? '..........rwwmmwwn....' : row
+);
+
+// Crouched playful stalk / pre-pounce Arctic Fox (22x10px)
+const FOX_CROUCH = [
+    '...............p.w....',
+    '..............pm.wp...',
+    '....rrr.......rwwww...',
+    '..rrwwwrr....rwwgewwn.',
+    '.rwwwwwwwrrrrwwwwmw...',
+    '.dwwmmmmmmwwwwwwww....',
+    '..ddmmmmmmmmmmwww.....',
+    '...dm..ddmmm..dm......',
+    '..kk..........kk......',
+];
+
+// Graceful arched aerodynamic leap (26x14px — nimble lithe fox, streaming snowy plume tail!)
+const FOX_LEAP = [
+    '..................p.w.....',
+    '.................pm.wp....',
+    '.................rwwww....',
+    '...............rrwwgewwn..',
+    '.........rrrrrrwwwwmw.....',
+    '.....rrrrwwwwwwwwww.......',
+    '..rrrwwwmmmmmmwwww..w.....',
+    '.rwwwwwmmmmmmmmww....w....',
+    '.dwwmmmdmmmmdddw......k...',
+    '..ddm....ddm..............',
+    '...dm.....dm..............',
+    '..kk.....kk...............',
+];
+
+// Adorable springy snow-dive pounce onto flopping Arctic fish (24x15px)
+const FOX_POUNCE = [
+    '.rrr......................',
+    'rwwwr.....................',
+    'dwwwwr....................',
+    '.dwwwmrr..................',
+    '...dwwmmrrr...............',
+    '.....dmmmmwwr....p.w......',
+    '.....ddmmmmwwr..pm.wp.....',
+    '......dm..dmmwwrrwwww.....',
+    '.....dm....ddmwwrwwgewwn..',
+    '....kk.......dwwrwwwwmw...',
+    '...............ww..ww.....',
+    '................kk..kk....',
+];
+
+const FOX_COATS = Object.freeze([
+    {
+        id: 'snow',
+        deepD: '#4c6887', shadeD: '#9ab5d1', mainD: '#dceaf7', hiD: '#ffffff', earD: '#8ca5bf',
+        deepN: '#1d3c63', shadeN: '#487aa6', mainN: '#a4d0ed', hiN: '#e8f6ff', earN: '#3c668f',
+        rgb: [224, 242, 254],
+    },
+    {
+        id: 'frost',
+        deepD: '#6e5e4e', shadeD: '#baa894', mainD: '#ebe0d1', hiD: '#fffaf2', earD: '#9e8973',
+        deepN: '#2b3752', shadeN: '#5b7091', mainN: '#b6c9de', hiN: '#edf4fc', earN: '#4a5c7a',
+        rgb: [254, 243, 199],
+    },
+    {
+        id: 'silver',
+        deepD: '#3e5470', shadeD: '#7b94b0', mainD: '#c3d4e6', hiD: '#ebf3fa', earD: '#5d7694',
+        deepN: '#183052', shadeN: '#39628c', mainN: '#84b5d9', hiN: '#c9e8fc', earN: '#2b5078',
+        rgb: [186, 230, 253],
+    },
+]);
+
+function getBakedArcticFox(pose, coat, light, flipX) {
+    const key = `af_v5|${pose}|${coat.id}|${light ? 1 : 0}|${flipX ? 1 : 0}`;
+    if (foxSpriteCache.has(key)) return foxSpriteCache.get(key);
+
+    const W = 30;
+    const H = 18;
+    const s = fxCreateSurf(W, H);
+    const cDeep = fxHexToU32(light ? coat.deepD : coat.deepN);
+    const cShade = fxHexToU32(light ? coat.shadeD : coat.shadeN);
+    const cMain = fxHexToU32(light ? coat.mainD : coat.mainN);
+    const cHi = fxHexToU32(light ? coat.hiD : coat.hiN);
+    const cEar = fxHexToU32(light ? coat.earD : coat.earN);
+    const cDark = fxHexToU32('#0b1329');
+    const cEyeW = fxHexToU32('#ffffff');
+
+    const cmap = {
+        k: cDark, d: cDeep, m: cShade, w: cMain, r: cHi, p: cEar, n: cDark, e: cDark, g: cEyeW,
+    };
+
+    if (pose === 'sit' || pose === 'sit_blink') {
+        s.stamp(pose === 'sit_blink' ? FOX_SIT_BLINK : FOX_SIT_NORMAL, 4, 3, cmap);
+    } else if (pose === 'crouch') {
+        s.stamp(FOX_CROUCH, 4, 8, cmap);
+    } else if (pose === 'leap') {
+        s.stamp(FOX_LEAP, 2, 3, cmap);
+    } else if (pose === 'pounce') {
+        s.stamp(FOX_POUNCE, 3, 4, cmap);
+    } else {
+        // Silky 8-frame dainty Arctic Fox trot!
+        const fIdx = Number(pose.split('_')[1]) || 0;
+        const phAng = (fIdx / 8) * Math.PI * 2;
+        const bob = Math.round(Math.sin(phAng * 2) * 0.5);
+        const footY = 16;
+
+        // 1. Lush undulating curved brush tail waving gracefully behind the hips!
+        const tailWave = Math.sin(phAng + 0.6) * 1.4;
+        for (let t = 0; t <= 9; t++) {
+            const p = t / 9;
+            const tx = 11 - t;
+            const ty = Math.round(10 + bob - Math.sin(p * Math.PI * 0.85) * 2.0 + tailWave * p);
+            const thick = p < 0.25 ? 2 : (p < 0.78 ? 3 : 2);
+            s.fillRect(tx, ty, 1, thick, cMain);
+            s.setPx(tx, ty, cHi);
+            s.setPx(tx, ty + thick - 1, p > 0.65 ? cHi : cShade);
+            if (p > 0.70) s.setPx(tx, ty + 1, cHi);
+        }
+
+        // 2. Dainty slender 2-segment fox legs with dark velvet winter paws!
+        const nf = Math.sin(phAng) * 3.4;
+        const ff = Math.sin(phAng + Math.PI) * 3.4;
+        const nh = Math.sin(phAng + Math.PI * 0.85) * 3.2;
+        const fh = Math.sin(phAng - Math.PI * 0.15) * 3.2;
+
+        const nfL = Math.max(0, -Math.cos(phAng)) * 1.9;
+        const ffL = Math.max(0, -Math.cos(phAng + Math.PI)) * 1.8;
+        const nhL = Math.max(0, -Math.cos(phAng + Math.PI * 0.85)) * 1.7;
+        const fhL = Math.max(0, -Math.cos(phAng - Math.PI * 0.15)) * 1.6;
+
+        const drawFoxLeg = (hx, hy, fx, fy, isNear, isHind) => {
+            const mx = (hx + fx) * 0.5 + (isHind ? -1.1 : 0.8);
+            const my = (hy + fy) * 0.5 - 0.3;
+            s.line(hx, hy, mx, my, isNear ? cMain : cShade, 1);
+            s.line(mx, my, fx, fy - 1, isNear ? cShade : cDeep, 1);
+            s.setPx(Math.round(fx), Math.round(fy - 1), cDeep);
+            s.setPx(Math.round(fx + 1), Math.round(fy), cDark);
+        };
+
+        drawFoxLeg(13, 11 + bob, 13 + fh, footY - fhL, false, true);
+        drawFoxLeg(20, 11 + bob, 20 + ff, footY - ffL, false, false);
+        s.stamp(FOX_TORSO_TROT, 9, 3 + bob, cmap);
+        drawFoxLeg(12, 11 + bob, 12 + nh, footY - nhL, true, true);
+        drawFoxLeg(19, 11 + bob, 19 + nf, footY - nfL, true, false);
+    }
+
+    const img = s.toCanvas(flipX);
+    if (foxSpriteCache.size > 160) foxSpriteCache.clear();
+    foxSpriteCache.set(key, img);
+    return img;
+}
+
+// ============================================================================
+// BÖLÜM BAŞI: 1:1 EL ÇİZİMİ KAR BAYKUŞU & KUTUP SUMRUSU (ARCTIC TERN)
+// ============================================================================
+
+/**
+ * Hand-drawn 1:1 pixel-art Arctic Sky Birds (af_v6) with silky-smooth continuous
+ * 2-bone articulated wing kinematics (Shoulder → Carpal Wrist → Tapered Primary Feathers)
+ * and smooth cosine flap-to-glide transitions (zero discrete frame snapping!).
+ */
+function drawHandCraftedArcticBird(bx, by, dir, phase, vy, species, light) {
+    const colorToIdx = new Map();
+    const idxPalette = [null];
+    const getColIdx = (col) => {
+        let idx = colorToIdx.get(col);
+        if (!idx) {
+            idx = idxPalette.length;
+            idxPalette.push(col);
+            colorToIdx.set(col, idx);
+        }
+        return idx;
+    };
+
+    // Smooth continuous periodic flap-then-soar cycle (zero abrupt snaps or dead zones!)
+    const period = Math.PI * 10;
+    const cycleRad = ((phase % period) + period) % period;
+    let glideBlend = 0;
+    if (cycleRad > Math.PI * 6.2 && cycleRad < Math.PI * 7.2) {
+        glideBlend = 0.5 - 0.5 * Math.cos(cycleRad - Math.PI * 6.2);
+    } else if (cycleRad >= Math.PI * 7.2 && cycleRad <= Math.PI * 8.8) {
+        glideBlend = 1;
+    } else if (cycleRad > Math.PI * 8.8 && cycleRad < Math.PI * 9.8) {
+        glideBlend = 0.5 + 0.5 * Math.cos(cycleRad - Math.PI * 8.8);
+    }
+
+    // Natural avian wave: inner wrist leads, outer primary tips trail smoothly behind by ~0.72 rad
+    const rawWrist = Math.max(-1, Math.min(1, Math.sin(phase) + 0.14 * Math.sin(phase * 2 - 0.6)));
+    const rawTip = Math.max(-1, Math.min(1, Math.sin(phase - 0.72) + 0.10 * Math.sin((phase - 0.72) * 2 - 0.5)));
+    const thermalBreath = Math.sin(phase * 0.42) * 0.05;
+    const glideWrist = (species === 'tern' ? 0.30 : 0.22) + thermalBreath;
+    const glideTip = (species === 'tern' ? 0.42 : 0.34) + Math.sin(phase * 0.42 - 0.4) * 0.06;
+
+    const uWrist = rawWrist * (1 - glideBlend) + glideWrist * glideBlend;
+    const uTip = rawTip * (1 - glideBlend) + glideTip * glideBlend;
+    const bodyBob = Math.round(-uWrist * 1.15);
+    const pitch = Math.max(-1, Math.min(1, Math.round(vy * 4.5)));
+
+    RasterBuffer.begin(bx - 28, by - 22, 56, 44);
+    const px = (rx, ry, w, h, col) => {
+        const ix = Math.round(rx);
+        const iy = Math.round(ry);
+        const drawX = dir > 0 ? (bx + ix) : (bx - ix - w);
+        RasterBuffer.plotSpanWorld(drawX, by + iy, w, h, getColIdx(col));
+    };
+
+    const drawArticulatedWing = (sx, sy, wx, wy, tx, ty, cRoot, cWrist, cTip, cols, isOwl, isNear) => {
+        // Segment 1: Shoulder -> Carpal Wrist (inner secondary coverts)
+        const armSteps = 10;
+        for (let i = 0; i <= armSteps; i++) {
+            const t = i / armSteps;
+            const x = sx + (wx - sx) * t;
+            const y = sy + (wy - sy) * t - Math.sin(t * Math.PI) * 0.65;
+            const chord = Math.max(1, Math.round(cRoot + (cWrist - cRoot) * t));
+            const topY = Math.round(y - chord * 0.45);
+            if (isNear) {
+                px(x, topY, 2, 1, cols.hi);
+                if (chord >= 2) px(x, topY + 1, 2, Math.max(1, chord - 2), cols.mid);
+                if (chord >= 3) {
+                    const trailCol = (isOwl && i % 3 === 1) ? cols.bar : cols.shade;
+                    px(x, topY + chord - 1, 2, 1, trailCol);
+                }
+            } else {
+                px(x, topY, 2, 1, cols.mid);
+                if (chord >= 2) px(x, topY + 1, 2, chord - 1, cols.shade);
+            }
+        }
+
+        // Segment 2: Carpal Wrist -> Sweeping Primary Wingtip
+        const handSteps = 12;
+        for (let i = 1; i <= handSteps; i++) {
+            const t = i / handSteps;
+            const arch = Math.sin(t * Math.PI) * (isOwl ? 1.1 : 0.85);
+            const x = wx + (tx - wx) * t;
+            const y = wy + (ty - wy) * t - arch;
+            const chord = Math.max(1, Math.round(cWrist + (cTip - cWrist) * Math.pow(t, 0.85)));
+            const topY = Math.round(y - chord * 0.4);
+            const isOuterTip = t > 0.76;
+            const leadCol = isNear ? (isOuterTip ? cols.shade : cols.hi) : cols.shade;
+            const bodyCol = isNear ? (isOuterTip ? cols.tip : cols.mid) : cols.tip;
+            const edgeCol = isNear ? ((isOwl && i % 3 === 0) ? cols.bar : (t > 0.55 ? cols.tip : cols.shade)) : cols.tip;
+
+            px(x, topY, isOuterTip ? 1 : 2, 1, leadCol);
+            if (chord >= 2) {
+                px(x, topY + 1, isOuterTip ? 1 : 2, Math.max(1, chord - 2), bodyCol);
+                px(x, topY + chord - 1, isOuterTip ? 1 : 2, 1, edgeCol);
+            }
+        }
+
+        // Crisp slotted primary tip feathers for authentic bird silhouette
+        if (isOwl && isNear) {
+            px(tx - 1, ty - 1, 2, 1, cols.tip);
+            px(tx - 2, ty + 1, 2, 1, cols.tip);
+            px(tx, ty + 2, 1, 1, cols.bar);
+        } else if (!isOwl && isNear) {
+            px(tx - 1, ty, 2, 1, cols.tip);
+        }
+    };
+
+    if (species === 'tern') {
+        // SLEEK FORK-TAILED ARCTIC TERN (Sterna paradisaea — silvery scimitar wings, charcoal cap & coral beak)
+        const cols = {
+            hi: light ? '#ffffff' : '#ebf7ff',
+            mid: light ? '#d8e6f3' : '#b4d6ec',
+            shade: light ? '#95b0ca' : '#6c9ec2',
+            bar: light ? '#56728e' : '#3a6085',
+            tip: light ? '#3f5770' : '#2a4a6b'
+        };
+        const cap = '#1e293b';
+        const beak = '#ef4444';
+
+        const sx = 0;
+        const sy = -0.5 + bodyBob;
+        const wx = sx - 3.4 - Math.abs(uWrist) * 0.8;
+        const wy = sy - uWrist * 5.2 - 0.6;
+        const tx = wx - 8.2 - (1 - Math.abs(uTip)) * 1.4;
+        const ty = wy - uTip * 4.6 - uWrist * 0.9;
+
+        // 1. Far scimitar wing (smooth 3D depth on both upstroke & downstroke)
+        drawArticulatedWing(
+            sx + 1.8, sy - 0.8,
+            wx + 2.4, wy * 0.78 + sy * 0.22 - 0.6,
+            tx + 4.0, ty * 0.76 + sy * 0.24 - 0.8,
+            2.0, 1.5, 1.0, cols, false, false
+        );
+
+        // 2. Deeply forked graceful swallowtail (fans subtly on glide)
+        const forkSpread = glideBlend > 0.3 ? 1 : 0;
+        px(-6, 0 + bodyBob, 3, 1, cols.mid);
+        px(-9, -1 + bodyBob, 3, 1, cols.hi);
+        px(-11, -2 - forkSpread + bodyBob, 2, 1, cols.shade);
+        px(-9, 1 + bodyBob, 3, 1, cols.mid);
+        px(-11, 2 + forkSpread + bodyBob, 2, 1, cols.shade);
+
+        // 3. Sleek streamlined seabird body, dark cap & crisp coral beak
+        px(-4, -1 + bodyBob, 8, 2, cols.hi);
+        px(-3, 1 + bodyBob, 6, 1, cols.mid);
+        px(4, -2 + pitch + bodyBob, 3, 2, cols.hi);
+        px(4, -3 + pitch + bodyBob, 3, 1, cap);
+        px(6, -2 + pitch + bodyBob, 1, 1, '#090d16');
+        px(7, -2 + pitch + bodyBob, 3, 1, beak);
+
+        // 4. Near sweeping continuous 2-bone scimitar wing
+        drawArticulatedWing(sx, sy, wx, wy, tx, ty, 2.5, 2.0, 1.0, cols, false, true);
+    } else {
+        // MAJESTIC SNOWY OWL (Bubo scandiacus — broad barred snowy wings, golden eye & serene silent glide)
+        const cols = {
+            hi: '#ffffff',
+            mid: light ? '#e8f2fa' : '#cce4f5',
+            shade: light ? '#a5bfd6' : '#79a8cc',
+            bar: light ? '#556e87' : '#3a6285',
+            tip: light ? '#3b5066' : '#254463'
+        };
+        const eyeGold = '#facc15';
+        const dark = '#0f172a';
+
+        const sx = 0.5;
+        const sy = -0.5 + bodyBob;
+        const wx = sx - 5.0 - Math.abs(uWrist) * 1.2;
+        const wy = sy - uWrist * 5.6;
+        const tx = wx - 7.0 - (1 - Math.abs(uTip)) * 2.0;
+        const ty = wy - uTip * 5.0 - uWrist * 1.1;
+
+        // 1. Far broad snowy wing (smoothly visible behind back & belly)
+        drawArticulatedWing(
+            sx + 2.2, sy - 0.8,
+            wx + 2.8, wy * 0.78 + sy * 0.22 - 0.7,
+            tx + 4.6, ty * 0.76 + sy * 0.24 - 0.9,
+            2.8, 2.2, 1.0, cols, true, false
+        );
+
+        // 2. Broad rounded fanned snowy owl tail with faint barring
+        px(-9, 0 + bodyBob, 4, 2, cols.mid);
+        px(-10, 1 + bodyBob, 3, 1, cols.shade);
+        px(-8, 1 + bodyBob, 1, 1, cols.bar);
+
+        // 3. Plump aerodynamic snowy owl body + feathered tucked talons
+        px(-5, -1 + bodyBob, 10, 3, cols.mid);
+        px(-3, -2 + bodyBob, 7, 1, cols.hi);
+        px(-4, 2 + bodyBob, 7, 1, cols.shade);
+        px(-2, 3 + bodyBob, 2, 1, cols.bar);
+
+        // 4. Sculpted round snowy owl facial disc + piercing golden eye + dark curved beak
+        const hx = 4;
+        const hy = -3 + pitch + bodyBob;
+        px(hx, hy, 5, 4, cols.hi);
+        px(hx + 1, hy - 1, 3, 1, cols.hi);
+        px(hx, hy + 2, 2, 2, cols.mid);
+        px(hx + 3, hy + 1, 1, 1, eyeGold);
+        px(hx + 4, hy + 1, 1, 1, dark);
+        px(hx + 5, hy + 2, 2, 1, dark);
+        px(hx + 6, hy + 3, 1, 1, dark);
+
+        // 5. Near broad continuous 2-bone Snowy Owl wing with authentic feather barring & slotted tips!
+        drawArticulatedWing(sx, sy, wx, wy, tx, ty, 3.6, 3.0, 1.2, cols, true, true);
+    }
+
+    RasterBuffer.finalizeAndFlush(pRect, idxPalette, 0, false);
+}
+
+// ============================================================================
+// BÖLÜM BAŞI: KUTUP TİLKİSİ, KAR BAYKUŞU & KUTUP SUMRUSU DAVRANIŞ SINIFI
+// ============================================================================
+
 let arcticSpawnCounter = 0;
+const FOX_START_LEDGES = [0, 1, 4, 3, 6];
 
 export class PixelArcticFox {
     constructor() {
         const idx = arcticSpawnCounter++;
-        // 5 Ground/Ledge Arctic Foxes + 2 High-Canopy Snowy Owls for upper-sky balance
-        this.isOwl = (idx % 7 === 5 || idx % 7 === 6);
+        const slot = idx % 7;
+        // 5 Hand-Crafted Arctic Foxes + 1 Majestic Snowy Owl + 1 Graceful Fork-Tailed Arctic Tern!
+        this.isOwl = (slot === 5 || slot === 6);
+        this.birdSpecies = slot === 6 ? 'tern' : 'owl';
 
         if (this.isOwl) {
             this.x = Math.random() * pw;
-            this.y = 22 + Math.random() * (ph * 0.26);
-            this.dir = Math.random() < 0.5 ? 1 : -1;
-            this.vx = this.dir * (0.34 + Math.random() * 0.12);
+            this.baseYFrac = slot === 6 ? 0.34 : 0.20;
+            this.y = Math.round(ph * this.baseYFrac);
+            this.dir = slot === 6 ? -1 : 1;
+            this.vx = this.dir * (slot === 6 ? 0.34 : 0.26);
             this.vy = 0;
             this.phase = Math.random() * Math.PI * 2;
             this.rgb = [224, 242, 254];
@@ -35,76 +506,99 @@ export class PixelArcticFox {
         }
 
         const ledges = getArcticLedges(pw, ph);
-        this.ledgeId = idx % ledges.length;
+        this.ledgeId = FOX_START_LEDGES[slot % FOX_START_LEDGES.length];
         const l = ledges[this.ledgeId];
-        this.x = l.x1 + 10 + Math.random() * Math.max(8, (l.x2 - l.x1 - 20));
+        const slotFrac = (slot === 0) ? 0.26 : (0.28 + (slot * 0.17) % 0.52);
+        this.x = Math.round(l.x1 + 12 + Math.max(8, (l.x2 - l.x1 - 24)) * slotFrac);
         this.y = l.yFn(this.x);
         this.dir = Math.random() < 0.5 ? 1 : -1;
-        this.phase = Math.random() * Math.PI * 2;
-
-        // Coats: Pure Winter White, Blue-Silver Morph, Champagne Frost
-        const coats = [
-            { main: '#f8fafc', shade: '#cbd5e1', ear: '#94a3b8', tailTip: '#ffffff', nose: '#0f172a', rgb: [224, 242, 254] },
-            { main: '#e2e8f0', shade: '#94a3b8', ear: '#64748b', tailTip: '#f8fafc', nose: '#0f172a', rgb: [186, 230, 253] },
-            { main: '#fffbeb', shade: '#fde68a', ear: '#f59e0b', tailTip: '#ffffff', nose: '#1e293b', rgb: [254, 243, 199] }
-        ];
-        this.pal = coats[idx % coats.length];
-        this.rgb = this.pal.rgb;
-
-        // Fox States: 'walk' | 'sit' | 'jump' | 'pounce'
-        this.state = 'walk';
+        this.state = (slot % 2 === 0) ? 'walk' : 'sit';
         this.stateTimer = 70 + Math.random() * 110;
-        this.targetX = l.x1 + 8 + Math.random() * Math.max(8, l.x2 - l.x1 - 16);
-        this.eatCooldown = 0;
+        this.targetX = this.x;
+        this.walkCycle = Math.random() * 8;
+        this.phase = Math.random() * Math.PI * 2;
+        this.coat = FOX_COATS[slot % FOX_COATS.length];
+        this.rgb = this.coat.rgb;
+
         this.jumpStart = null;
         this.jumpEnd = null;
-        this.jumpT = 0;
-        this.jumpDur = 36;
+        this.jumpProgress = 0;
+        this.jumpDuration = 28;
+        this.nextLedgeId = this.ledgeId;
+        this.pounceTimer = 0;
+        this.crouchTimer = 0;
         this.snowPuffs = [];
+        this.eatCooldown = 0;
     }
 
-    startJump(toLedgeId, destX) {
+    getMaxLeapDx() {
+        return Math.min(54, Math.round(pw * 0.12));
+    }
+
+    getMaxLeapDy() {
+        return Math.round(ph * 0.23);
+    }
+
+    /** Pick an adjacent ledge reachable within a realistic nimble fox leap (never cross-screen!). */
+    pickReachableRandomJump(ledges) {
+        const maxDx = this.getMaxLeapDx();
+        const maxDy = this.getMaxLeapDy();
+        const links = (ARCTIC_LEDGE_LINKS[this.ledgeId] || []).filter((id) => id !== 2);
+        const candidates = [];
+
+        for (let i = 0; i < links.length; i++) {
+            const nl = ledges[links[i]];
+            if (!nl) continue;
+            const lo = Math.max(nl.x1 + 10, this.x - maxDx);
+            const hi = Math.min(nl.x2 - 10, this.x + maxDx);
+            if (lo > hi) continue;
+            const midX = (lo + hi) * 0.5;
+            if (Math.abs(nl.yFn(midX) - this.y) > maxDy) continue;
+            candidates.push({ id: nl.id, lo, hi });
+        }
+        if (candidates.length === 0) return null;
+        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+        return {
+            id: pick.id,
+            x: pick.lo + Math.random() * (pick.hi - pick.lo)
+        };
+    }
+
+    startJump(targetLedgeId, destX) {
         const ledges = getArcticLedges(pw, ph);
-        const destLedge = ledges[toLedgeId];
-        const clampedX = Math.max(destLedge.x1 + 8, Math.min(destLedge.x2 - 8, destX));
+        const destLedge = ledges[targetLedgeId];
+        if (!destLedge) return;
+        const maxDx = this.getMaxLeapDx() + 4;
+        const reachX = Math.max(this.x - maxDx, Math.min(this.x + maxDx, destX));
+        const clampedX = Math.max(destLedge.x1 + 10, Math.min(destLedge.x2 - 10, reachX));
         const destY = destLedge.yFn(clampedX);
 
-        this.jumpStart = { x: this.x, y: this.y };
-        this.jumpEnd = { x: clampedX, y: destY, ledgeId: toLedgeId };
-        this.jumpT = 0;
-        const dist = Math.hypot(clampedX - this.x, destY - this.y);
-        this.jumpDur = Math.max(24, Math.min(48, Math.round(dist * 0.36)));
-        this.dir = clampedX >= this.x ? 1 : -1;
         this.state = 'jump';
-        // Kick up snow powder on takeoff!
-        this.snowPuffs.push({ x: this.x, y: this.y, life: 12 });
-    }
-
-    findLedgeForPoint(px, py) {
-        const ledges = getArcticLedges(pw, ph);
-        let bestId = 0;
-        let bestD = 999;
-        for (const l of ledges) {
-            if (px >= l.x1 - 8 && px <= l.x2 + 8) {
-                const ly = l.yFn(px);
-                const d = Math.abs(ly - py);
-                if (d < bestD) {
-                    bestD = d;
-                    bestId = l.id;
-                }
-            }
-        }
-        return bestId;
+        this.jumpStart = { x: this.x, y: this.y };
+        this.jumpEnd = { x: clampedX, y: destY };
+        this.jumpProgress = 0;
+        const dist = Math.hypot(clampedX - this.x, destY - this.y);
+        this.jumpDuration = Math.max(20, Math.min(38, Math.round(dist * 0.48)));
+        this.nextLedgeId = targetLedgeId;
+        this.dir = clampedX >= this.x ? 1 : -1;
     }
 
     update(time) {
-        // 1. High-altitude Snowy Owl flight update
         if (this.isOwl) {
-            this.phase += 0.14 * frameScale;
+            const isTern = this.birdSpecies === 'tern';
+            this.phase += (isTern ? 0.135 : 0.095) * frameScale;
             this.x += this.vx * frameScale;
-            this.y += Math.sin(time * 0.0015 + this.phase * 0.3) * 0.08 * frameScale;
-            if (this.x < -30) this.x = pw + 30;
-            if (this.x > pw + 30) this.x = -30;
+            // Graceful gentle thermal wave; Arctic Tern occasionally dips playfully down toward the frozen river!
+            const targetY = isTern
+                ? ph * (0.31 + Math.sin(time * 0.00052 + this.phase * 0.03) * 0.11)
+                : ph * (0.19 + Math.sin(time * 0.00038 + this.phase * 0.025) * 0.05);
+            const dy = (targetY - this.y) * 0.022;
+            this.vy = Math.max(-0.22, Math.min(0.22, dy));
+            this.y += this.vy * frameScale;
+            if (this.x > pw + 26) this.x = -24;
+            if (this.x < -26) this.x = pw + 24;
+            this.y = Math.max(20, Math.min(ph * 0.48, this.y));
+            this.dir = this.vx >= 0 ? 1 : -1;
             return;
         }
 
@@ -112,318 +606,210 @@ export class PixelArcticFox {
         const curLedge = ledges[this.ledgeId] || ledges[0];
         if (this.eatCooldown > 0) this.eatCooldown = Math.max(0, this.eatCooldown - frameScale);
 
+        // Keep grounded foxes strictly inside their snow ledge bounds (even after viewport resizes!)
+        if (this.state !== 'jump') {
+            this.x = Math.max(curLedge.x1 + 10, Math.min(curLedge.x2 - 10, this.x));
+        }
+
         for (let i = this.snowPuffs.length - 1; i >= 0; i--) {
             this.snowPuffs[i].life -= frameScale;
             if (this.snowPuffs[i].life <= 0) this.snowPuffs.splice(i, 1);
         }
 
-        // STATE A: PARABOLIC PLATFORM-TO-PLATFORM JUMP
         if (this.state === 'jump') {
-            this.jumpT += frameScale;
-            const prog = Math.min(1, this.jumpT / this.jumpDur);
-            const arcHeight = Math.min(42, Math.max(18, Math.abs(this.jumpEnd.x - this.jumpStart.x) * 0.28 + Math.abs(this.jumpEnd.y - this.jumpStart.y) * 0.35));
-
-            this.x = this.jumpStart.x + (this.jumpEnd.x - this.jumpStart.x) * prog;
-            const linearY = this.jumpStart.y + (this.jumpEnd.y - this.jumpStart.y) * prog;
-            this.y = linearY - Math.sin(prog * Math.PI) * arcHeight;
-
-            if (prog >= 1) {
-                this.ledgeId = this.jumpEnd.ledgeId;
+            this.jumpProgress += frameScale / Math.max(1, this.jumpDuration);
+            if (this.jumpProgress >= 1) {
                 this.x = this.jumpEnd.x;
-                this.y = ledges[this.ledgeId].yFn(this.x);
-                this.snowPuffs.push({ x: this.x, y: this.y, life: 14 });
-                this.state = 'walk';
-                this.stateTimer = 60 + Math.random() * 90;
-                const nl = ledges[this.ledgeId];
-                this.targetX = nl.x1 + 8 + Math.random() * Math.max(8, nl.x2 - nl.x1 - 16);
-            }
-            return;
-        }
-
-        // STATE B: ARCTIC FOX SNOW POUNCE (Diving nose-first into snow to eat Cloudberry!)
-        if (this.state === 'pounce') {
-            this.stateTimer -= frameScale;
-            if (this.targetBerry && this.targetBerry.life > 0 && this.stateTimer < 14) {
-                this.targetBerry.life = 0;
-                this.snowPuffs.push({ x: this.x + this.dir * 5, y: this.y, life: 15 });
-            }
-            if (this.stateTimer <= 0) {
+                this.y = this.jumpEnd.y;
+                this.ledgeId = this.nextLedgeId;
                 this.state = 'sit';
-                this.stateTimer = 45 + Math.random() * 45;
-                this.eatCooldown = 95;
-                this.targetBerry = null;
+                this.stateTimer = 45 + Math.random() * 80;
+                this.snowPuffs.push({ x: this.x, y: this.y, life: 16 });
+            } else {
+                const t = this.jumpProgress;
+                const arcH = Math.min(20, 9 + Math.abs(this.jumpEnd.y - this.jumpStart.y) * 0.25);
+                this.x = this.jumpStart.x + (this.jumpEnd.x - this.jumpStart.x) * t;
+                this.y = this.jumpStart.y + (this.jumpEnd.y - this.jumpStart.y) * t - Math.sin(t * Math.PI) * arcH;
             }
             return;
         }
 
-        // Check for user-dropped Golden Cloudberries
-        const berry = findAvailableStimulus(this, 'cloudberry', Math.max(420, pw));
-        if (berry && berry.landed) {
-            const berryLedgeId = this.findLedgeForPoint(berry.x, berry.y);
-            if (berryLedgeId === this.ledgeId) {
-                // On the same ledge! Run to the berry and pounce!
-                this.state = 'walk';
-                this.targetX = berry.x;
-                if (Math.abs(berry.x - this.x) < 9) {
-                    this.dir = berry.x >= this.x ? 1 : -1;
-                    this.state = 'pounce';
-                    this.stateTimer = 28;
-                    this.targetBerry = berry;
+        if (this.state === 'pounce') {
+            this.pounceTimer -= frameScale;
+            const prog = 1 - Math.max(0, this.pounceTimer / 28);
+            const hop = Math.sin(prog * Math.PI) * 13;
+            this.y = curLedge.yFn(this.x) - hop;
+            if (this.pounceTimer <= 0) {
+                this.y = curLedge.yFn(this.x);
+                this.state = 'sit';
+                this.stateTimer = 55;
+                this.snowPuffs.push({ x: this.x + this.dir * 5, y: this.y, life: 18 });
+            }
+            return;
+        }
+
+        if (this.state === 'crouch') {
+            this.crouchTimer -= frameScale;
+            this.y = curLedge.yFn(this.x);
+            if (this.crouchTimer <= 0) {
+                this.state = 'pounce';
+                this.pounceTimer = 28;
+            }
+            return;
+        }
+
+        // Look for flopping fresh Arctic fish (`type === 'cloudberry'`)
+        const fish = findAvailableStimulus(this, 'cloudberry', Math.max(420, pw));
+        if (fish) {
+            let bestLedgeId = 0;
+            let bestDist = Infinity;
+            for (const l of ledges) {
+                if (fish.x >= l.x1 - 8 && fish.x <= l.x2 + 8) {
+                    const ly = l.yFn(Math.max(l.x1, Math.min(l.x2, fish.x)));
+                    const d = Math.abs(ly - (fish.targetY || fish.y));
+                    if (d < bestDist) { bestDist = d; bestLedgeId = l.id; }
+                }
+            }
+
+            if (bestLedgeId === this.ledgeId) {
+                const dx = fish.x - this.x;
+                if (Math.abs(dx) < 16 && fish.landed) {
+                    this.dir = dx >= 0 ? 1 : -1;
+                    this.state = 'crouch';
+                    this.crouchTimer = 14;
+                    this.eatCooldown = 75;
+                    fish.life = 14; // consumed right as fox lands its joyful pounce!
+                    fish.claimedBy = this;
                     return;
                 }
+                this.state = 'walk';
+                this.targetX = Math.max(curLedge.x1 + 10, Math.min(curLedge.x2 - 10, fish.x));
             } else {
-                // Berry is on another platform! Hop along connected ledges to reach it!
-                const links = ARCTIC_LEDGE_LINKS[this.ledgeId] || [0];
-                let nextLedge = links[0];
-                let bestDist = 9999;
-                for (const candidateId of links) {
-                    const cl = ledges[candidateId];
-                    const midX = (cl.x1 + cl.x2) * 0.5;
-                    const midY = cl.yFn(midX);
-                    const d = Math.hypot(berry.x - midX, berry.y - midY);
-                    if (d < bestDist) {
-                        bestDist = d;
-                        nextLedge = candidateId;
+                const maxDx = this.getMaxLeapDx();
+                const maxDy = this.getMaxLeapDy();
+                const links = ARCTIC_LEDGE_LINKS[this.ledgeId] || [];
+                let hopId = null;
+                if (links.includes(bestLedgeId)) {
+                    const dl = ledges[bestLedgeId];
+                    const sampleX = Math.max(dl.x1 + 10, Math.min(dl.x2 - 10, fish.x));
+                    if (Math.abs(dl.yFn(sampleX) - this.y) <= maxDy) {
+                        hopId = bestLedgeId;
                     }
                 }
-                const nl = ledges[nextLedge];
-                const jumpTargetX = nextLedge === berryLedgeId
-                    ? berry.x
-                    : (nl.x1 + 10 + Math.random() * Math.max(6, nl.x2 - nl.x1 - 20));
-                this.startJump(nextLedge, jumpTargetX);
-                return;
+                if (hopId === null) {
+                    // Step via intermediate ledge (e.g. 0 -> 4 -> 5 or 5 -> 4 -> 0) instead of super-leaping!
+                    if (this.ledgeId === 0 && (bestLedgeId === 5 || bestLedgeId === 6)) hopId = 4;
+                    else if (this.ledgeId === 0 && (bestLedgeId === 2 || bestLedgeId === 3)) hopId = 1;
+                    else if (this.ledgeId === 5 && bestLedgeId === 0) hopId = 4;
+                    else if (links.includes(0) && Math.abs(ledges[0].yFn(this.x) - this.y) <= maxDy) hopId = 0;
+                    else if (links.length > 0) hopId = links[0];
+                }
+                if (hopId !== null && ledges[hopId]) {
+                    const nh = ledges[hopId];
+                    const desiredLandX = Math.max(nh.x1 + 10, Math.min(nh.x2 - 10, fish.x));
+                    const takeoffX = Math.max(curLedge.x1 + 10, Math.min(curLedge.x2 - 10, desiredLandX));
+                    // Walk cleanly to the jump-off point on our current ledge FIRST before leaping!
+                    if (Math.abs(desiredLandX - this.x) > maxDx && Math.abs(takeoffX - this.x) > 8) {
+                        this.state = 'walk';
+                        this.targetX = takeoffX;
+                    } else {
+                        const safeLandX = Math.max(nh.x1 + 10, Math.min(nh.x2 - 10, Math.max(this.x - maxDx, Math.min(this.x + maxDx, desiredLandX))));
+                        this.startJump(hopId, safeLandX);
+                        return;
+                    }
+                }
             }
         }
 
-        // STATE C: SITTING & CURLING FLUFFY TAIL ON LEDGE OVERLOOK
         if (this.state === 'sit') {
-            this.phase += 0.05 * frameScale;
-            this.stateTimer -= frameScale;
             this.y = curLedge.yFn(this.x);
+            this.stateTimer -= frameScale;
             if (this.stateTimer <= 0) {
-                // 42% chance to leap to an adjacent snow platform!
-                const links = ARCTIC_LEDGE_LINKS[this.ledgeId] || [0];
-                if (Math.random() < 0.42 && links.length > 0) {
-                    const nextId = links[Math.floor(Math.random() * links.length)];
-                    const nl = ledges[nextId];
-                    const tx = nl.x1 + 10 + Math.random() * Math.max(8, nl.x2 - nl.x1 - 20);
-                    this.startJump(nextId, tx);
+                const jumpPick = Math.random() < 0.34 ? this.pickReachableRandomJump(ledges) : null;
+                if (jumpPick) {
+                    this.startJump(jumpPick.id, jumpPick.x);
                 } else {
                     this.state = 'walk';
-                    this.stateTimer = 80 + Math.random() * 120;
-                    this.targetX = curLedge.x1 + 8 + Math.random() * Math.max(8, curLedge.x2 - curLedge.x1 - 16);
+                    this.stateTimer = 90 + Math.random() * 140;
+                    this.targetX = curLedge.x1 + 10 + Math.random() * Math.max(8, curLedge.x2 - curLedge.x1 - 20);
                 }
             }
             return;
         }
 
-        // STATE D: TROTTING BRISKLY ALONG SNOW LEDGE
-        this.phase += 0.24 * frameScale;
+        this.phase += 0.16 * frameScale;
         this.stateTimer -= frameScale;
-        const dx = this.targetX - this.x;
 
+        // Soft peer anti-clumping repulsion on the same ledge!
+        if (!fish) {
+            for (let j = 0; j < creatures.length; j++) {
+                const other = creatures[j];
+                if (!other || other === this || other.isOwl || other.ledgeId !== this.ledgeId) continue;
+                const sep = this.x - other.x;
+                if (Math.abs(sep) < 26) {
+                    this.targetX = Math.max(curLedge.x1 + 12, Math.min(curLedge.x2 - 12, this.x + (sep >= 0 ? 34 : -34)));
+                }
+            }
+        }
+
+        const dx = this.targetX - this.x;
         if (Math.abs(dx) > 4) {
             this.dir = dx >= 0 ? 1 : -1;
-            const walkSpd = berry ? 0.62 : 0.36;
-            this.x += this.dir * walkSpd * frameScale;
-            this.x = Math.max(curLedge.x1 + 6, Math.min(curLedge.x2 - 6, this.x));
+            const walkSpd = fish ? 0.48 : 0.26;
+            const step = walkSpd * frameScale;
+            this.x += this.dir * step;
+            this.x = Math.max(curLedge.x1 + 8, Math.min(curLedge.x2 - 8, this.x));
             this.y = curLedge.yFn(this.x);
+            this.walkCycle += step * 0.42;
         } else {
-            if (Math.random() < 0.50) {
-                // Pause and sit on the ledge overlook
-                this.state = 'sit';
-                this.stateTimer = 55 + Math.random() * 80;
-                this.dir = (this.x < pw * 0.5) ? 1 : -1;
+            const jumpPick = Math.random() < 0.36 ? this.pickReachableRandomJump(ledges) : null;
+            if (jumpPick) {
+                this.startJump(jumpPick.id, jumpPick.x);
             } else {
-                // Or leap to another snow platform!
-                const links = ARCTIC_LEDGE_LINKS[this.ledgeId] || [0];
-                const nextId = links[Math.floor(Math.random() * links.length)];
-                const nl = ledges[nextId];
-                const tx = nl.x1 + 10 + Math.random() * Math.max(8, nl.x2 - nl.x1 - 20);
-                this.startJump(nextId, tx);
+                this.state = 'sit';
+                this.stateTimer = 75 + Math.random() * 110;
+                this.dir = (this.x < pw * 0.5) ? 1 : -1;
             }
         }
     }
 
-    draw() {
+    draw(time = 0) {
         const bx = Math.round(this.x);
         const by = Math.round(this.y);
         const dir = this.dir;
 
-        const px = (x, y, w, h, col) => {
-            const drawX = dir > 0 ? (bx + x) : (bx - x - w);
-            pRect(drawX, by + y, w, h, col);
-        };
-
-        // 1. RENDER SNOWY OWL (If this instance is an owl in the upper sky)
         if (this.isOwl) {
-            const flap = Math.round(Math.sin(this.phase) * 3.5);
-            const wingTipY = -2 - flap;
-            const wingMidY = -1 - Math.round(flap * 0.55);
-
-            // Uzak (arka) kanat ve benekli uç telekleri
-            px(-7, wingMidY - 1, 6, 2, '#cbd5e1');
-            px(-11, wingTipY - 1, 5, 2, '#e2e8f0');
-            px(-12, wingTipY - 1, 2, 1, '#334155');
-            px(-9, wingTipY, 1, 1, '#475569');
-
-            // Kuyruk telekleri ve gövde altı
-            px(-9, 0, 4, 2, '#cbd5e1');
-            px(-8, 0, 1, 1, '#475569');
-            px(-5, -2, 9, 4, '#f8fafc');
-            px(-4, 1, 7, 1, '#e2e8f0');
-            px(-2, 2, 2, 1, '#64748b');
-
-            // Yuvarlak baykuş başı, yüz diski, altın göz ve gaga
-            px(3, -3, 5, 4, '#ffffff');
-            px(4, -4, 3, 1, '#f8fafc');
-            px(4, -3, 1, 1, '#94a3b8');
-            px(5, -2, 2, 2, '#fef9c3');
-            px(6, -2, 1, 1, '#f59e0b');
-            px(8, -1, 1, 1, '#1e293b');
-
-            // Ön kanat ve arktik bar desenleri
-            const fgMidY = -1 + Math.round(flap * 0.45);
-            const fgTipY = flap;
-            px(-4, fgMidY, 7, 2, '#ffffff');
-            px(-8, fgTipY, 5, 2, '#f8fafc');
-            px(-10, fgTipY, 2, 1, '#334155');
-            px(-6, fgTipY + 1, 1, 1, '#64748b');
-            px(-3, fgMidY + 1, 1, 1, '#94a3b8');
+            drawHandCraftedArcticBird(bx, by, dir, this.phase, this.vy, this.birdSpecies, isLightMode);
             return;
         }
 
-        // Sıçrama ve iniş sırasında savrulan kar tozları
         for (const sp of this.snowPuffs) {
-            const rise = Math.round((15 - sp.life) * 0.25);
-            pRect(sp.x - 3, sp.y - 2 - rise, 2, 1, 'rgba(255, 255, 255, 0.88)');
-            pRect(sp.x + 2, sp.y - 3 - rise, 2, 1, 'rgba(224, 242, 254, 0.78)');
-            pRect(sp.x, sp.y - 4 - rise, 1, 1, 'rgba(255, 255, 255, 0.65)');
+            const rise = Math.round((16 - sp.life) * 0.24);
+            pRect(sp.x - 4, sp.y - 2 - rise, 2, 1, 'rgba(255, 255, 255, 0.85)');
+            pRect(sp.x + 2, sp.y - 3 - rise, 2, 1, 'rgba(224, 242, 254, 0.75)');
+            pRect(sp.x, sp.y - 4 - rise, 1, 1, 'rgba(255, 255, 255, 0.60)');
         }
 
-        const p = this.pal;
-
-        // 2. POSE A: SITTING & CURLED ON LEDGE
-        if (this.state === 'sit') {
-            const breath = Math.sin(this.phase) > 0.45 ? -1 : 0;
-            const earTwitch = Math.sin(this.phase * 1.7) > 0.85 ? 1 : 0;
-
-            pRect(bx - 6, by - 1, 12, 2, 'rgba(15, 23, 42, 0.32)');
-
-            // Sırt, oturma kalçası ve kabarık beyaz göğüs kürkü
-            px(-5, -5 + breath, 5, 5, p.shade);
-            px(-4, -7 + breath, 6, 6, p.main);
-            px(0, -6 + breath, 3, 5, '#ffffff');
-            px(1, -2, 2, 2, p.main);
-            px(2, -1, 2, 1, '#334155');
-
-            // Baş, kulaklar, göz ve burun
-            const hy = -11 + breath;
-            px(-1, hy, 5, 4, p.main);
-            px(0, hy - 1, 3, 1, p.main);
-            px(-1, hy - 2 + earTwitch, 2, 2, p.ear);
-            px(2, hy - 3, 2, 2, p.ear);
-            px(2, hy - 2, 1, 1, '#ffffff');
-            px(2, hy + 1, 1, 1, '#0f172a');
-            px(4, hy + 1, 2, 2, p.main);
-            px(4, hy + 2, 2, 1, '#ffffff');
-            px(6, hy + 1, 1, 1, p.nose);
-
-            // Patilerin etrafına sarılmış kabarık kuyruk
-            px(-9, -4, 6, 3, p.main);
-            px(-8, -1, 8, 1, p.shade);
-            px(-4, -3, 4, 2, p.tailTip);
-            return;
+        if (this.state !== 'jump') {
+            pRect(bx - 6, by - 1, 13, 2, 'rgba(15, 23, 42, 0.25)');
         }
 
-        // 3. POSE B: MID-AIR PARABOLIC JUMP OR SNOW POUNCE
-        if (this.state === 'jump' || this.state === 'pounce') {
-            const isPouncing = this.state === 'pounce';
-            const pounceDive = isPouncing && this.stateTimer < 16;
-            const isDescending = pounceDive || (!isPouncing && this.jumpT > this.jumpDur * 0.55);
-            const tilt = pounceDive ? 2 : (isDescending ? 1 : -1);
-            const yShift = pounceDive ? 1 : (isPouncing ? -3 : 0);
+        const isBlink = this.state === 'sit' && ((time + Math.round(this.phase * 900)) % 4800) > 4640;
+        const foxPose = this.state === 'sit'
+            ? (isBlink ? 'sit_blink' : 'sit')
+            : (this.state === 'crouch'
+                ? 'crouch'
+                : (this.state === 'jump'
+                    ? 'leap'
+                    : (this.state === 'pounce'
+                        ? 'pounce'
+                        : `trot_${Math.floor(this.walkCycle) % 8}`)));
 
-            if (isPouncing) {
-                pRect(bx - 5, by - 1, 10, 2, 'rgba(15, 23, 42, 0.24)');
-            }
-
-            // Dalgalanan gür tilki kuyruğu
-            for (let t = 0; t < 10; t++) {
-                const tx = -5 - t;
-                const ty = -5 + yShift - tilt * Math.floor(t * 0.35) + Math.round(Math.sin(this.phase + t * 0.4) * 0.7);
-                px(tx, ty, 2, 4, t > 6 ? p.tailTip : p.main);
-                if (t <= 6) px(tx, ty + 3, 2, 1, p.shade);
-            }
-
-            // Gergin sıçrama gövdesi ve bacaklar
-            px(-5, -5 + yShift, 10, 4, p.main);
-            px(-4, -2 + yShift, 8, 1, p.shade);
-            px(1, -4 + yShift, 4, 3, '#ffffff');
-            px(-8, -3 + yShift - tilt, 3, 2, p.shade);
-            px(5, -2 + yShift + tilt, 3, 2, p.main);
-
-            // Aerodinamik baş ve kulaklar
-            const hy = -7 + yShift + tilt * 2;
-            px(3, hy, 5, 4, p.main);
-            px(3, hy - 2, 2, 2, p.ear);
-            px(6, hy - 2, 2, 2, p.ear);
-            px(6, hy + 1, 1, 1, '#0f172a');
-            px(8, hy + 1, 2, 2, p.main);
-            px(9, hy + 1, 1, 1, p.nose);
-            return;
-        }
-
-        // 4. POSE C: TROTTING ALONG SNOW LEDGE
-        const bob = Math.abs(Math.sin(this.phase)) > 0.65 ? -1 : 0;
-        const stride = Math.round(Math.sin(this.phase) * 2);
-
-        // Kar üzerindeki temas gölgesi
-        pRect(bx - 6, by - 1, 13, 2, 'rgba(15, 23, 42, 0.30)');
-
-        // Arkada salınan hacimli kuyruk
-        for (let t = 0; t < 9; t++) {
-            const tx = -5 - t;
-            const ty = -6 + Math.round(Math.sin(this.phase * 0.65 - t * 0.32) * 0.8) + (t > 5 ? 1 : 0);
-            const th = (t === 0 || t === 8) ? 3 : 4;
-            px(tx, ty, 2, th, t >= 6 ? p.tailTip : p.main);
-            if (t < 6) px(tx, ty + th - 1, 2, 1, p.shade);
-        }
-
-        // Arka plandaki çift bacaklar (zemine tam temas)
-        px(-4 - Math.round(stride * 0.5), -3, 2, 3, p.shade);
-        px(2 + Math.round(stride * 0.5), -3, 2, 3, p.shade);
-
-        // Gövde, sırt kavisi ve kabarık beyaz göğüs yelesi
-        px(-5, -6 + bob, 10, 4, p.main);
-        px(-4, -7 + bob, 6, 1, p.main);
-        px(-4, -3 + bob, 9, 1, p.shade);
-        px(2, -6 + bob, 4, 4, '#ffffff');
-
-        // Ön plandaki çift bacaklar ve koyu patiler
-        const backLegX = -3 + Math.round(stride * 0.5);
-        const frontLegX = 3 - Math.round(stride * 0.5);
-        px(backLegX, -3, 2, 3, p.main);
-        px(backLegX, -1, 2, 1, '#334155');
-        px(frontLegX, -3, 2, 3, p.main);
-        px(frontLegX, -1, 2, 1, '#334155');
-
-        // Baş, iç/dış kulak detayı, burun ve göz
-        const hy = -9 + bob;
-        px(3, hy, 5, 4, p.main);
-        px(4, hy - 1, 3, 1, p.main);
-        px(3, hy - 2, 2, 2, p.ear);
-        px(6, hy - 3, 2, 2, p.ear);
-        px(6, hy - 2, 1, 1, '#ffffff');
-        px(6, hy + 1, 1, 1, '#0f172a');
-        px(8, hy + 1, 2, 2, p.main);
-        px(8, hy + 2, 2, 1, '#ffffff');
-        px(10, hy + 1, 1, 1, p.nose);
+        const img = getBakedArcticFox(foxPose, this.coat, isLightMode, dir < 0);
+        ctx.drawImage(img, bx - 15, by - 16);
     }
 }
-// ============================================================================
-// ============================================================================
 
 // ============================================================================
-// BÖLÜM SONU: KUTUP TİLKİSİ VE KAR BAYKUŞU SINIFI VE DAVRANIŞLARI
+// BÖLÜM SONU: EL ÇİZİMİ KUTUP TİLKİSİ, KAR BAYKUŞU & KUTUP SUMRUSU (AF_V6)
 // ============================================================================

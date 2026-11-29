@@ -3,6 +3,7 @@ import { HABITATS, HABITAT_IDS } from '../config/habitat-catalog.js';
 export { HABITATS };
 import { lsRaw, lsPut } from './storage.js';
 import { calculateFrameChance, calculateFrameSmoothing, scaleSceneCollections } from './scene-math.js';
+import { resizeGpuCompositor } from './pixel-gpu-engine.js';
 
 /* HABITAT STATE — Living Pixel Diorama
    Canvas dimensions, frame timing and shared scene collections for all habitats. */
@@ -49,7 +50,11 @@ import { calculateFrameChance, calculateFrameSmoothing, scaleSceneCollections } 
             const previousHeight = ph;
             const nextWidth = Math.max(1, Math.ceil(window.innerWidth / PIXEL_SCALE));
             const nextHeight = Math.max(1, Math.ceil(window.innerHeight / PIXEL_SCALE));
-            if (nextWidth === previousWidth && nextHeight === previousHeight) return;
+            const sizeChanged = nextWidth !== previousWidth || nextHeight !== previousHeight;
+            if (!sizeChanged) {
+                resizeGpuCompositor(pw, ph, (canvas.clientWidth || window.innerWidth), (canvas.clientHeight || window.innerHeight), 1);
+                return;
+            }
 
             pw = nextWidth;
             ph = nextHeight;
@@ -58,6 +63,7 @@ import { calculateFrameChance, calculateFrameSmoothing, scaleSceneCollections } 
             lastFillStyle = '';
             ctx.imageSmoothingEnabled = false;
             invalidateBackgroundCache();
+            resizeGpuCompositor(pw, ph, (canvas.clientWidth || window.innerWidth), (canvas.clientHeight || window.innerHeight), 1);
 
             if (previousWidth > 0 && previousHeight > 0 && creatures.length + stimuli.length + ambientParticles.length + flora.length + shootingStars.length > 0) {
                 scaleSceneCollections(

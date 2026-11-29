@@ -12,23 +12,24 @@ export function getArcticLedges(width, height) {
         return cache.ledges;
     }
     const ledges = [
-        // 0: Main Valley Snow Floor (Center & Shores)
-        { id: 0, x1: Math.round(width * 0.14), x2: Math.round(width * 0.86), yFn: (x) => {
-            const nx = x / Math.max(1, width);
-            return Math.round(height - 5 - Math.pow(Math.abs(nx - 0.5) * 1.9, 1.45) * 18 - Math.sin(x * 0.04) * 1.5);
+        // 0: Main Snowy Riverbank Path above the half-frozen Arctic Fjord River!
+        { id: 0, x1: Math.round(width * 0.06), x2: Math.round(width * 0.94), yFn: (x) => {
+            const bankBase = Math.round(height * 0.785);
+            const gentleWave = Math.sin(x * 0.024) * 1.4 + Math.cos(x * 0.062) * 0.6;
+            return Math.round(bankBase - gentleWave);
         }},
         // 1: Left Lower Glacial Ledge
-        { id: 1, x1: 6, x2: Math.round(width * 0.25), yFn: (x) => Math.round(height * 0.72 + Math.sin(x * 0.06) * 1.5) },
-        // 2: Left Mid Overlook Ledge
-        { id: 2, x1: Math.round(width * 0.20), x2: Math.round(width * 0.36), yFn: (x) => Math.round(height * 0.62 + Math.cos(x * 0.06) * 1.5) },
+        { id: 1, x1: 6, x2: Math.round(width * 0.25), yFn: (x) => Math.round(height * 0.65 + Math.sin(x * 0.06) * 1.4) },
+        // 2: Left Mid Polar Bear Overlook Ledge
+        { id: 2, x1: Math.round(width * 0.19), x2: Math.round(width * 0.36), yFn: (x) => Math.round(height * 0.55 + Math.cos(x * 0.06) * 1.4) },
         // 3: Left High Pine Cliff Ledge
-        { id: 3, x1: 8, x2: Math.round(width * 0.19), yFn: (x) => Math.round(height * 0.52 + Math.sin(x * 0.07) * 1.5) },
+        { id: 3, x1: 8, x2: Math.round(width * 0.18), yFn: (x) => Math.round(height * 0.44 + Math.sin(x * 0.07) * 1.4) },
         // 4: Right Lower Glacial Ledge
-        { id: 4, x1: Math.round(width * 0.75), x2: width - 6, yFn: (x) => Math.round(height * 0.72 + Math.cos(x * 0.06) * 1.5) },
-        // 5: Right Mid Overlook Ledge (Near Nordic Cabin)
-        { id: 5, x1: Math.round(width * 0.64), x2: Math.round(width * 0.80), yFn: (x) => Math.round(height * 0.60 + Math.sin(x * 0.06) * 1.5) },
-        // 6: Right High Ridge Ledge
-        { id: 6, x1: Math.round(width * 0.81), x2: width - 8, yFn: (x) => Math.round(height * 0.50 + Math.cos(x * 0.07) * 1.5) }
+        { id: 4, x1: Math.round(width * 0.75), x2: width - 6, yFn: (x) => Math.round(height * 0.65 + Math.cos(x * 0.06) * 1.4) },
+        // 5: Right Mid Nordic Cabin Overlook Ledge
+        { id: 5, x1: Math.round(width * 0.64), x2: Math.round(width * 0.81), yFn: (x) => Math.round(height * 0.54 + Math.sin(x * 0.06) * 1.4) },
+        // 6: Right High Pine Ridge Ledge
+        { id: 6, x1: Math.round(width * 0.82), x2: width - 8, yFn: (x) => Math.round(height * 0.43 + Math.cos(x * 0.07) * 1.4) }
     ];
     getArcticLedges._cache = { width, height, ledges };
     return ledges;
@@ -36,10 +37,11 @@ export function getArcticLedges(width, height) {
 
 
 
-/** Return the first platform surface below a dropped berry, or the valley floor. */
+/** Return the first platform surface below a dropped fish/stimulus, or the snowy riverbank. */
 export function getArcticLandingY(x, dropY, width, height) {
-    const nx = x / Math.max(1, width);
-    const valleyGround = Math.round(height - 5 - Math.pow(Math.abs(nx - 0.5) * 1.9, 1.45) * 18);
+    const bankBase = Math.round(height * 0.785);
+    const gentleWave = Math.sin(x * 0.024) * 1.4 + Math.cos(x * 0.062) * 0.6;
+    const valleyGround = Math.round(bankBase - gentleWave);
     let landingY = valleyGround;
 
     for (const ledge of getArcticLedges(width, height).slice(1)) {

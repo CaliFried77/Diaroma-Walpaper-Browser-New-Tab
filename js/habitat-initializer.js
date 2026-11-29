@@ -23,7 +23,7 @@ const CREATURE_PROFILES = Object.freeze({
     butterfly: { count: 8, create: () => new PixelButterfly() },
     jellyfish: { count: 8, create: () => new PixelJellyfish() },
     koi: { count: 7, create: () => new PixelKoi() },
-    parrot: { count: 5, create: () => new PixelParrot() },
+    parrot: { count: 7, create: () => new PixelParrot() },
     arctic_fox: { count: 7, create: () => new PixelArcticFox() },
 });
 

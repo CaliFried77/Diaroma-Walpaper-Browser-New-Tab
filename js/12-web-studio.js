@@ -375,7 +375,7 @@ const HABITAT_EN_TEXT = {
   jellyfish: { name: 'Coral Lagoon & Jellyfish', hint: 'Click: Bioluminescent Plankton' },
   koi: { name: 'Kyoto Zen & Koi Pond', hint: 'Click: Floating Koi Pellet' },
   rainforest: { name: 'Rainforest & Macaws', hint: 'Click: Tropical Fruit' },
-  'arctic-aurora': { name: 'Northern Lights & Arctic Fox', hint: 'Click: Golden Cloudberries' },
+  'arctic-aurora': { name: 'Northern Lights & Arctic Fox', hint: 'Click: Flopping Arctic Fish' },
 };
 
 function pxHabitatIcon(habitatId, size = 26) {
@@ -2340,7 +2340,7 @@ function applyWebLanguageToUI() {
   setText('#weSetSecView', '3. Görünüm, Saat & Yazı Tipi', '3. Layout, Clock & Typography');
   setText('#weSetAutoCycleLabel', 'Otomatik Habitat Değiştirme', 'Auto-Cycle Habitats');
   setText('#weSetFontLabel', 'Pixel Yazı Tipi', 'Pixel Typeface');
-  setText('#weSetChristmasLabel', 'Kutup Noel Teması', 'Arctic Christmas Theme');
+  setText('#weSetChristmasLabel', '🎄 Kutup Noel Teması (Kuzey Işıkları)', '🎄 Arctic Christmas Theme (Aurora)');
   setText('#weSetSecWidgets', '4. Görünür Bileşenler', '4. Visible Widgets');
   setText('#weResetDefaultsBtn', 'Sıfırla', 'Reset');
 
@@ -2354,7 +2354,7 @@ function applyWebLanguageToUI() {
     const pair = cycBtnMap[b.dataset.val];
     if (pair) b.textContent = L(pair[0], pair[1]);
   });
-  const xmasBtnMap = { false: ['Kapalı', 'Off'], true: ['Açık', 'On'] };
+  const xmasBtnMap = { false: ['❄️ Normal (Kapalı)', '❄️ Normal (Off)'], true: ['🎄 Noel (Açık)', '🎄 Christmas (On)'] };
   document.getElementById('weArcticChristmasGroup')?.querySelectorAll('.we-seg-btn').forEach((b) => {
     const pair = xmasBtnMap[b.dataset.val];
     if (pair) b.textContent = L(pair[0], pair[1]);
@@ -2492,6 +2492,14 @@ function initWebSettingsPopover() {
       </div>
 
       <div class="we-settings-section">
+        <div id="weSetChristmasLabel" class="we-settings-section-title">🎄 Kutup Noel Teması (Kuzey Işıkları)</div>
+        <div id="weArcticChristmasGroup" class="we-segmented-grid we-segmented-2">
+          <button type="button" data-val="false" class="we-seg-btn">❄️ Normal (Kapalı)</button>
+          <button type="button" data-val="true" class="we-seg-btn">🎄 Noel (Açık)</button>
+        </div>
+      </div>
+
+      <div class="we-settings-section">
         <div id="weSetSecPerf" class="we-settings-section-title">1. Performans & Fan Profili</div>
         <div id="weSetPerfProfileLabel" class="text-xs text-white/75 mb-1.5 font-pixel">Tek Tıkla Profil</div>
         <div id="wePerfProfileGroup" class="we-segmented-grid we-segmented-3 mb-2.5">
@@ -2556,11 +2564,6 @@ function initWebSettingsPopover() {
           <button type="button" data-val="departure" class="we-seg-btn">Departure</button>
           <button type="button" data-val="jersey20" class="we-seg-btn">Jersey 20</button>
           <button type="button" data-val="jersey15" class="we-seg-btn">Jersey 15</button>
-        </div>
-        <div id="weSetChristmasLabel" class="text-xs text-white/75 mb-1.5 mt-2.5 font-pixel">Kutup Noel Teması</div>
-        <div id="weArcticChristmasGroup" class="we-segmented-grid we-segmented-2">
-          <button type="button" data-val="false" class="we-seg-btn">Kapalı</button>
-          <button type="button" data-val="true" class="we-seg-btn">Açık</button>
         </div>
       </div>
 

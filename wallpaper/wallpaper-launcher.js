@@ -76,6 +76,9 @@ const DEFAULT_DESKTOP_DOCK = [
 function repaintGlassNow() {
   window.__weGlassRectsDirty = true;
   refreshGlassCardCache();
+  if (typeof window.__weTrackGlassTransition === 'function') {
+    window.__weTrackGlassTransition(380);
+  }
   if (typeof updateOpticalLiquidGlass === 'function') {
     updateOpticalLiquidGlass();
   }
@@ -1494,8 +1497,14 @@ function applyAllWeSettings(persist = true) {
   }
   const blurPx = Math.max(0, Math.min(8, Number(weSettings.glassBlur) ?? 2.2));
   const opacityPct = Math.max(25, Math.min(100, Number(weSettings.glassOpacity) || 90));
+  const agBlurPx = 10 + blurPx * 4.8;
+  const agSatPct = Math.round(165 + opacityPct * 0.45);
+  window.__weGlassBlurPx = blurPx;
+  window.__weGlassOpacityPct = opacityPct;
   document.documentElement.style.setProperty('--we-glass-blur', `${blurPx.toFixed(1)}px`);
   document.documentElement.style.setProperty('--we-glass-opacity', (opacityPct / 100).toFixed(2));
+  document.documentElement.style.setProperty('--ag-blur', `${agBlurPx.toFixed(1)}px`);
+  document.documentElement.style.setProperty('--ag-sat', `${agSatPct}%`);
 
   // 3. Taskbar Height & Center Offset
   const tbPx = Math.max(0, Math.min(140, Number(weSettings.taskbarHeight) ?? 48));
@@ -1506,10 +1515,24 @@ function applyAllWeSettings(persist = true) {
     initHabitat(currentHabitatIdx);
   }
 
-  // Match body background behind Windows Taskbar to active habitat bottom tone
-  const activeHab = HABITATS[currentHabitatIdx];
-  if (activeHab) {
-    document.body.style.backgroundColor = isLightMode ? activeHab.lightBot : activeHab.skyBot;
+  // Match body background behind Windows Taskbar to active habitat bottom tone (never glaring white!)
+  const syncWeTaskbarFloor = () => {
+    const curHab = HABITATS[currentHabitatIdx];
+    if (!curHab) return;
+    if (curHab.sceneProfile === 'arctic-tundra') {
+      document.body.style.backgroundColor = isLightMode ? '#1b4766' : '#061826';
+    } else {
+      document.body.style.backgroundColor = isLightMode ? curHab.lightBot : curHab.skyBot;
+    }
+  };
+  window.__syncWeTaskbarFloor = syncWeTaskbarFloor;
+  syncWeTaskbarFloor();
+  if (!window.__weTaskbarFloorHooked) {
+    window.__weTaskbarFloorHooked = true;
+    document.getElementById('themeToggle')?.addEventListener('click', () => setTimeout(syncWeTaskbarFloor, 0));
+    document.getElementById('habitatBtn')?.addEventListener('click', () => setTimeout(syncWeTaskbarFloor, 50));
+    document.getElementById('habitatNextBtn')?.addEventListener('click', () => setTimeout(syncWeTaskbarFloor, 50));
+    document.getElementById('habitatMenu')?.addEventListener('click', () => setTimeout(syncWeTaskbarFloor, 50));
   }
 
   const offset = Math.max(-35, Math.min(35, Number(weSettings.centerOffsetY) || 0));
@@ -1535,7 +1558,11 @@ function applyAllWeSettings(persist = true) {
   }
 
   // 5. Clock seconds, Arctic Christmas Theme & Widget Visibility Toggles
+  const prevArcticXmas = window.__weArcticChristmas;
   window.__weArcticChristmas = weSettings.arcticChristmas !== false;
+  if (prevArcticXmas !== window.__weArcticChristmas && typeof invalidateBackgroundCache === 'function') {
+    invalidateBackgroundCache();
+  }
   showClockSeconds = Boolean(weSettings.clockSeconds);
   window.__weClockSeconds = showClockSeconds;
   syncClockSecondsInterval();
@@ -1610,6 +1637,15 @@ weSettingsPopover.innerHTML = `
     <div id="weLanguageGroup" class="we-segmented-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
       <button type="button" data-val="tr" class="we-seg-btn">Türkçe</button>
       <button type="button" data-val="en" class="we-seg-btn">English</button>
+    </div>
+  </div>
+
+  <!-- ARCTIC CHRISTMAS THEME SWITCHER (PROMINENT TOP CONTROL) -->
+  <div class="we-settings-section">
+    <div id="weSetChristmasLabel" class="we-settings-section-title">🎄 Kutup Noel Teması (Kuzey Işıkları)</div>
+    <div id="weArcticChristmasGroup" class="we-segmented-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+      <button type="button" data-val="false" class="we-seg-btn">❄️ Normal (Kapalı)</button>
+      <button type="button" data-val="true" class="we-seg-btn">🎄 Noel (Açık)</button>
     </div>
   </div>
 
@@ -1703,11 +1739,6 @@ weSettingsPopover.innerHTML = `
       <button type="button" data-val="jersey20" class="we-seg-btn" title="Jersey 20 — 20px yüksek çözünürlüklü yumuşak piksel">Jersey 20</button>
       <button type="button" data-val="jersey15" class="we-seg-btn" title="Jersey 15 — 15px sıcak retro oyun pikseli">Jersey 15</button>
       <button type="button" data-val="pixelify" class="we-seg-btn" title="Pixelify Sans — Klasik varsayılan">Pixelify</button>
-    </div>
-    <div id="weSetChristmasLabel" class="text-xs text-white/75 mb-1.5 mt-3 font-pixel">Kutup Noel Teması (Noel Baba, Elfler &amp; Hediyeler)</div>
-    <div id="weArcticChristmasGroup" class="we-segmented-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
-      <button type="button" data-val="false" class="we-seg-btn">Kapalı</button>
-      <button type="button" data-val="true" class="we-seg-btn">Açık</button>
     </div>
   </div>
 
@@ -3309,7 +3340,7 @@ function renderXiaomiAirWidget() {
   const pillTemp = document.getElementById('weAirPillTemp');
   const pillMeta = document.getElementById('weAirPillMeta');
   if (pillTemp) pillTemp.textContent = tempPillStr;
-  if (pillMeta) pillMeta.textContent = humNum !== null ? `${humStr} · ${pmStr}` : L('Oda', 'Room');
+  if (pillMeta) pillMeta.textContent = humNum !== null ? humStr : L('Oda', 'Room');
 
   const bigTemp = document.getElementById('weAirBigTemp');
   const condEl = document.getElementById('weAirCondition');
@@ -5232,46 +5263,9 @@ let popoverGlassTrackEnd = 0;
 let lastPopoverPlateRectKey = '';
 
 function syncPopoverGlassPlateNow() {
-  const openPanel = document.querySelector('.popover-panel.open');
-  if (!openPanel || document.body.classList.contains('zen-active')) {
-    if (wePopoverGlassPlate.classList.contains('is-visible')) {
-      wePopoverGlassPlate.classList.remove('is-visible');
-      wePopoverGlassPlate.style.setProperty('--mouse-x', '-200px');
-      wePopoverGlassPlate.style.setProperty('--mouse-y', '-200px');
-      window.__weGlassRectsDirty = true;
-      if (popoverGlassHideTimer) clearTimeout(popoverGlassHideTimer);
-      popoverGlassHideTimer = setTimeout(() => {
-        if (!document.querySelector('.popover-panel.open')) {
-          wePopoverGlassPlate.style.width = '0px';
-          wePopoverGlassPlate.style.height = '0px';
-          lastPopoverPlateRectKey = '';
-          window.__weGlassRectsDirty = true;
-        }
-      }, 230);
-    }
-    return;
-  }
-
-  if (popoverGlassHideTimer) {
-    clearTimeout(popoverGlassHideTimer);
-    popoverGlassHideTimer = null;
-  }
-
-  const rect = openPanel.getBoundingClientRect();
-  if (rect.width < 8 || rect.height < 8) return;
-
-  const key = `${rect.left.toFixed(1)}|${rect.top.toFixed(1)}|${rect.width.toFixed(1)}|${rect.height.toFixed(1)}`;
-  if (key !== lastPopoverPlateRectKey) {
-    lastPopoverPlateRectKey = key;
-    wePopoverGlassPlate.style.left = `${rect.left.toFixed(1)}px`;
-    wePopoverGlassPlate.style.top = `${rect.top.toFixed(1)}px`;
-    wePopoverGlassPlate.style.width = `${rect.width.toFixed(1)}px`;
-    wePopoverGlassPlate.style.height = `${rect.height.toFixed(1)}px`;
-    window.__weGlassRectsDirty = true;
-  }
-  if (!wePopoverGlassPlate.classList.contains('is-visible')) {
-    wePopoverGlassPlate.classList.add('is-visible');
-    window.__weGlassRectsDirty = true;
+  // Apple Liquid Glass now renders natively via GPU backdrop-filter directly on each .popover-panel.editorial-modal.
+  if (wePopoverGlassPlate.classList.contains('is-visible')) {
+    wePopoverGlassPlate.classList.remove('is-visible');
   }
 }
 window.__weSyncPopoverGlassPlate = syncPopoverGlassPlateNow;
@@ -5528,7 +5522,7 @@ const HABITAT_EN_TEXT = {
   jellyfish: { name: 'Coral Lagoon & Jellyfish', hint: 'Click: Bioluminescent Plankton' },
   koi: { name: 'Kyoto Zen & Koi Pond', hint: 'Click: Floating Koi Pellet' },
   rainforest: { name: 'Rainforest & Macaws', hint: 'Click: Tropical Fruit' },
-  'arctic-aurora': { name: 'Northern Lights & Arctic Fox', hint: 'Click: Golden Cloudberries' },
+  'arctic-aurora': { name: 'Northern Lights & Arctic Fox', hint: 'Click: Flopping Arctic Fish' },
 };
 
 function getHabitatDisplay(hab) {
@@ -8352,7 +8346,7 @@ function applySettingsPopoverLanguage() {
   setTxt('weSetAutoCycleLabel', 'Otomatik Habitat Değiştirme', 'Auto-Cycle Habitats');
   setTxt('weSetTopbarLabel', 'Üst Araç Çubuğu Görünümü', 'Top Toolbar Visibility');
   setTxt('weSetFontLabel', 'Pixel Art Yazı Tipi (Saat & Arayüz)', 'Pixel-Art Typography (Clock & UI)');
-  setTxt('weSetChristmasLabel', 'Kutup Noel Teması (Noel Baba, Elfler & Hediyeler)', 'Arctic Christmas Theme (Santa, Elves & Gifts)');
+  setTxt('weSetChristmasLabel', '🎄 Kutup Noel Teması (Kuzey Işıkları)', '🎄 Arctic Christmas Theme (Aurora)');
 
   setTxt('weSetSec4Title', "4. Aktif Widget'lar (Tıkla Aç / Kapat)", '4. Active Widgets (Click to Toggle)');
 
@@ -8363,8 +8357,8 @@ function applySettingsPopoverLanguage() {
     });
   };
   mapGroup('weArcticChristmasGroup', {
-    false: ['Kapalı', 'Off'],
-    true: ['Açık', 'On'],
+    false: ['❄️ Normal (Kapalı)', '❄️ Normal (Off)'],
+    true: ['🎄 Noel (Açık)', '🎄 Christmas (On)'],
   });
   mapGroup('wePerfProfileGroup', {
     eco: ['Sessiz (Laptop)', 'Silent (Laptop)'],

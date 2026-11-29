@@ -41,12 +41,12 @@ scripts/desktop-bridge.mjs
 
 ## Sorumluluklar
 
-- `js/`: browser-only UI, habitat physics, creature art, Liquid Glass refraction and local state. No hosting-provider imports.
+- `js/`: browser-only UI, habitat physics, hue-shifted pixel art shaders/sprites (`pixel-palettes.js`, `pixel-shaders.js`, `pixel-art-engine.js`, `pixel-sprites.js`), creature art, Liquid Glass refraction and local state. No hosting-provider imports.
 - `wallpaper/`: Wallpaper Engine runtime enhancements, Unified Hybrid Liquid Glass CSS, Performance Profiles and PowerShell telemetry/media/input helpers.
 - `config/`: data-only habitat and news publisher catalog.
 - `server/`: Request/Response API contracts, RSS XML parsing and URL validation. Keep this layer runtime-neutral; avoid Node-only APIs.
 - `cloudflare/`: Cloudflare-specific fetch transport, Worker routing, cache and rate-limit bindings.
-- `scripts/`: deterministic CSS, Wallpaper Engine bundler, local desktop bridge, build, dependency-graph and security checks.
+- `scripts/`: deterministic CSS, Wallpaper Engine bundler, PNG-to-ES-module sprite compiler (`compile-sprites.mjs`), local desktop bridge, build, dependency-graph and security checks.
 - `tests/`: pure unit tests first, then Worker adapter, Wallpaper Engine contract and browser smoke tests.
 
 ## Change rules

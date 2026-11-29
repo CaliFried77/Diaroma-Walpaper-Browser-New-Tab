@@ -1,6 +1,7 @@
 import { flora, pw, ph } from './07-habitat-state.js';
 import { getArcticLedges } from './arctic-geometry.js';
 import { getGroundY } from './habitat-geometry.js';
+import { getBotanicalLandmarks, getBotanicalWisteriaAnchors } from './botanical-diorama.js';
 
 /* HABITAT FLORA GENERATOR — creates habitat-specific plant and scenery data. */
 
@@ -24,74 +25,103 @@ function canPlaceLily(placedLilies, lx, ly, r, padMarginX = 7, padMarginY = 5) {
 
 export function populateHabitatFlora(hab) {
 if (hab.sceneProfile === 'meadow') {
-        // BÖLÜM BAŞI: ÇAYIR BAŞLANGIÇ FLORASI
-        const stonePositions = [0.11, 0.28, 0.47, 0.63, 0.75, 0.93];
-        stonePositions.forEach((pos, idx) => {
-            const sx = Math.round(pw * pos + (Math.random() - 0.5) * 8);
+        // BÖLÜM BAŞI: ÇAYIR BAŞLANGIÇ FLORASI (100% ZEMİNE KÖKLÜ, KÜMELİ & DOĞAL TONLU)
+        // Büyük arılık pavyonu (0.742..0.940) ve sınır taşı temeli (0.200..0.245) temiz bırakılır
+        const isBlockedBase = (nx) => (nx > 0.742 && nx < 0.940) || (nx > 0.200 && nx < 0.245);
+
+        // 1. Küçük yosunlu dere taşları (zemin kenarına gömülü)
+        [0.06, 0.16, 0.36, 0.50, 0.65, 0.955].forEach((pos, idx) => {
+            const sx = Math.round(pw * pos + (Math.random() - 0.5) * 6);
             const sgy = getGroundY(sx, 'meadow', pw, ph);
             flora.push({
                 type: 'meadow_stone',
                 x: sx,
                 baseY: sgy + 1,
-                rx: 4 + (idx % 3) * 2,
+                rx: 3 + (idx % 3),
                 ry: 2 + (idx % 2),
                 hasMoss: idx % 2 === 0
             });
         });
 
-        for (let tx = 8; tx < pw - 8; tx += 5 + Math.floor(Math.random() * 4)) {
+        // 2. Ağaç kökleri, kayalar ve sunak dibine yuvalanmış orman eğrelti otları
+        [0.08, 0.14, 0.205, 0.248, 0.705, 0.745, 0.785, 0.925].forEach((pos, idx) => {
+            const fx = Math.round(pw * pos + (Math.random() - 0.5) * 4);
+            flora.push({
+                type: 'meadow_fern',
+                x: fx,
+                baseY: getGroundY(fx, 'meadow', pw, ph) + 1,
+                h: 7 + (idx % 3) * 2,
+                dir: idx % 2 === 0 ? 1 : -1,
+                phase: Math.random() * Math.PI * 2
+            });
+        });
+
+        // 3. Sürekli doğal çayır çimi & yonca halısı (yapı temellerini temiz bırakır)
+        for (let tx = 6; tx < pw - 6; tx += 4 + Math.floor(Math.random() * 3)) {
             const tnx = tx / Math.max(1, pw);
-            if (tnx > 0.79 && tnx < 0.89) continue;
+            if (isBlockedBase(tnx)) continue;
             const tgy = getGroundY(tx, 'meadow', pw, ph);
             flora.push({
                 type: 'meadow_tuft',
                 x: tx,
                 baseY: tgy + 1,
-                h: 5 + Math.floor(Math.random() * 7),
-                hasClover: Math.random() < 0.35,
-                cloverCol: Math.random() < 0.55 ? '#f8fafc' : '#f9a8d4',
+                h: 4 + Math.floor(Math.random() * 5),
+                hasClover: Math.random() < 0.28,
+                cloverCol: Math.random() < 0.62 ? '#dcd7c4' : '#b88f96',
                 phase: Math.random() * Math.PI * 2
             });
         }
 
-        for (let x = 12; x < pw - 12; x += 6 + Math.floor(Math.random() * 4)) {
-            const nx = x / Math.max(1, pw);
-            if (nx > 0.78 && nx < 0.90) continue;
-            if (Math.abs(x - Math.max(Math.round(pw * 0.27), 146)) < 24) continue;
+        // 4. Doğal kır çiçeği kümeleri (konfeti gibi saçılmak yerine organik öbekler halinde!)
+        const meadowPatches = [
+            { center: 0.12, span: 0.045, count: 5, palette: ['daisy', 'buttercup'] },
+            { center: 0.32, span: 0.055, count: 6, palette: ['lavender', 'daisy', 'poppy'] },
+            { center: 0.43, span: 0.045, count: 5, palette: ['daisy', 'buttercup', 'lavender'] },
+            { center: 0.57, span: 0.055, count: 6, palette: ['buttercup', 'poppy', 'daisy'] },
+            { center: 0.67, span: 0.050, count: 6, palette: ['lavender', 'daisy', 'buttercup'] },
+            { center: 0.93, span: 0.040, count: 4, palette: ['daisy', 'lavender'] },
+        ];
+        meadowPatches.forEach((patch, pIdx) => {
+            for (let i = 0; i < patch.count; i++) {
+                const offset = ((i / Math.max(1, patch.count - 1)) - 0.5) * 2 * patch.span;
+                const nx = Math.max(0.03, Math.min(0.97, patch.center + offset + (Math.random() - 0.5) * 0.012));
+                if (isBlockedBase(nx)) continue;
+                const x = Math.round(pw * nx);
+                const baseY = getGroundY(x, 'meadow', pw, ph) + 1;
+                const roll = Math.random();
 
-            const baseY = getGroundY(x, 'meadow', pw, ph) + Math.round((Math.random() - 0.5) * 2);
-            const r = Math.random();
-
-            if (r < 0.18 && (nx > 0.25 && nx < 0.44 || nx > 0.64 && nx < 0.77)) {
-                flora.push({
-                    type: 'sunflower',
-                    x,
-                    baseY,
-                    h: 32 + Math.random() * 22,
-                    headR: 4 + Math.floor(Math.random() * 2),
-                    phase: Math.random() * Math.PI * 2
-                });
-            } else if (r < 0.38) {
-                flora.push({
-                    type: 'foxglove',
-                    x,
-                    baseY,
-                    h: 24 + Math.random() * 20,
-                    hue: Math.random() < 0.5 ? '#c084fc' : '#f472b6',
-                    phase: Math.random() * Math.PI * 2
-                });
-            } else {
-                flora.push({
-                    type: 'meadow',
-                    x,
-                    baseY,
-                    h: 14 + Math.random() * 20,
-                    hasBloom: Math.random() < 0.82,
-                    kind: ['lavender', 'daisy', 'poppy', 'buttercup', 'echinacea'][Math.floor(Math.random() * 5)],
-                    phase: Math.random() * Math.PI * 2
-                });
+                if (roll < 0.14 && (pIdx === 1 || pIdx === 4)) {
+                    flora.push({
+                        type: 'sunflower',
+                        x,
+                        baseY,
+                        h: 18 + Math.floor(Math.random() * 7),
+                        headR: 3,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                } else if (roll < 0.34) {
+                    flora.push({
+                        type: 'foxglove',
+                        x,
+                        baseY,
+                        h: 15 + Math.floor(Math.random() * 8),
+                        hue: Math.random() < 0.55 ? '#9684ad' : '#b8828c',
+                        phase: Math.random() * Math.PI * 2
+                    });
+                } else {
+                    const kind = patch.palette[Math.floor(Math.random() * patch.palette.length)];
+                    flora.push({
+                        type: 'meadow',
+                        x,
+                        baseY,
+                        h: 9 + Math.floor(Math.random() * 9),
+                        hasBloom: Math.random() < 0.88,
+                        kind,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
             }
-        }
+        });
 
         // BÖLÜM SONU: ÇAYIR BAŞLANGIÇ FLORASI
    } else if (hab.sceneProfile === 'betta-aquarium') {
@@ -320,97 +350,88 @@ if (hab.sceneProfile === 'meadow') {
         // BÖLÜM SONU: SULAK ALAN BAŞLANGIÇ FLORASI
         
    } else if (hab.sceneProfile === 'botanical') {
-        // BÖLÜM BAŞI: BOTANİK BAHÇE BAŞLANGIÇ FLORASI
-        const reach = Math.min(155, Math.round(pw * 0.30));
-        const boughZones = [
-            { startX: 6, endX: reach - 4, isLeft: true },
-            { startX: pw - reach + 4, endX: pw - 6, isLeft: false }
-        ];
-        boughZones.forEach(zone => {
-            for (let x = zone.startX; x <= zone.endX; x += 6 + Math.floor(Math.random() * 4)) {
-                const t = zone.isLeft ? (x / reach) : ((pw - x) / reach);
-                const branchY = Math.round(5 + Math.pow(t, 1.2) * 15 + Math.sin(x * 0.09) * 1.5);
-                const len = Math.round((1 - t * 0.52) * 34 + 12 + Math.random() * 14);
-                flora.push({
-                    type: 'wisteria_cluster',
-                    x: Math.round(x),
-                    branchY,
-                    len,
-                    hue: ['#c084fc', '#e879f9', '#f472b6', '#818cf8'][Math.floor(Math.random() * 4)],
-                    phase: Math.random() * Math.PI * 2
-                });
-            }
+        // BÖLÜM BAŞI: BOTANİK BAHÇE BAŞLANGIÇ FLORASI (SOL SALKIM AĞACI + DÜZ TERAS KÖKLÜ)
+        const lm = getBotanicalLandmarks(pw, ph);
+        const wAnchors = getBotanicalWisteriaAnchors(pw, ph);
+        wAnchors.forEach(a => {
+            flora.push({
+                type: 'wisteria_cluster',
+                x: a.x,
+                branchY: a.branchY,
+                len: a.len,
+                hue: a.hue,
+                phase: a.phase
+            });
         });
 
-        const fountainX = Math.round(pw * 0.18);
-        const archLeftPillarX = pw - 65;
-        const archRightPillarX = pw - 37;
-
-        for (let x = 10; x < pw - 10; x += 7 + Math.floor(Math.random() * 5)) {
+        for (let x = 14; x < pw - 14; x += 7 + Math.floor(Math.random() * 5)) {
             const nx = x / Math.max(1, pw);
-            if (Math.abs(nx - 0.5) < 0.06 && Math.random() < 0.72) continue;
-            if (Math.abs(x - Math.min(Math.round(pw * 0.68), pw - 142)) < 20) continue;
-            if (Math.abs(x - fountainX) < 16) continue;
-            if (Math.abs(x - archLeftPillarX) < 5 || Math.abs(x - archRightPillarX) < 5) continue;
+            // Keep Conservatory portal, Sun-Bench Cat, Robin Birdbath, Fountain, Lamp Post, Cherry & Rose Arch clean!
+            if (Math.abs(nx - 0.49) < 0.06) continue;
+            if (Math.abs(x - lm.catX) < 25) continue;
+            if (Math.abs(x - lm.robinX) < 16) continue;
+            if (Math.abs(x - lm.fountainX) < 22) continue;
+            if (Math.abs(x - lm.lampPostX) < 10) continue;
+            if (Math.abs(x - lm.cherryX) < 10) continue;
+            if (Math.abs(x - (lm.archLeftX + 3)) < 8 || Math.abs(x - (lm.archRightX + 3)) < 8) continue;
 
-            const baseY = getGroundY(x, 'botanical', pw, ph) + Math.round((Math.random() - 0.5) * 2);
+            const baseY = getGroundY(x, 'botanical', pw, ph);
             const r = Math.random();
 
-            if (r < 0.25 && (nx < 0.42 || nx > 0.58)) {
+            if (r < 0.24 && (nx < 0.40 || nx > 0.60)) {
                 flora.push({
                     type: 'buddleia',
                     x,
                     baseY,
-                    h: 28 + Math.random() * 26,
-                    hue: ['#c084fc', '#e879f9', '#f472b6', '#facc15'][Math.floor(Math.random() * 4)],
-                    tilt: (nx < 0.5 ? 1 : -1) * (0.12 + Math.random() * 0.14),
+                    h: 19 + Math.random() * 14,
+                    hue: ['#b886cc', '#dcbae8', '#925ca6', '#a474c4'][Math.floor(Math.random() * 4)],
+                    tilt: (nx < 0.5 ? 1 : -1) * (0.10 + Math.random() * 0.12),
                     phase: Math.random() * Math.PI * 2
                 });
-            } else if (r < 0.44 && (nx < 0.36 || nx > 0.64)) {
+            } else if (r < 0.42 && (nx < 0.38 || nx > 0.62)) {
                 flora.push({
                     type: 'hydrangea',
                     x,
                     baseY,
-                    r: 6 + Math.floor(Math.random() * 4),
-                    hue: ['#60a5fa', '#c084fc', '#f472b6'][Math.floor(Math.random() * 3)],
+                    r: 5 + Math.floor(Math.random() * 3),
+                    hue: ['#7ca6d8', '#b886cc', '#cf7b93'][Math.floor(Math.random() * 3)],
                     phase: Math.random() * Math.PI * 2
                 });
             } else if (r < 0.62) {
                 flora.push({
+                    type: 'botanical_rose',
+                    x,
+                    baseY,
+                    h: 9 + Math.floor(Math.random() * 4),
+                    variant: Math.floor(Math.random() * 3),
+                    phase: Math.random() * Math.PI * 2
+                });
+            } else if (r < 0.74) {
+                flora.push({
                     type: 'fern',
                     x,
                     baseY,
-                    h: 15 + Math.random() * 18,
+                    h: 13 + Math.random() * 14,
                     dir: Math.random() < 0.5 ? 1 : -1,
                     phase: Math.random() * Math.PI * 2
                 });
-            } else if (r < 0.78) {
-                flora.push({
-                    type: 'glow_mushroom',
-                    x,
-                    baseY,
-                    h: 8 + Math.random() * 11,
-                    capR: 3 + Math.floor(Math.random() * 3),
-                    col: Math.random() < 0.5 ? '#38bdf8' : '#a855f7',
-                    phase: Math.random() * Math.PI * 2
-                });
-            } else if (r < 0.90) {
+            } else if (r < 0.86) {
                 flora.push({
                     type: 'foxglove',
                     x,
                     baseY,
-                    h: 24 + Math.random() * 24,
-                    hue: Math.random() < 0.5 ? '#e879f9' : '#60a5fa',
+                    h: 20 + Math.random() * 18,
+                    hue: Math.random() < 0.5 ? '#cf7b93' : '#925ca6',
                     phase: Math.random() * Math.PI * 2
                 });
             } else {
                 flora.push({
-                    type: 'meadow',
+                    type: 'glow_mushroom',
                     x,
                     baseY,
-                    h: 16 + Math.random() * 22,
-                    hasBloom: true,
-                    kind: 'nightbloom',
+                    h: 3 + Math.random() * 2.5,
+                    capR: 2,
+                    col: Math.random() < 0.5 ? '#c77f63' : '#946ca8',
                     phase: Math.random() * Math.PI * 2
                 });
             }
@@ -495,11 +516,11 @@ if (hab.sceneProfile === 'meadow') {
         
     } else if (hab.sceneProfile === 'koi-pond') {
         // BÖLÜM BAŞI: KOİ GÖLETİ BAŞLANGIÇ FLORASI
-        const mapleReach = Math.min(150, Math.round(pw * 0.30));
-        for (let x = 8; x <= mapleReach - 4; x += 6 + Math.floor(Math.random() * 4)) {
+        const mapleReach = Math.min(118, Math.round(pw * 0.26));
+        for (let x = 8; x <= mapleReach - 4; x += 7 + Math.floor(Math.random() * 4)) {
             const t = x / mapleReach;
             const branchY = Math.round(6 + Math.pow(t, 1.2) * 14 + Math.sin(x * 0.09) * 1.5);
-            const len = Math.round((1 - t * 0.55) * 26 + 8 + Math.random() * 10);
+            const len = Math.round((1 - t * 0.55) * 22 + 8 + Math.random() * 8);
             flora.push({
                 type: 'maple_bough',
                 x: Math.round(x),
@@ -510,14 +531,14 @@ if (hab.sceneProfile === 'meadow') {
             });
         }
 
-        const bambooStart = Math.max(pw - 86, Math.round(pw * 0.78));
-        for (let x = bambooStart; x < pw - 6; x += 7 + Math.floor(Math.random() * 4)) {
+        const bambooStart = Math.max(pw - 54, Math.round(pw * 0.86));
+        for (let x = bambooStart; x < pw - 6; x += 8 + Math.floor(Math.random() * 4)) {
             const baseY = getGroundY(x, 'koi-pond', pw, ph) - 2;
             flora.push({
                 type: 'bamboo_stalk',
                 x,
                 baseY,
-                h: Math.round(ph * 0.58 + Math.random() * (ph * 0.32)),
+                h: Math.round(ph * 0.28 + Math.random() * (ph * 0.18)),
                 lean: (Math.random() - 0.55) * 0.06,
                 phase: Math.random() * Math.PI * 2
             });
@@ -545,26 +566,26 @@ if (hab.sceneProfile === 'meadow') {
             }
         }
 
-        for (let i = 0; i < 36; i++) {
+        for (let i = 0; i < 8; i++) {
             flora.push({
                 type: 'pebble',
-                x: 20 + Math.random() * (pw - 40),
-                y: 36 + Math.random() * (ph - 48),
-                w: 3 + Math.floor(Math.random() * 5),
+                x: 24 + Math.random() * (pw - 48),
+                y: 38 + Math.random() * (ph - 50),
+                w: 4 + Math.floor(Math.random() * 4),
                 h: 2 + Math.floor(Math.random() * 3),
-                shade: ['#0c2536', '#123347', '#194158', '#081b29'][i % 4]
+                shade: ['#0f2d38', '#153a47', '#1d4854', '#0b222b'][i % 4]
             });
         }
 
         const placedKoiLilies = [];
         for (let i = 0; i < 12; i++) {
             for (let attempt = 0; attempt < 30; attempt++) {
-                const r = 6 + Math.floor(Math.random() * 5);
+                const r = 7 + Math.floor(Math.random() * 5);
                 const ry = Math.ceil(r * 0.55);
                 const minX = 32 + r;
                 const maxX = Math.max(minX + 4, pw - 82 - r);
-                const minY = 34 + ry;
-                const maxY = Math.max(minY + 4, ph - 12 - ry);
+                const minY = 36 + ry;
+                const maxY = Math.max(minY + 4, ph - 14 - ry);
                 const lx = Math.round(minX + Math.random() * (maxX - minX));
                 const ly = Math.round(minY + Math.random() * (maxY - minY));
                 if (lx < 82 && ly > ph - 22 - r) continue;
@@ -584,75 +605,76 @@ if (hab.sceneProfile === 'meadow') {
                 r: pad.r,
                 notchDir: idx % 2 === 0 ? 1 : -1,
                 flower: idx % 2 === 0,
-                flowerCol: ['#f472b6', '#f8fafc', '#fde047'][idx % 3],
+                flowerCol: ['#f472b6', '#fdf2f8', '#fde68a'][idx % 3],
                 phase: Math.random() * Math.PI * 2
             });
         });
 
         // BÖLÜM SONU: KOİ GÖLETİ BAŞLANGIÇ FLORASI
     } else if (hab.sceneProfile === 'rainforest') {
-        // BÖLÜM BAŞI: YAĞMUR ORMANI BAŞLANGIÇ FLORASI
-        const cliffCenterX = Math.round(pw * 0.50);
-        const lagoonClearHalfW = Math.max(30, Math.round(pw * 0.068));
-        for (let x = 7; x < pw - 7; x += 7 + Math.floor(Math.random() * 8)) {
-            if (Math.abs(x - cliffCenterX) < lagoonClearHalfW) continue;
+        // BÖLÜM BAŞI: YAĞMUR ORMANI BAŞLANGIÇ FLORASI (SIK ORMAN KIYISI, SARMAŞIKLAR & EPİFİTLER)
+        const mouthX = Math.round(pw * 0.495);
+        const mouthClearHalfW = Math.max(28, Math.round(pw * 0.068));
+        for (let x = 8; x < pw - 8; x += 10 + Math.floor(Math.random() * 8)) {
+            if (Math.abs(x - mouthX) < mouthClearHalfW) continue;
             const nx = x / Math.max(1, pw);
-            const inCenterValley = nx > 0.34 && nx < 0.66;
-            if (inCenterValley && Math.random() < 0.18) continue;
+            // Keep Hero Venus flytrap (0.338), frog leaf (0.398), and morpho hibiscus (0.608) uncluttered!
+            if (Math.abs(nx - 0.338) < 0.038 || Math.abs(nx - 0.398) < 0.032 || Math.abs(nx - 0.608) < 0.036) continue;
 
             const roll = Math.random();
-            const scaleM = inCenterValley ? 0.86 : 1.0;
-            if (roll < 0.30) {
+            const isOcelotZone = nx > 0.12 && nx < 0.30;
+            const scaleM = isOcelotZone ? 0.66 : 0.90;
+            if (roll < 0.28) {
                 flora.push({
                     type: 'tropical_leaf',
                     x,
-                    h: (32 + Math.random() * 34) * scaleM,
+                    h: Math.round((15 + Math.random() * 11) * scaleM),
                     dir: Math.random() < 0.5 ? -1 : 1,
-                    hue: Math.random() < 0.5 ? '#0f766e' : '#15803d',
+                    hue: '#1d523f',
                     phase: Math.random() * Math.PI * 2
                 });
             } else if (roll < 0.52) {
                 flora.push({
                     type: 'jungle_fern',
                     x,
-                    h: (22 + Math.random() * 22) * scaleM,
+                    h: Math.round((13 + Math.random() * 10) * scaleM),
                     dir: Math.random() < 0.5 ? -1 : 1,
                     phase: Math.random() * Math.PI * 2
                 });
-            } else if (roll < 0.70) {
+            } else if (roll < 0.72) {
                 flora.push({
                     type: 'bromeliad',
                     x,
-                    h: (18 + Math.random() * 18) * scaleM,
-                    hue: Math.random() < 0.5 ? '#e11d48' : '#f97316',
+                    h: Math.round((11 + Math.random() * 7) * scaleM),
+                    hue: Math.random() < 0.5 ? '#e11d48' : '#ea580c',
                     phase: Math.random() * Math.PI * 2
                 });
-            } else if (roll < 0.86) {
+            } else if (roll < 0.87) {
                 flora.push({
                     type: 'heliconia',
                     x,
-                    h: (28 + Math.random() * 26) * scaleM,
+                    h: Math.round((16 + Math.random() * 9) * scaleM),
                     dir: Math.random() < 0.5 ? -1 : 1,
-                    hue: ['#e11d48', '#f97316', '#facc15'][Math.floor(Math.random() * 3)],
+                    hue: ['#e11d48', '#f97316', '#eab308'][Math.floor(Math.random() * 3)],
                     phase: Math.random() * Math.PI * 2
                 });
             } else {
                 flora.push({
                     type: 'orchid',
                     x,
-                    h: (22 + Math.random() * 22) * scaleM,
-                    hue: Math.random() < 0.5 ? '#e879f9' : '#f9a8d4',
+                    h: Math.round((13 + Math.random() * 8) * scaleM),
+                    hue: Math.random() < 0.5 ? '#d946ef' : '#f472b6',
                     phase: Math.random() * Math.PI * 2
                 });
             }
         }
 
-        // Epifitler çıplak gövde ortasında değil, yan dalların gövdeyle birleştiği gerçek dal çatallarında yetişir
+        // Epifitler sol Kapok ve sağ Cecropia/dev ağaçların GERÇEK dal kabuğu koordinatlarına oturtulur (sıfır havada epifit!)
         const branchForkSpecs = [
-            { x: Math.floor(pw * 0.14) + 6, y: Math.floor(ph * 0.24) + 21 },
-            { x: Math.floor(pw * 0.27) + 6, y: Math.floor(ph * 0.36) + 21 },
-            { x: Math.floor(pw * 0.75) - 6, y: Math.floor(ph * 0.34) + 21 },
-            { x: Math.floor(pw * 0.86) - 6, y: Math.floor(ph * 0.22) + 21 }
+            { x: Math.round(pw * 0.095), y: Math.floor(ph * 0.36) + 27 },
+            { x: Math.round(pw * 0.165), y: Math.floor(ph * 0.36) + 22 },
+            { x: Math.round(pw * 0.778), y: Math.round(ph * 0.278) + 6 },
+            { x: Math.round(pw * 0.916), y: Math.round(ph * 0.34) + 19 }
         ];
         branchForkSpecs.forEach((pt, i) => {
             flora.push({
@@ -664,35 +686,35 @@ if (hab.sceneProfile === 'meadow') {
             });
         });
 
-        // Tüm kanopi sarmaşıkları doğrudan üstteki taç kubbelerinin içinden sarkar; orta şelale penceresini çerçeveler
+        // Üst kanopi örtüsünden doğal olarak sarkan gür orman sarmaşıkları (lianas)
         const vineXPositions = [
-            pw * 0.06, pw * 0.16, pw * 0.28, pw * 0.44, pw * 0.56,
-            pw * 0.72, pw * 0.84, pw * 0.94
+            pw * 0.04, pw * 0.11, pw * 0.21, pw * 0.36, pw * 0.63,
+            pw * 0.76, pw * 0.88, pw * 0.96
         ];
         vineXPositions.forEach((vx, i) => {
             flora.push({
                 type: 'canopy_vine',
                 x: Math.round(vx),
-                startY: 6 + (i % 3) * 3,
-                len: 36 + (i % 3) * 14 + (i % 4 === 0 ? 18 : 0),
+                startY: 4 + (i % 3) * 3,
+                len: 26 + (i % 3) * 12,
                 phase: i * 0.9,
-                hue: i % 3 === 0 ? '#22a65a' : (i % 2 === 0 ? '#15803d' : '#0f766e')
+                hue: i % 2 === 0 ? '#1d523f' : '#30784a'
             });
         });
 
         const monsteraAnchors = [
-            { x: 0.06, h: 48, dir: 1 },
-            { x: 0.27, h: 56, dir: -1 },
-            { x: 0.73, h: 52, dir: 1 },
-            { x: 0.94, h: 46, dir: -1 }
+            { x: 0.035, h: 24, dir: 1 },
+            { x: 0.145, h: 21, dir: -1 },
+            { x: 0.855, h: 22, dir: 1 },
+            { x: 0.965, h: 25, dir: -1 }
         ];
         monsteraAnchors.forEach((plant, i) => {
             flora.push({
                 type: 'monstera',
                 x: Math.round(pw * plant.x),
-                h: plant.h + Math.random() * 8,
+                h: plant.h + Math.random() * 4,
                 dir: plant.dir,
-                hue: i % 2 === 0 ? '#16804a' : '#0f6b40',
+                hue: i % 2 === 0 ? '#1d523f' : '#123330',
                 phase: i * 1.3
             });
         });
@@ -700,19 +722,30 @@ if (hab.sceneProfile === 'meadow') {
         // BÖLÜM SONU: YAĞMUR ORMANI BAŞLANGIÇ FLORASI
         
     } else if (hab.sceneProfile === 'arctic-tundra') {
-        // BÖLÜM BAŞI: KUTUP TUNDURASI BAŞLANGIÇ FLORASI
+        // BÖLÜM BAŞI: KUTUP TUNDURASI BAŞLANGIÇ FLORASI (SEYREK, DOĞAL & TÜM KARAKTER/YAPILARA TAM MESAFELİ)
         const ledges = getArcticLedges(pw, ph);
         ledges.forEach(l => {
-            for (let x = l.x1 + 8; x < l.x2 - 8; x += 12 + Math.floor(Math.random() * 10)) {
-                if (l.id === 5 && x > pw * 0.68 && x < pw * 0.78) continue;
+            for (let x = l.x1 + 14; x < l.x2 - 14; x += 34 + Math.floor(Math.random() * 20)) {
+                const nx = x / Math.max(1, pw);
+                // Keep valley landmarks completely uncluttered (Lavvu/Snowman, Runestone, Frozen Lake, Caribou, Campfire/Hero Tree, Elves)
+                if (l.id === 0 && (nx > 0.21 && nx < 0.77)) continue;
+                // Keep Polar Bear & spruce clear on ledges[2]
+                if (l.id === 2 && (nx > 0.20 && nx < 0.35)) continue;
+                // Keep Nordic Cabin, Trail Lantern & Elf clear on ledges[5]
+                if (l.id === 5 && (nx > 0.62 && nx < 0.82)) continue;
+                // Keep pine trunk bases clear on outer cliff ledges
+                if (l.id === 3 && (Math.abs(nx - 0.045) < 0.032 || Math.abs(nx - 0.125) < 0.032)) continue;
+                if (l.id === 6 && (Math.abs(nx - 0.945) < 0.032 || Math.abs(nx - 0.865) < 0.032)) continue;
+                if (l.id === 1 && (Math.abs(nx - 0.115) < 0.032 || Math.abs(nx - 0.185) < 0.025)) continue;
+                if (l.id === 4 && (Math.abs(nx - 0.895) < 0.032 || Math.abs(nx - 0.820) < 0.025)) continue;
                 const by = l.yFn(x);
                 const r = Math.random();
-                if (r < 0.48) {
-                    flora.push({ type: 'cotton_grass', x, baseY: by, h: 10 + Math.random() * 10, phase: Math.random() * Math.PI * 2 });
-                } else if (r < 0.78) {
-                    flora.push({ type: 'arctic_crystal', x, baseY: by, h: 8 + Math.random() * 8, col: Math.random() < 0.5 ? '#38bdf8' : '#c084fc' });
+                if (r < 0.42) {
+                    flora.push({ type: 'cotton_grass', x, baseY: by, h: 5 + Math.random() * 3, phase: Math.random() * Math.PI * 2 });
+                } else if (r < 0.72) {
+                    flora.push({ type: 'arctic_crystal', x, baseY: by, h: 5 + Math.random() * 4, col: Math.random() < 0.5 ? '#7dd3fc' : '#a5f3fc' });
                 } else {
-                    flora.push({ type: 'arctic_berry_bush', x, baseY: by, r: 5 + Math.floor(Math.random() * 3), phase: Math.random() * Math.PI * 2 });
+                    flora.push({ type: 'arctic_berry_bush', x, baseY: by, r: 4 + Math.floor(Math.random() * 2), phase: Math.random() * Math.PI * 2 });
                 }
             }
         });

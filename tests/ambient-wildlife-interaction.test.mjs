@@ -110,6 +110,7 @@ const windowMock = {
   __weArcticChristmas: true,
   addEventListener() {},
   removeEventListener() {},
+  dispatchEvent() {},
   matchMedia: () => media,
   location: { reload() {} },
   confirm: () => true,
@@ -147,16 +148,24 @@ Object.assign(globalThis, {
   clearTimeout() {},
   URL: globalThis.URL,
   Blob: globalThis.Blob,
+  CustomEvent: class CustomEvent {
+    constructor(type, init = {}) {
+      this.type = type;
+      this.detail = init.detail;
+    }
+  },
 });
 
 const stateMod = await import('../js/07-habitat-state.js');
 const sceneryMod = await import('../js/09-scenery.js');
+const { drawWxFront } = await import('../js/03-weather.js');
 await import('../js/habitat-interactions.js');
 const wildlifeMod = await import('../js/habitat-ambient-wildlife.js');
+const { initHabitat } = await import('../js/habitat-initializer.js');
 const { getGroundY } = await import('../js/habitat-geometry.js');
 const { getArcticLedges } = await import('../js/arctic-geometry.js');
 
-const { HABITATS, PIXEL_SCALE, pw, ph, canvas, stimuli, setCurrentHabitatIndex } = stateMod;
+const { HABITATS, PIXEL_SCALE, pw, ph, canvas, creatures, stimuli, setCurrentHabitatIndex } = stateMod;
 const { drawHabitatEnvironment } = sceneryMod;
 const { hasAmbientWildlifeAt, getAmbientReaction } = wildlifeMod;
 
@@ -329,4 +338,153 @@ test('koi-pond Loch Ness patrols outer water perimeter without entering center s
     false,
     'Loch Ness serpent must travel away from its spawn point along the perimeter ring',
   );
+});
+
+test('all 8 habitats, flora, water reflections, and creatures render cleanly in both Day and Night modes', () => {
+  nonFiniteRects = 0;
+  const themeBtn = getElement('themeToggleBtn');
+
+  for (let themePass = 0; themePass < 2; themePass++) {
+    if (themePass === 1) {
+      themeBtn.dispatch('click', {});
+    }
+    for (let i = 0; i < HABITATS.length; i++) {
+      initHabitat(i);
+      assert.ok(creatures.length > 0, `Expected spawned creatures in ${HABITATS[i].id}`);
+      for (const t of [1000, 1450, 2900]) {
+        drawHabitatEnvironment(t);
+        for (const c of creatures) {
+          c.update(t);
+          c.draw(t);
+        }
+      }
+    }
+  }
+  // Restore initial theme state
+  themeBtn.dispatch('click', {});
+  assert.equal(nonFiniteRects, 0, 'Zero non-finite pixel coordinates across all 8 biomes in Day & Night');
+});
+
+test('all 7 live weather conditions (including cloudy/rainy Yalova-like sky) render without ReferenceError across all 8 biomes', () => {
+  nonFiniteRects = 0;
+  const wxPreviewBox = getElement('wxPreview');
+  // FakeElement.innerHTML = '' does not clear children, so always use the latest rendered 7 buttons
+  const latestButtons = () => wxPreviewBox.children.slice(-7);
+  assert.ok(wxPreviewBox.children.length >= 7, 'Expected all 7 weather preview buttons');
+  const themeBtn = getElement('themeToggleBtn');
+
+  for (let themePass = 0; themePass < 2; themePass++) {
+    if (themePass === 1) themeBtn.dispatch('click', {});
+    for (let wIdx = 0; wIdx < 7; wIdx++) {
+      // Activate weather condition (clear, partly, cloud, rain, thunder, snow, fog)
+      latestButtons()[wIdx].dispatch('click', {});
+      for (let hIdx = 0; hIdx < HABITATS.length; hIdx++) {
+        initHabitat(hIdx);
+        drawHabitatEnvironment(2400 + wIdx * 300);
+        drawWxFront(2400 + wIdx * 300);
+      }
+    }
+  }
+  // Clear active preview & restore initial theme
+  const activeBtn = latestButtons().find((b) => b.getAttribute('aria-pressed') === 'true');
+  if (activeBtn) activeBtn.dispatch('click', {});
+  themeBtn.dispatch('click', {});
+  assert.equal(nonFiniteRects, 0, 'Zero non-finite rects across all weather x biome x theme combinations');
+});
+
+test('meadow stag reacts to direct click with leaping animation without dropping nectar', () => {
+  const idx = HABITATS.findIndex((h) => h.id === 'bees');
+  setCurrentHabitatIndex(idx);
+  initHabitat(idx);
+  stimuli.length = 0;
+
+  const baseTime = performance.now();
+  drawHabitatEnvironment(baseTime);
+  const stagX = Math.round(pw * 0.59);
+  const stagY = getGroundY(stagX, 'meadow', pw, ph) - 18;
+  assert.equal(hasAmbientWildlifeAt('meadow', stagX, stagY), true, 'Expected meadow_stag hitbox to be active');
+
+  canvas.dispatch('pointerdown', { clientX: stagX * PIXEL_SCALE, clientY: stagY * PIXEL_SCALE });
+  assert.equal(stimuli.length, 0, 'Clicking meadow stag must not drop nectar');
+  drawHabitatEnvironment(baseTime + 250);
+  assert.ok(getAmbientReaction('meadow_stag', baseTime + 250), 'Meadow stag should start leaping reaction on click');
+});
+
+test('botanical garden robin and hedgehog react to direct click without dropping floating blossoms', () => {
+  nonFiniteRects = 0;
+  const idx = HABITATS.findIndex((h) => h.id === 'butterfly');
+  setCurrentHabitatIndex(idx);
+  initHabitat(idx);
+  stimuli.length = 0;
+
+  const baseTime = performance.now();
+  drawHabitatEnvironment(baseTime);
+
+  const birdX = Math.max(Math.round(pw * 0.30), 146);
+  const birdY = getGroundY(birdX, 'botanical', pw, ph) - 14;
+  assert.equal(hasAmbientWildlifeAt('botanical', birdX, birdY), true, 'Expected botanical_robin hitbox to be active');
+  canvas.dispatch('pointerdown', { clientX: birdX * PIXEL_SCALE, clientY: birdY * PIXEL_SCALE });
+  assert.equal(stimuli.length, 0, 'Clicking garden robin must not spawn floating_blossom');
+  drawHabitatEnvironment(baseTime + 250);
+  assert.ok(getAmbientReaction('botanical_robin', baseTime + 250), 'Garden robin should start flutter reaction on click');
+
+  const hMinX = Math.max(Math.round(pw * 0.36), birdX + 26);
+  const hMaxX = Math.min(Math.round(pw * 0.58), Math.max(hMinX + 28, Math.min(Math.round(pw * 0.68), pw - 142) - 30));
+  const hedgeX = Math.round((hMinX + hMaxX) * 0.5);
+  const hedgeY = getGroundY(hedgeX, 'botanical', pw, ph) - 6;
+  assert.equal(hasAmbientWildlifeAt('botanical', hedgeX, hedgeY), true, 'Expected botanical_hedgehog hitbox to be active');
+  canvas.dispatch('pointerdown', { clientX: hedgeX * PIXEL_SCALE, clientY: hedgeY * PIXEL_SCALE });
+  assert.equal(stimuli.length, 0, 'Clicking garden hedgehog must not spawn floating_blossom');
+  drawHabitatEnvironment(baseTime + 450);
+  assert.ok(getAmbientReaction('botanical_hedgehog', baseTime + 450), 'Garden hedgehog should start curl/peek reaction on click');
+  assert.equal(nonFiniteRects, 0, 'Zero non-finite pixel coordinates across botanical wildlife interactions');
+});
+
+test('rainforest birds smoothly eat landed riverbank fruit and climb back without vertical teleporting', () => {
+  const idx = HABITATS.findIndex((h) => h.id === 'rainforest');
+  setCurrentHabitatIndex(idx);
+  initHabitat(idx);
+  stimuli.length = 0;
+
+  const bird = creatures[0];
+  assert.ok(bird, 'Expected rainforest bird instance');
+  const groundY = getGroundY(160, 'rainforest', pw, ph);
+  const fruit = {
+    type: 'tropical_fruit',
+    kind: 'banana',
+    x: 160,
+    y: groundY - 4,
+    baseY: groundY - 4,
+    vy: 0,
+    landed: true,
+    onWater: false,
+    phase: 0,
+    life: 400,
+    claimedBy: null,
+    beingEaten: false,
+  };
+  stimuli.push(fruit);
+
+  // Place bird right above the fruit so it immediately enters eating -> finishes -> smoothly climbs!
+  bird.state = 'flying';
+  bird.x = 152;
+  bird.y = fruit.y - 6;
+  bird.vx = 0.2;
+  bird.vy = 0.1;
+
+  let maxDeltaY = 0;
+  let sawEating = false;
+  let sawPostEatClimb = false;
+  for (let step = 0; step < 120; step++) {
+    const prevY = bird.y;
+    bird.update(1000 + step * 16.67);
+    const deltaY = Math.abs(bird.y - prevY);
+    if (deltaY > maxDeltaY) maxDeltaY = deltaY;
+    if (bird.state === 'eating') sawEating = true;
+    if (sawEating && bird.state === 'flying') sawPostEatClimb = true;
+  }
+
+  assert.equal(sawEating, true, 'Expected bird to eat riverbank fruit');
+  assert.equal(sawPostEatClimb, true, 'Expected bird to transition smoothly back to flying');
+  assert.ok(maxDeltaY < 4.5, `Bird must never teleport vertically while eating/climbing (maxDeltaY=${maxDeltaY.toFixed(2)})`);
 });

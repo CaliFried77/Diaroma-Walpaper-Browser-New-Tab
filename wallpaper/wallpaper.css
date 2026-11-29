@@ -69,41 +69,41 @@
   --font-pixel: var(--we-pixel-font) !important;
   --font-pixelnum: var(--we-clock-font) !important;
 
-  /* Unified Hybrid Smoked-Crystal Liquid Glass System */
+  /* Unified Neutral Apple Liquid Glass Tokens */
   --we-glass-border: rgba(255, 255, 255, 0.24);
-  --we-glass-border-hover: rgba(255, 255, 255, 0.40);
+  --we-glass-border-hover: rgba(255, 255, 255, 0.42);
   --we-glass-bevel:
-    inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.44),
-    inset 0 -1px 1.5px 0 rgba(255, 255, 255, 0.14),
+    inset 0 1px 0.5px 0 rgba(255, 255, 255, 0.44),
+    inset 0 -1px 1px 0 rgba(255, 255, 255, 0.14),
     inset 1px 0 1px 0 rgba(255, 255, 255, 0.16);
-  --we-glass-shadow: 0 22px 54px -12px rgba(0, 0, 0, 0.62);
-  --we-glass-float-bg: rgba(8, 15, 28, 0.24);
-  --we-glass-float-scrim: linear-gradient(158deg, rgba(8, 14, 28, 0.16) 0%, rgba(5, 10, 20, 0.28) 100%);
-  --we-glass-pill-bg: rgba(8, 15, 28, 0.22);
-  --we-glass-pill-scrim: linear-gradient(180deg, rgba(8, 14, 28, 0.20) 0%, rgba(5, 10, 20, 0.32) 100%);
-  --we-glass-pill-scrim-hover: linear-gradient(180deg, rgba(12, 22, 42, 0.14) 0%, rgba(7, 14, 28, 0.26) 100%);
-  --we-glass-plate-bg: rgba(8, 14, 28, 0.42);
-  --we-glass-plate-scrim: linear-gradient(158deg, rgba(7, 13, 26, 0.30) 0%, rgba(4, 9, 19, 0.44) 100%);
-  --we-glass-pocket-bg: linear-gradient(180deg, rgba(6, 12, 24, 0.34) 0%, rgba(4, 9, 18, 0.46) 100%);
-  --we-glass-pocket-border: rgba(255, 255, 255, 0.14);
+  --we-glass-shadow: 0 22px 54px -12px rgba(0, 0, 0, 0.58);
+  --we-glass-float-bg: rgba(16, 16, 20, 0.34);
+  --we-glass-float-scrim: linear-gradient(158deg, rgba(255, 255, 255, 0.08) 0%, rgba(14, 14, 18, 0.26) 100%);
+  --we-glass-pill-bg: rgba(16, 16, 20, 0.30);
+  --we-glass-pill-scrim: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(14, 14, 18, 0.24) 100%);
+  --we-glass-pill-scrim-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(20, 20, 26, 0.28) 100%);
+  --we-glass-plate-bg: rgba(14, 14, 17, 0.56);
+  --we-glass-plate-scrim: linear-gradient(158deg, rgba(255, 255, 255, 0.08) 0%, rgba(12, 12, 16, 0.34) 100%);
+  --we-glass-pocket-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+  --we-glass-pocket-border: rgba(255, 255, 255, 0.15);
 }
 
 body.theme-light {
-  --we-glass-border: rgba(255, 255, 255, 0.48);
-  --we-glass-border-hover: rgba(255, 255, 255, 0.68);
+  --we-glass-border: rgba(255, 255, 255, 0.44);
+  --we-glass-border-hover: rgba(255, 255, 255, 0.66);
   --we-glass-bevel:
-    inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.70),
-    inset 0 -1px 1.5px 0 rgba(255, 255, 255, 0.24),
+    inset 0 1px 0.5px 0 rgba(255, 255, 255, 0.70),
+    inset 0 -1px 1px 0 rgba(255, 255, 255, 0.24),
     inset 1px 0 1px 0 rgba(255, 255, 255, 0.28);
-  --we-glass-shadow: 0 20px 46px -12px rgba(15, 23, 42, 0.40);
-  --we-glass-float-bg: rgba(10, 20, 38, 0.34);
-  --we-glass-float-scrim: linear-gradient(158deg, rgba(9, 18, 36, 0.26) 0%, rgba(6, 13, 28, 0.38) 100%);
-  --we-glass-pill-bg: rgba(10, 20, 38, 0.34);
-  --we-glass-pill-scrim: linear-gradient(180deg, rgba(10, 20, 38, 0.34) 0%, rgba(7, 15, 30, 0.46) 100%);
-  --we-glass-pill-scrim-hover: linear-gradient(180deg, rgba(12, 24, 44, 0.28) 0%, rgba(8, 17, 34, 0.40) 100%);
-  --we-glass-plate-bg: rgba(10, 19, 36, 0.50);
-  --we-glass-plate-scrim: linear-gradient(158deg, rgba(9, 18, 34, 0.40) 0%, rgba(6, 13, 26, 0.54) 100%);
-  --we-glass-pocket-bg: linear-gradient(180deg, rgba(8, 16, 30, 0.42) 0%, rgba(5, 11, 22, 0.54) 100%);
+  --we-glass-shadow: 0 20px 46px -12px rgba(0, 0, 0, 0.38);
+  --we-glass-float-bg: rgba(20, 22, 26, 0.36);
+  --we-glass-float-scrim: linear-gradient(158deg, rgba(255, 255, 255, 0.16) 0%, rgba(18, 19, 23, 0.28) 100%);
+  --we-glass-pill-bg: rgba(20, 22, 26, 0.34);
+  --we-glass-pill-scrim: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(18, 19, 23, 0.30) 100%);
+  --we-glass-pill-scrim-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(22, 24, 30, 0.34) 100%);
+  --we-glass-plate-bg: rgba(18, 19, 23, 0.58);
+  --we-glass-plate-scrim: linear-gradient(158deg, rgba(255, 255, 255, 0.14) 0%, rgba(16, 18, 22, 0.38) 100%);
+  --we-glass-pocket-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.045) 100%);
   --we-glass-pocket-border: rgba(255, 255, 255, 0.24);
 }
 
@@ -181,7 +181,18 @@ body[data-pixel-font="pixelify"] {
   letter-spacing: var(--we-pixel-track, -0.015em);
 }
 
-/* Top Bar Alignment & Auto-Hide / Settings-Only Modes (Never shifts left!) */
+/* Top Bar Alignment, Single-Line Capsules & Auto-Hide / Settings-Only Modes */
+.main-header {
+  align-items: center !important;
+}
+
+.main-header .header-controls-left,
+.main-header .header-controls-right {
+  display: flex;
+  align-items: center !important;
+  gap: 7px !important;
+}
+
 .main-header .header-controls-right {
   margin-left: auto !important;
 }
@@ -189,6 +200,11 @@ body[data-pixel-font="pixelify"] {
 .main-header .header-controls-left,
 .main-header .header-controls-right > * {
   transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#habitatFeedHint,
+.habitat-control-pill span.text-white\/25 {
+  display: none !important;
 }
 
 body.we-topbar-autohide .main-header .header-controls-left,
@@ -221,161 +237,78 @@ body.we-topbar-hidden .main-header .header-controls-right > *:not(#weSettingsBtn
 }
 
 /* ==========================================================================
-   UNIFIED HYBRID SMOKED-CRYSTAL LIQUID GLASS (PILLS & POPOVER PLATES)
-   Combines live 1:1 refracted pixel glass (<canvas class="glass-lens">) with
-   calibrated smoked-crystal scrims and inner info pockets so floating widgets,
-   top pills, and popovers share one luminous optical language with crisp contrast.
+   APPLE LIQUID GLASS TOP-BAR CAPSULES & POPOVER SHEETS
+   GPU-native backdrop-filter + masked Fresnel specular rim + spring physics.
    ========================================================================== */
 .main-header .optical-pill.we-liquid-pill {
   position: relative;
   overflow: hidden;
-  background: var(--we-glass-pill-bg) !important;
-  border: 1px solid var(--we-glass-border) !important;
-  box-shadow: var(--we-glass-shadow), var(--we-glass-bevel) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-.main-header .optical-pill.we-liquid-pill > canvas.glass-lens {
-  border-radius: inherit;
-  opacity: var(--we-glass-opacity, 0.90) !important;
-  filter: blur(var(--we-glass-blur, 2.2px)) saturate(152%) brightness(1.03) contrast(1.05) !important;
-}
-
-body.theme-light .main-header .optical-pill.we-liquid-pill > canvas.glass-lens {
-  opacity: calc(var(--we-glass-opacity, 0.90) * 0.86) !important;
-  filter: blur(var(--we-glass-blur, 2.2px)) saturate(138%) brightness(0.82) contrast(1.09) !important;
-}
-
-/* Smoked-crystal readability scrim sandwiched above glass-lens and below text */
-.main-header .optical-pill.we-liquid-pill::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 1;
-  background: var(--we-glass-pill-scrim);
-  transition: background 0.22s ease;
-}
-
-body.theme-light .main-header .optical-pill.we-liquid-pill {
-  background: var(--we-glass-pill-bg) !important;
-  border-color: var(--we-glass-border) !important;
-  box-shadow: var(--we-glass-shadow), var(--we-glass-bevel) !important;
+  height: 36px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border-radius: 9999px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  background: var(--ag-pill-bg) !important;
+  backdrop-filter: blur(calc(var(--ag-blur) - 3px)) saturate(var(--ag-sat)) brightness(var(--ag-bright)) !important;
+  -webkit-backdrop-filter: blur(calc(var(--ag-blur) - 3px)) saturate(var(--ag-sat)) brightness(var(--ag-bright)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow:
+    0 10px 26px -6px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.46),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.12) !important;
 }
 
 .main-header .optical-pill.we-liquid-pill:hover {
-  border-color: var(--we-glass-border-hover) !important;
-  transform: translateY(-1px);
+  background: var(--ag-pill-hover-bg) !important;
+  transform: translateY(-1px) scale(1.015) !important;
 }
 
-.main-header .optical-pill.we-liquid-pill:hover::before {
-  background: var(--we-glass-pill-scrim-hover);
-}
-
-.main-header .optical-pill.we-liquid-pill::after {
-  z-index: 2 !important;
+.main-header .optical-pill.we-liquid-pill.is-popover-open,
+.main-header .optical-pill.we-liquid-pill[aria-expanded="true"] {
+  background: var(--ag-pill-active-bg) !important;
+  border-color: rgba(255, 255, 255, 0.50) !important;
+  box-shadow:
+    0 12px 30px -6px rgba(255, 255, 255, 0.24),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.68) !important;
 }
 
 .main-header .optical-pill.we-liquid-pill > :where(*:not(canvas.glass-lens)) {
   position: relative;
   z-index: 3 !important;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.72);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
 }
 
-/* True 1:1 Optical Liquid Glass Backing Plate for Opened Widget Popovers
-   Fixed outside scrolling popovers so the refracted habitat & swimming creatures
-   stay spatially locked 1:1 while the popover content scrolls smoothly on top. */
+#airPurifierBtn {
+  gap: 6px !important;
+  padding-left: 11px !important;
+  padding-right: 12px !important;
+}
+
+/* Kept hidden cleanly so GPU backdrop-filter renders directly on each scrolling popover */
 #wePopoverGlassPlate.we-popover-glass-plate {
-  position: fixed;
-  left: 0;
-  top: 0;
-  width: 0;
-  height: 0;
-  z-index: 29;
-  border-radius: 24px;
-  overflow: hidden;
-  pointer-events: none;
-  opacity: 0;
-  background: var(--we-glass-plate-bg) !important;
-  border: 1px solid var(--we-glass-border) !important;
-  box-shadow: var(--we-glass-shadow), var(--we-glass-bevel) !important;
-  transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease;
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 
-#wePopoverGlassPlate.we-popover-glass-plate.is-visible {
-  opacity: 1;
-}
-
-#wePopoverGlassPlate.we-popover-glass-plate > canvas.glass-lens {
-  border-radius: inherit;
-  opacity: var(--we-glass-opacity, 0.90) !important;
-  filter: blur(calc(var(--we-glass-blur, 2.2px) + 0.8px)) saturate(148%) brightness(0.98) contrast(1.05) !important;
-}
-
-body.theme-light #wePopoverGlassPlate.we-popover-glass-plate > canvas.glass-lens {
-  opacity: calc(var(--we-glass-opacity, 0.90) * 0.84) !important;
-  filter: blur(calc(var(--we-glass-blur, 2.2px) + 1.0px)) saturate(136%) brightness(0.82) contrast(1.08) !important;
-}
-
-/* Calibrated smoked-crystal readability scrim sandwiched above glass-lens and below specular rim */
-#wePopoverGlassPlate.we-popover-glass-plate::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 1;
-  background: var(--we-glass-plate-scrim);
-}
-
-/* Crystalline rim, creature bioluminescent halo & subtle specular highlight */
-#wePopoverGlassPlate.we-popover-glass-plate::after {
-  z-index: 2 !important;
-  background:
-    radial-gradient(
-      125px circle at var(--creature-x, -200px) var(--creature-y, -200px),
-      rgba(var(--glow-r, 255), var(--glow-g, 255), var(--glow-b, 255), var(--glow-alpha, 0)),
-      transparent 74%
-    ),
-    radial-gradient(
-      210px circle at var(--mouse-x, 50%) var(--mouse-y, -20%),
-      rgba(255, 255, 255, 0.12),
-      transparent 70%
-    ),
-    linear-gradient(
-      140deg,
-      rgba(255, 255, 255, 0.13) 0%,
-      rgba(255, 255, 255, 0.025) 44%,
-      rgba(0, 0, 0, 0.12) 100%
-    ) !important;
-  box-shadow: inset 0 0 18px rgba(var(--glow-r, 255), var(--glow-g, 255), var(--glow-b, 255), calc(var(--glow-alpha, 0) * 0.50)) !important;
-}
-
-body.theme-light #wePopoverGlassPlate.we-popover-glass-plate {
-  background: var(--we-glass-plate-bg) !important;
-  border-color: var(--we-glass-border) !important;
-  box-shadow: var(--we-glass-shadow), var(--we-glass-bevel) !important;
-}
-
-/* Popover panels float transparently directly above #wePopoverGlassPlate */
+/* Apple Tahoe Popover Sheets — Frosted Optical Crystal & Luminous Specular Edge */
 .popover-panel.editorial-modal {
-  background: transparent !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border: 1px solid transparent !important;
-  box-shadow: none !important;
-  text-shadow: 0 1px 2.5px rgba(0, 0, 0, 0.58);
+  border-radius: 28px !important;
+  background: var(--ag-popover-bg) !important;
+  backdrop-filter: blur(calc(var(--ag-blur) + 10px)) saturate(var(--ag-sat)) brightness(1.05) contrast(1.03) !important;
+  -webkit-backdrop-filter: blur(calc(var(--ag-blur) + 10px)) saturate(var(--ag-sat)) brightness(1.05) contrast(1.03) !important;
+  border: 1px solid var(--ag-rim-border) !important;
+  box-shadow:
+    0 34px 80px -14px rgba(0, 0, 0, 0.68),
+    0 10px 28px -6px rgba(0, 0, 0, 0.34),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.54),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.14),
+    inset 1px 0 1px rgba(255, 255, 255, 0.22) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.44);
 }
 
-body.theme-light .popover-panel.editorial-modal {
-  background: transparent !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-}
-
-/* Dense interior cards act as subtle readability pockets over the luminous glass plate */
+/* Frosted Translucent Interior Pockets Inside Opened Sheets */
 .popover-panel.editorial-modal .wx-stat-card,
 .popover-panel.editorial-modal .wx-air-card,
 .popover-panel.editorial-modal .wx-uv-card,
@@ -385,9 +318,10 @@ body.theme-light .popover-panel.editorial-modal {
 .popover-panel.editorial-modal .we-cal-section-card,
 .popover-panel.editorial-modal .we-air-config-box,
 .popover-panel.editorial-modal .we-biome-audio-toggles {
-  background: var(--we-glass-pocket-bg) !important;
-  border-color: var(--we-glass-pocket-border) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  background: var(--ag-pocket-bg) !important;
+  border-color: var(--ag-pocket-border) !important;
+  border-radius: 18px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 8px 20px -6px rgba(0, 0, 0, 0.22) !important;
 }
 
 /* Frameless 16-Bit Pixel-Art Habitat Icons in Menu & Top-Left Pill */
@@ -420,12 +354,19 @@ body.theme-light .popover-panel.editorial-modal {
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
 }
 
+body.zen-active:not(.zen-revealed) #habitatDot,
+body.zen-active:not(.zen-revealed) .we-hab-pixel-svg {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
 /* Reserve bottom space for Windows Taskbar so bottom UI & creatures stay above it without any stretched fill artifacts */
 body {
   padding-bottom: var(--we-taskbar-height, 48px);
 }
 
-#habitatCanvas {
+#habitatCanvas,
+#habitatGpuCanvas {
   height: calc(100vh - var(--we-taskbar-height, 48px)) !important;
 }
 
@@ -478,33 +419,36 @@ body.theme-light #heroClock.pixel-clock {
   letter-spacing: 0.02em !important;
 }
 
-/* Customizable Liquid Glass Refraction Lens Parameters & Unified Crystal Shell */
-.optical-glass {
-  background: var(--we-glass-float-bg);
-  border-color: var(--we-glass-border);
-  box-shadow: var(--we-glass-shadow), var(--we-glass-bevel);
-}
-
-body.theme-light .optical-glass {
-  background: var(--we-glass-float-bg);
-  border-color: var(--we-glass-border);
-  box-shadow: var(--we-glass-shadow), var(--we-glass-bevel);
-}
-
-.optical-glass > canvas.glass-lens {
-  opacity: var(--we-glass-opacity, 0.90) !important;
-  filter: blur(var(--we-glass-blur, 2.2px)) saturate(var(--we-glass-saturate, 158%)) brightness(1.06) contrast(1.05) !important;
-}
-
-body.theme-light .optical-glass > canvas.glass-lens {
-  opacity: calc(var(--we-glass-opacity, 0.90) * 0.86) !important;
-  filter: blur(var(--we-glass-blur, 2.2px)) saturate(var(--we-glass-saturate, 145%)) brightness(0.84) contrast(1.09) !important;
-}
-
 /* Ensure all popovers stay above the Windows Taskbar and remain scrollable */
 .popover-panel {
-  max-height: calc(100vh - var(--we-taskbar-height, 48px) - 92px) !important;
+  max-height: calc(100vh - var(--we-taskbar-height, 48px) - 96px) !important;
   overflow-y: auto !important;
+}
+
+/* Sculpted Apple Spotlight Search Bar & Pill Shortcut Dock */
+#searchForm.optical-glass {
+  border-radius: 28px !important;
+}
+
+#searchForm .engine-chip[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.22) !important;
+  border-color: rgba(255, 255, 255, 0.38) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 4px 12px rgba(0, 0, 0, 0.20);
+}
+
+#shortcutsGrid .shortcut-card.optical-glass {
+  height: 36px;
+  border-radius: 9999px !important;
+  transition: transform 0.24s cubic-bezier(0.22, 1.10, 0.36, 1), background 0.20s ease, box-shadow 0.20s ease;
+}
+
+#shortcutsGrid .shortcut-card.optical-glass:hover {
+  transform: translateY(-2px) scale(1.03) !important;
+  background: var(--ag-pill-hover-bg) !important;
+}
+
+#headlineBar.optical-glass {
+  border-radius: 9999px !important;
 }
 
 /* ==========================================================================
@@ -551,7 +495,7 @@ body.theme-light .optical-glass > canvas.glass-lens {
   font-size: 1.36rem !important;
   letter-spacing: -0.02em;
   color: #f8fafc !important;
-  text-shadow: 0 2px 12px rgba(56, 189, 248, 0.14);
+  text-shadow: 0 2px 12px rgba(255, 255, 255, 0.14);
 }
 
 #newsPopover .news-cat-btn {
@@ -573,10 +517,10 @@ body.theme-light .optical-glass > canvas.glass-lens {
 }
 
 #newsPopover .news-cat-btn.is-active {
-  background: rgba(56, 189, 248, 0.16) !important;
-  border-color: rgba(125, 211, 252, 0.36) !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.36) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
-  color: #e0f2fe !important;
+  color: rgba(255, 255, 255, 0.88) !important;
 }
 
 #newsPopover #newsListMeta {
@@ -612,7 +556,7 @@ body.theme-light .optical-glass > canvas.glass-lens {
 }
 
 #newsListContainer .news-card.we-editorial-card:hover {
-  border-color: rgba(125, 211, 252, 0.30) !important;
+  border-color: rgba(255, 255, 255, 0.30) !important;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.038)) !important;
   box-shadow:
     0 10px 24px -10px rgba(0, 0, 0, 0.45),
@@ -627,8 +571,8 @@ body.theme-light .optical-glass > canvas.glass-lens {
 #newsListContainer .news-card.we-editorial-card.is-expanded {
   grid-column: 1 / -1 !important;
   height: auto !important;
-  border-color: rgba(125, 211, 252, 0.42) !important;
-  background: linear-gradient(148deg, rgba(56, 189, 248, 0.12) 0%, rgba(8, 16, 30, 0.56) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.42) !important;
+  background: linear-gradient(148deg, rgba(255, 255, 255, 0.12) 0%, rgba(14, 14, 17, 0.56) 100%) !important;
   box-shadow:
     0 18px 38px -12px rgba(0, 0, 0, 0.62),
     inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
@@ -656,7 +600,7 @@ body.theme-light .optical-glass > canvas.glass-lens {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #7dd3fc;
+  color: rgba(255, 255, 255, 0.88);
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 0.78rem;
   font-weight: 600;
@@ -742,9 +686,9 @@ body.theme-light .optical-glass > canvas.glass-lens {
 
 .we-news-bookmark-btn:hover,
 .we-news-bookmark-btn.is-saved {
-  background: rgba(56, 189, 248, 0.16);
-  border-color: rgba(125, 211, 252, 0.34);
-  color: #e0f2fe;
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: rgba(255, 255, 255, 0.88);
 }
 
 .we-news-bookmark-btn svg {
@@ -819,7 +763,7 @@ body.theme-light .optical-glass > canvas.glass-lens {
 
 .we-editorial-card:hover .we-news-expand-pill,
 .we-editorial-card.is-expanded .we-news-expand-pill {
-  color: #bae6fd;
+  color: rgba(255, 255, 255, 0.88);
 }
 
 .we-news-chevron {
@@ -836,7 +780,7 @@ body.theme-light .optical-glass > canvas.glass-lens {
 
 .we-editorial-card.is-expanded .we-news-chevron {
   transform: rotate(90deg);
-  color: #7dd3fc;
+  color: rgba(255, 255, 255, 0.88);
 }
 
 /* Smooth CSS Grid Accordion Drawer (0fr -> 1fr) */
@@ -893,8 +837,8 @@ body.theme-light .optical-glass > canvas.glass-lens {
   gap: 7px;
   padding: 8px 14px;
   border-radius: 10px;
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(56, 189, 248, 0.12));
-  border: 1px solid rgba(125, 211, 252, 0.40);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.12));
+  border: 1px solid rgba(255, 255, 255, 0.40);
   color: #f0f9ff;
   font-family: 'Pixelify Sans', 'Inter', monospace;
   font-size: 0.78rem;
@@ -904,8 +848,8 @@ body.theme-light .optical-glass > canvas.glass-lens {
 }
 
 .we-news-read-full-btn:hover {
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.34), rgba(56, 189, 248, 0.20));
-  border-color: rgba(125, 211, 252, 0.62);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.20));
+  border-color: rgba(255, 255, 255, 0.62);
   color: #ffffff;
 }
 
@@ -969,13 +913,13 @@ body.theme-light .optical-glass > canvas.glass-lens {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(186, 230, 253, 0.38) !important;
+  background: rgba(255, 255, 255, 0.38) !important;
   border: 2px solid rgba(10, 16, 28, 0.45) !important;
   border-radius: 999px !important;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(125, 211, 252, 0.68) !important;
+  background: rgba(255, 255, 255, 0.68) !important;
 }
 
 body.we-drag-scrolling,
@@ -1005,8 +949,8 @@ body.we-drag-scrolling * {
   gap: 4px;
   padding: 3px 6px;
   border-radius: 999px;
-  background: rgba(7, 12, 22, 0.88);
-  border: 1px solid rgba(125, 211, 252, 0.34);
+  background: rgba(14, 14, 17, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.34);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
   z-index: 75;
   pointer-events: auto;
@@ -1019,7 +963,7 @@ body.we-drag-scrolling * {
 .we-scroll-assist-hint {
   font-family: 'Pixelify Sans', monospace;
   font-size: 0.68rem;
-  color: rgba(186, 230, 253, 0.82);
+  color: rgba(255, 255, 255, 0.82);
   padding: 0 5px;
   white-space: nowrap;
 }
@@ -1031,8 +975,8 @@ body.we-drag-scrolling * {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(56, 189, 248, 0.18);
-  border: 1px solid rgba(125, 211, 252, 0.35);
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
   color: #f0f9ff;
   font-size: 0.72rem;
   font-family: 'Pixelify Sans', monospace;
@@ -1040,7 +984,7 @@ body.we-drag-scrolling * {
 }
 
 .we-scroll-btn:hover {
-  background: rgba(56, 189, 248, 0.36);
+  background: rgba(255, 255, 255, 0.36);
   color: #fff;
 }
 
@@ -1061,15 +1005,9 @@ body.we-drag-scrolling * {
   margin-bottom: 0 !important;
 }
 
-/* Prevent optical-glass cards from translating on hover (keeps 1:1 glass-lens pixel sampling locked) */
-.shortcut-card.optical-glass,
-.optical-glass {
-  transform: none !important;
-}
-
 .shortcut-card.optical-glass:hover {
-  border-color: rgba(253, 224, 71, 0.45);
-  background: rgba(20, 30, 48, 0.38);
+  border-color: rgba(255, 255, 255, 0.42);
+  background: var(--ag-pill-hover-bg);
 }
 
 /* Individual widget visibility toggles */
@@ -1088,55 +1026,33 @@ body.we-hide-calendar-btn #calendarBtnWrapper { display: none !important; }
 body.we-hide-notes-btn #notesBtnWrapper { display: none !important; }
 body.we-hide-data-btn #dataManagerBtnWrapper { display: none !important; }
 
-/* Linux-Style Optical Liquid Glass Launcher Drawer (Absolute Overlay — Never Jumps Layout!) */
+/* Apple Spotlight Launcher Drawer (Absolute Overlay — Native GPU Liquid Glass + Spring Open) */
 .desktop-launcher-drawer {
   position: absolute !important;
-  top: calc(100% + 8px);
+  top: calc(100% + 10px);
   left: 0;
   right: 0;
   width: 100%;
   max-height: min(44vh, 370px);
-  padding: 12px;
+  padding: 14px;
+  border-radius: 26px !important;
   display: flex;
   flex-direction: column;
   gap: 8px;
   z-index: 65;
   pointer-events: auto;
-  background: var(--we-glass-plate-bg) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border: 1px solid var(--we-glass-border) !important;
-  box-shadow: var(--we-glass-shadow), var(--we-glass-bevel) !important;
+  background: var(--ag-popover-bg) !important;
+  backdrop-filter: blur(calc(var(--ag-blur) + 8px)) saturate(var(--ag-sat)) brightness(1.06) !important;
+  -webkit-backdrop-filter: blur(calc(var(--ag-blur) + 8px)) saturate(var(--ag-sat)) brightness(1.06) !important;
+  border: 1px solid var(--ag-rim-border) !important;
+  box-shadow: var(--ag-shadow) !important;
+  transform-origin: top center;
+  animation: agSpotlightDrop 260ms cubic-bezier(0.22, 1.08, 0.36, 1) both;
 }
 
-body.theme-light .desktop-launcher-drawer {
-  background: var(--we-glass-plate-bg) !important;
-  border-color: var(--we-glass-border) !important;
-}
-
-.desktop-launcher-drawer > canvas.glass-lens {
-  border-radius: inherit;
-  opacity: var(--we-glass-opacity, 0.90) !important;
-  filter: blur(calc(var(--we-glass-blur, 2.2px) + 0.8px)) saturate(148%) brightness(0.98) contrast(1.05) !important;
-}
-
-body.theme-light .desktop-launcher-drawer > canvas.glass-lens {
-  opacity: calc(var(--we-glass-opacity, 0.90) * 0.84) !important;
-  filter: blur(calc(var(--we-glass-blur, 2.2px) + 1.0px)) saturate(136%) brightness(0.82) contrast(1.08) !important;
-}
-
-.desktop-launcher-drawer::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 1;
-  background: var(--we-glass-plate-scrim);
-}
-
-.desktop-launcher-drawer::after {
-  z-index: 2 !important;
+@keyframes agSpotlightDrop {
+  from { opacity: 0; transform: translateY(-8px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .desktop-launcher-drawer > :where(*:not(canvas.glass-lens)) {
@@ -1247,7 +1163,7 @@ body.theme-light .desktop-launcher-drawer > canvas.glass-lens {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #bae6fd;
+  color: rgba(255, 255, 255, 0.88);
   flex-shrink: 0;
   overflow: hidden;
 }
@@ -1275,9 +1191,9 @@ body.theme-light .desktop-launcher-drawer > canvas.glass-lens {
 }
 
 .desktop-result-row[data-kind="folder"] .desktop-result-icon {
-  color: #7dd3fc;
-  background: rgba(56, 189, 248, 0.14);
-  border-color: rgba(125, 211, 252, 0.28);
+  color: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.28);
 }
 
 .desktop-result-main {
@@ -1342,14 +1258,14 @@ body.theme-light .desktop-launcher-drawer > canvas.glass-lens {
   border-radius: 9px;
   font-family: 'Pixelify Sans', monospace;
   font-size: 0.72rem;
-  background: rgba(56, 189, 248, 0.16);
-  border: 1px solid rgba(125, 211, 252, 0.32);
-  color: #e0f2fe;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  color: rgba(255, 255, 255, 0.88);
   transition: background-color 0.14s ease, color 0.14s ease;
 }
 
 .desktop-web-btn:hover {
-  background: rgba(56, 189, 248, 0.3);
+  background: rgba(255, 255, 255, 0.3);
   color: #fff;
 }
 
@@ -1411,9 +1327,9 @@ body.theme-light .desktop-launcher-drawer > canvas.glass-lens {
 .desktop-picker-count {
   font-family: var(--font-pixel, 'Pixelify Sans', monospace);
   font-size: 0.72rem;
-  color: rgba(125, 211, 252, 0.9);
-  background: rgba(56, 189, 248, 0.14);
-  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 999px;
   padding: 1px 8px;
 }
@@ -1445,7 +1361,7 @@ body.theme-light .desktop-launcher-drawer > canvas.glass-lens {
 }
 
 .desktop-picker-search-input:focus {
-  border-color: rgba(125, 211, 252, 0.65);
+  border-color: rgba(255, 255, 255, 0.65);
   background: rgba(0, 0, 0, 0.48);
 }
 
@@ -1485,8 +1401,8 @@ body.theme-light .desktop-launcher-drawer > canvas.glass-lens {
 }
 
 .desktop-picker-refresh-btn:hover {
-  background: rgba(56, 189, 248, 0.22);
-  border-color: rgba(125, 211, 252, 0.45);
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.45);
 }
 
 .desktop-picker-tabs {
@@ -1514,8 +1430,8 @@ body.theme-light .desktop-launcher-drawer > canvas.glass-lens {
 }
 
 .desktop-picker-tab.is-active {
-  background: rgba(56, 189, 248, 0.24);
-  border-color: rgba(125, 211, 252, 0.55);
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.55);
   color: #fff;
 }
 
@@ -1546,8 +1462,8 @@ body.theme-light .desktop-launcher-drawer > canvas.glass-lens {
 
 .desktop-app-pick-btn:hover,
 .desktop-app-pick-btn.is-selected {
-  background: rgba(56, 189, 248, 0.22);
-  border-color: rgba(125, 211, 252, 0.52);
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.52);
 }
 
 .desktop-app-pick-meta {
@@ -1587,21 +1503,21 @@ body.theme-light .desktop-launcher-drawer > canvas.glass-lens {
    ========================================================================== */
 .we-settings-popover {
   width: min(460px, calc(100vw - 28px));
-  padding: 18px !important;
+  padding: 20px 22px !important;
   color: rgba(255, 255, 255, 0.94);
 }
 
 .we-settings-section {
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.11);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .we-settings-section-title {
   font-family: 'Pixelify Sans', monospace;
   font-size: 0.74rem;
   letter-spacing: 0.06em;
-  color: #7dd3fc;
+  color: rgba(255, 255, 255, 0.88);
   text-transform: uppercase;
   margin-bottom: 9px;
 }
@@ -1611,9 +1527,10 @@ body.theme-light .desktop-launcher-drawer > canvas.glass-lens {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 5px;
   padding: 4px;
-  border-radius: 11px;
-  background: rgba(0, 0, 0, 0.28);
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.08);
 }
 
 .we-segmented-3 {
@@ -1622,27 +1539,28 @@ body.theme-light .desktop-launcher-drawer > canvas.glass-lens {
 
 .we-seg-btn {
   padding: 6px 4px;
-  border-radius: 8px;
+  border-radius: 10px;
   font-family: 'Pixelify Sans', monospace;
   font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(255, 255, 255, 0.70);
   border: 1px solid transparent;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .we-seg-btn:hover {
   color: #fff;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.10);
 }
 
 .we-seg-btn.is-active {
-  color: #fef08a;
-  background: rgba(251, 191, 36, 0.2);
-  border-color: rgba(253, 224, 71, 0.42);
+  color: #ffffff;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.16));
+  border-color: rgba(255, 255, 255, 0.44);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.48), 0 4px 12px rgba(0, 0, 0, 0.20);
 }
 
 .we-slider-row {
@@ -1657,14 +1575,14 @@ body.theme-light .desktop-launcher-drawer > canvas.glass-lens {
 
 .we-slider-row input[type="range"] {
   width: 100%;
-  accent-color: #7dd3fc;
+  accent-color: rgba(255, 255, 255, 0.88);
   cursor: pointer;
 }
 
 .we-slider-val {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.72rem;
-  color: #bae6fd;
+  color: rgba(255, 255, 255, 0.88);
   text-align: right;
 }
 
@@ -1760,8 +1678,8 @@ body.we-hide-air-btn #airPurifierBtnWrapper {
 
 .we-air-icon-btn:hover,
 .we-air-icon-btn.is-active {
-  background: rgba(56, 189, 248, 0.16);
-  border-color: rgba(125, 211, 252, 0.38);
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.38);
   color: #f8fafc;
 }
 
@@ -1819,7 +1737,7 @@ body.we-hide-air-btn #airPurifierBtnWrapper {
 
 .we-air-input:focus {
   outline: none;
-  border-color: rgba(125, 211, 252, 0.55);
+  border-color: rgba(255, 255, 255, 0.55);
   background: rgba(0, 0, 0, 0.34);
 }
 
@@ -1877,8 +1795,8 @@ body.we-hide-air-btn #airPurifierBtnWrapper {
 .we-creature-preview-btn {
   padding: 4px 9px;
   border-radius: 8px;
-  background: rgba(56, 189, 248, 0.13);
-  border: 1px solid rgba(125, 211, 252, 0.28);
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   color: #dff5ff;
   font-family: 'Pixelify Sans', monospace;
   font-size: 0.7rem;
@@ -1887,8 +1805,8 @@ body.we-hide-air-btn #airPurifierBtnWrapper {
 }
 
 .we-creature-preview-btn:hover {
-  background: rgba(56, 189, 248, 0.24);
-  border-color: rgba(125, 211, 252, 0.48);
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.48);
   color: #ffffff;
 }
 
@@ -1905,30 +1823,15 @@ body.we-hide-music #weMusicWidget {
 #weMusicWidget {
   --disc-accent: #4ade80;
   position: fixed;
-  left: 20px;
-  bottom: calc(var(--we-taskbar-height, 48px) + 18px);
+  left: 22px;
+  bottom: calc(var(--we-taskbar-height, 48px) + 20px);
   z-index: 26;
-  width: min(344px, calc(100vw - 40px));
-  border-radius: 22px;
-  padding: 12px 14px 12px 12px;
+  width: min(344px, calc(100vw - 44px));
+  border-radius: 26px;
+  padding: 13px 15px 13px 13px;
   pointer-events: auto;
   overflow: visible !important;
-  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), padding 0.28s ease, opacity 0.25s ease;
-}
-
-/* Keep optical glass refraction canvas & smoked-crystal scrim clipped via border-radius (no GPU mask pass) while letting jukebox notes float out */
-#weMusicWidget > canvas.glass-lens {
-  border-radius: inherit;
-}
-
-#weMusicWidget::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 1;
-  background: var(--we-glass-float-scrim);
+  transition: width 0.34s cubic-bezier(0.22, 1.08, 0.36, 1), padding 0.28s ease, opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #weMusicWidget::after {
@@ -1937,7 +1840,7 @@ body.we-hide-music #weMusicWidget {
 
 #weMusicWidget .we-music-shell {
   z-index: 3;
-  text-shadow: 0 1px 2.5px rgba(0, 0, 0, 0.56);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.48);
 }
 
 #weMusicWidget .we-music-compact-expand {
@@ -2098,7 +2001,7 @@ body.we-hide-music #weMusicWidget {
 }
 
 .we-music-compact-expand:hover {
-  background: rgba(56, 189, 248, 0.28);
+  background: rgba(255, 255, 255, 0.28);
   color: #ffffff;
 }
 
@@ -2203,7 +2106,7 @@ body.we-hide-music #weMusicWidget {
   display: block;
   width: 0;
   height: 100%;
-  background: repeating-linear-gradient(to right, var(--disc-accent, #7dd3fc) 0 5px, transparent 5px 7px);
+  background: repeating-linear-gradient(to right, var(--disc-accent, rgba(255, 255, 255, 0.88)) 0 5px, transparent 5px 7px);
   transition: width 0.5s linear;
 }
 
@@ -2243,14 +2146,14 @@ body.we-hide-music #weMusicWidget {
 
 .we-music-ctrl-btn.is-primary {
   padding: 0 12px;
-  background: rgba(56, 189, 248, 0.15);
-  border-color: rgba(125, 211, 252, 0.32);
-  color: #e0f2fe;
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.32);
+  color: rgba(255, 255, 255, 0.88);
 }
 
 .we-music-ctrl-btn.is-primary:hover {
-  background: rgba(56, 189, 248, 0.26);
-  border-color: rgba(125, 211, 252, 0.5);
+  background: rgba(255, 255, 255, 0.26);
+  border-color: rgba(255, 255, 255, 0.5);
   color: #ffffff;
 }
 
@@ -2299,9 +2202,9 @@ body.we-hide-music #weMusicWidget {
 }
 
 .we-cal-tab-btn.is-active {
-  color: #e0f2fe;
-  background: rgba(56, 189, 248, 0.17);
-  border-color: rgba(125, 211, 252, 0.36);
+  color: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.17);
+  border-color: rgba(255, 255, 255, 0.36);
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.08);
 }
 
@@ -2340,8 +2243,8 @@ body.we-hide-music #weMusicWidget {
 }
 
 #calendarGrid .calendar-day-dots i.dot-event {
-  background: #7dd3fc;
-  box-shadow: 0 0 6px rgba(125, 211, 252, 0.55);
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.55);
 }
 
 .we-cal-legend {
@@ -2418,8 +2321,8 @@ body.we-hide-music #weMusicWidget {
 }
 
 .we-cal-agenda-row.is-school {
-  border-color: rgba(56, 189, 248, 0.28);
-  background: rgba(56, 189, 248, 0.08);
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .we-cal-agenda-row.is-work {
@@ -2435,7 +2338,7 @@ body.we-hide-music #weMusicWidget {
 .we-cal-agenda-time {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.71rem;
-  color: #bae6fd;
+  color: rgba(255, 255, 255, 0.88);
   white-space: nowrap;
 }
 
@@ -2474,7 +2377,7 @@ body.we-hide-music #weMusicWidget {
 .we-cal-badge.is-holiday { background: rgba(244, 63, 94, 0.20); border-color: rgba(251, 113, 133, 0.42); color: #fecdd3; }
 .we-cal-badge.is-special { background: rgba(168, 85, 247, 0.18); border-color: rgba(192, 132, 252, 0.38); color: #e9d5ff; }
 .we-cal-badge.is-match { background: rgba(245, 158, 11, 0.20); border-color: rgba(251, 191, 36, 0.42); color: #fef3c7; }
-.we-cal-badge.is-school { background: rgba(56, 189, 248, 0.18); border-color: rgba(125, 211, 252, 0.36); color: #e0f2fe; }
+.we-cal-badge.is-school { background: rgba(255, 255, 255, 0.18); border-color: rgba(255, 255, 255, 0.36); color: rgba(255, 255, 255, 0.88); }
 .we-cal-badge.is-work { background: rgba(16, 185, 129, 0.18); border-color: rgba(52, 211, 153, 0.38); color: #d1fae5; }
 .we-cal-badge.is-routine { background: rgba(139, 92, 246, 0.18); border-color: rgba(167, 139, 250, 0.38); color: #ede9fe; }
 
@@ -2543,7 +2446,7 @@ body.we-hide-music #weMusicWidget {
 
 .we-cal-section-title {
   font-size: 0.80rem;
-  color: #e0f2fe;
+  color: rgba(255, 255, 255, 0.88);
 }
 
 .we-cal-section-sub {
@@ -2568,12 +2471,12 @@ body.we-hide-music #weMusicWidget {
 }
 
 .we-cal-week-row:hover {
-  border-color: rgba(125, 211, 252, 0.28);
+  border-color: rgba(255, 255, 255, 0.28);
   background: rgba(255, 255, 255, 0.05);
 }
 
 .we-cal-week-row.is-today {
-  border-color: rgba(125, 211, 252, 0.42);
+  border-color: rgba(255, 255, 255, 0.42);
 }
 
 .we-cal-week-row.is-holiday {
@@ -2656,7 +2559,7 @@ body.we-hide-music #weMusicWidget {
 }
 
 .we-cal-input:focus {
-  border-color: rgba(125, 211, 252, 0.48);
+  border-color: rgba(255, 255, 255, 0.48);
   background: rgba(0, 0, 0, 0.34);
 }
 
@@ -2684,9 +2587,9 @@ body.we-hide-music #weMusicWidget {
 }
 
 .we-cal-day-pill.is-active {
-  background: rgba(56, 189, 248, 0.20);
-  border-color: rgba(125, 211, 252, 0.48);
-  color: #e0f2fe;
+  background: rgba(255, 255, 255, 0.20);
+  border-color: rgba(255, 255, 255, 0.48);
+  color: rgba(255, 255, 255, 0.88);
 }
 
 .we-cal-row-2 {
@@ -2713,8 +2616,8 @@ body.we-hide-music #weMusicWidget {
 }
 
 .we-cal-mini-chip:hover {
-  background: rgba(56, 189, 248, 0.16);
-  border-color: rgba(125, 211, 252, 0.34);
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.34);
   color: #ffffff;
 }
 
@@ -2737,16 +2640,16 @@ body.we-hide-music #weMusicWidget {
 .we-cal-primary-btn {
   padding: 9px 14px;
   border-radius: 10px;
-  border: 1px solid rgba(125, 211, 252, 0.42);
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(56, 189, 248, 0.12));
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.12));
   color: #f0f9ff;
   font-size: 0.78rem;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .we-cal-primary-btn:hover {
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.34), rgba(56, 189, 248, 0.20));
-  border-color: rgba(125, 211, 252, 0.62);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.20));
+  border-color: rgba(255, 255, 255, 0.62);
 }
 
 .we-cal-rules-list {
@@ -2822,8 +2725,8 @@ body.we-hide-music #weMusicWidget {
   max-width: 100%;
   padding: 5px 8px 5px 10px;
   border-radius: 10px;
-  background: rgba(56, 189, 248, 0.13);
-  border: 1px solid rgba(125, 211, 252, 0.34);
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.34);
   color: #f0f9ff;
   font-size: 0.73rem;
 }
@@ -2863,16 +2766,16 @@ body.we-hide-music #weMusicWidget {
   gap: 5px;
   padding: 5px 10px;
   border-radius: 10px;
-  border: 1px dashed rgba(125, 211, 252, 0.36);
+  border: 1px dashed rgba(255, 255, 255, 0.36);
   background: rgba(255, 255, 255, 0.045);
-  color: #bae6fd;
+  color: rgba(255, 255, 255, 0.88);
   font-size: 0.72rem;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .we-cal-add-slot-btn:hover:not(:disabled) {
-  background: rgba(56, 189, 248, 0.16);
-  border-color: rgba(125, 211, 252, 0.56);
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.56);
   color: #ffffff;
 }
 
@@ -2887,7 +2790,7 @@ body.we-hide-music #weMusicWidget {
   padding: 11px;
   border-radius: 13px;
   background: rgba(2, 8, 18, 0.54);
-  border: 1px solid rgba(125, 211, 252, 0.26);
+  border: 1px solid rgba(255, 255, 255, 0.26);
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.06);
 }
 
@@ -2940,9 +2843,9 @@ body.we-hide-music #weMusicWidget {
 }
 
 .we-cal-league-btn.is-active {
-  background: rgba(56, 189, 248, 0.18);
-  border-color: rgba(125, 211, 252, 0.44);
-  color: #e0f2fe;
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.44);
+  color: rgba(255, 255, 255, 0.88);
 }
 
 .we-cal-team-list-grid {
@@ -2978,8 +2881,8 @@ body.we-hide-music #weMusicWidget {
 }
 
 .we-cal-team-pick-btn:hover {
-  background: rgba(56, 189, 248, 0.14);
-  border-color: rgba(125, 211, 252, 0.34);
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.34);
   color: #ffffff;
 }
 
@@ -3049,37 +2952,15 @@ body.we-hide-system #weSystemWidget {
 
 #weSystemWidget {
   position: fixed;
-  right: 20px;
-  bottom: calc(var(--we-taskbar-height, 48px) + 18px);
+  right: 22px;
+  bottom: calc(var(--we-taskbar-height, 48px) + 20px);
   z-index: 26;
-  width: min(344px, calc(100vw - 40px));
-  border-radius: 22px;
-  padding: 12px 14px;
+  width: min(344px, calc(100vw - 44px));
+  border-radius: 26px;
+  padding: 13px 15px;
   pointer-events: auto;
   overflow: hidden !important;
-  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), padding 0.28s ease, opacity 0.25s ease;
-}
-
-#weSystemWidget > canvas.glass-lens {
-  border-radius: inherit;
-  opacity: var(--we-glass-opacity, 0.90) !important;
-  filter: blur(var(--we-glass-blur, 2.2px)) saturate(var(--we-glass-saturate, 158%)) brightness(1.06) contrast(1.05) !important;
-}
-
-body.theme-light #weSystemWidget > canvas.glass-lens {
-  opacity: calc(var(--we-glass-opacity, 0.90) * 0.86) !important;
-  filter: blur(var(--we-glass-blur, 2.2px)) saturate(var(--we-glass-saturate, 145%)) brightness(0.84) contrast(1.09) !important;
-}
-
-/* Unified Hybrid Smoked-Crystal scrim identical to #weMusicWidget */
-#weSystemWidget::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 1;
-  background: var(--we-glass-float-scrim);
+  transition: width 0.34s cubic-bezier(0.22, 1.08, 0.36, 1), padding 0.28s ease, opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #weSystemWidget::after {
@@ -3089,7 +2970,7 @@ body.theme-light #weSystemWidget > canvas.glass-lens {
 #weSystemWidget > :where(*:not(canvas.glass-lens)) {
   position: relative;
   z-index: 3 !important;
-  text-shadow: 0 1px 2.5px rgba(0, 0, 0, 0.56);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.48);
 }
 
 #weSystemWidget.is-compact {
@@ -3192,7 +3073,7 @@ body.theme-light #weSystemWidget > canvas.glass-lens {
   display: block;
   width: 0;
   height: 100%;
-  background: repeating-linear-gradient(to right, var(--sys-bar-color, #7dd3fc) 0 5px, transparent 5px 7px);
+  background: repeating-linear-gradient(to right, var(--sys-bar-color, rgba(255, 255, 255, 0.88)) 0 5px, transparent 5px 7px);
   transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -3209,7 +3090,7 @@ body.theme-light #weSystemWidget > canvas.glass-lens {
 .we-sys-sec {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.68rem;
-  color: rgba(186, 230, 253, 0.82);
+  color: rgba(255, 255, 255, 0.82);
   text-align: right;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -3241,11 +3122,11 @@ body.theme-light #weSystemWidget > canvas.glass-lens {
 /* Dedicated Diorama Project Resource Footprint Strip */
 .we-sys-diorama-well {
   margin-top: 8px;
-  padding: 7px 9px;
-  border-radius: 12px;
-  background: rgba(2, 8, 18, 0.42);
-  border: 1px solid rgba(125, 211, 252, 0.20);
-  box-shadow: inset 0 1px rgba(255, 255, 255, 0.05);
+  padding: 8px 10px;
+  border-radius: 16px;
+  background: var(--ag-pocket-bg, rgba(255, 255, 255, 0.08));
+  border: 1px solid var(--ag-pocket-border, rgba(255, 255, 255, 0.16));
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.22);
 }
 
 .we-sys-diorama-head {
@@ -3264,7 +3145,7 @@ body.theme-light #weSystemWidget > canvas.glass-lens {
 
 .we-sys-diorama-title {
   font-size: 0.67rem;
-  color: #bae6fd;
+  color: rgba(255, 255, 255, 0.88);
 }
 
 .we-sys-diorama-tier {
@@ -3338,4 +3219,84 @@ body.theme-light #weSystemWidget > canvas.glass-lens {
 .we-sys-compact-pill strong {
   color: rgba(255, 255, 255, 0.94);
   font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   WEBGL2 PHYSICAL LIQUID GLASS ACTIVE — WALLPAPER ENGINE CRYSTAL SYNC
+   Overrides legacy CSS backdrop/scrim fills when WebGL2 Pass-2 refraction
+   is actively bending, magnifying, and chromatizing diorama edges on GPU!
+   ========================================================================== */
+body.ag-webgl-liquid-active :is(
+  .main-header .optical-pill.we-liquid-pill,
+  #searchForm.optical-glass,
+  #shortcutsGrid .shortcut-card.optical-glass,
+  #headlineBar.optical-glass,
+  #weMusicWidget.optical-glass,
+  #weSystemWidget.optical-glass,
+  #pinnedFocusBanner.optical-pill
+) {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+body.ag-webgl-liquid-active :is(
+  .main-header .optical-pill.we-liquid-pill,
+  #searchForm.optical-glass,
+  #shortcutsGrid .shortcut-card.optical-glass,
+  #headlineBar.optical-glass,
+  #weMusicWidget.optical-glass,
+  #weSystemWidget.optical-glass,
+  #pinnedFocusBanner.optical-pill
+)::before,
+body.ag-webgl-liquid-active :is(
+  .main-header .optical-pill.we-liquid-pill,
+  #searchForm.optical-glass,
+  #shortcutsGrid .shortcut-card.optical-glass,
+  #headlineBar.optical-glass,
+  #weMusicWidget.optical-glass,
+  #weSystemWidget.optical-glass,
+  #pinnedFocusBanner.optical-pill
+)::after {
+  display: none !important;
+}
+
+body.ag-webgl-liquid-active .popover-panel.editorial-modal,
+body.ag-webgl-liquid-active .desktop-launcher-drawer {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.025) 48%, rgba(255, 255, 255, 0.06) 100%), rgba(14, 14, 17, 0.56) !important;
+  backdrop-filter: blur(14px) saturate(175%) brightness(1.03) contrast(1.02) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(175%) brightness(1.03) contrast(1.02) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow:
+    0 34px 80px -14px rgba(0, 0, 0, 0.62),
+    0 10px 26px -6px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.54),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.16),
+    inset 1px 0 0.5px rgba(255, 255, 255, 0.20) !important;
+}
+
+body.theme-light.ag-webgl-liquid-active .popover-panel.editorial-modal,
+body.theme-light.ag-webgl-liquid-active .desktop-launcher-drawer {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.07) 48%, rgba(255, 255, 255, 0.12) 100%), rgba(18, 19, 23, 0.58) !important;
+  border-color: rgba(255, 255, 255, 0.44) !important;
+}
+
+body.ag-webgl-liquid-active :is(
+  .popover-panel.editorial-modal .wx-stat-card,
+  .popover-panel.editorial-modal .wx-air-card,
+  .popover-panel.editorial-modal .wx-uv-card,
+  .popover-panel.editorial-modal .wx-moon-card,
+  .popover-panel.editorial-modal .wx-solar-card,
+  .popover-panel.editorial-modal .calendar-day-panel,
+  .popover-panel.editorial-modal .we-cal-section-card,
+  .popover-panel.editorial-modal .we-air-config-box,
+  .popover-panel.editorial-modal .we-biome-audio-toggles,
+  .we-sys-diorama-well,
+  .we-sys-compact-pill
+) {
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.03)) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
 }

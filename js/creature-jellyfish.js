@@ -1,6 +1,7 @@
 import { pw, ph, frameScale, frameChance, pRect, frameSmoothing } from './07-habitat-state.js';
 import { findAvailableStimulus } from './creature-utils.js';
 import { getGroundY } from './habitat-geometry.js';
+import { RasterBuffer } from './pixel-shaders.js';
 
 /* PIXELJELLYFISH — dedicated deni̇zanasi behavior and pixel-art rendering. */
 
@@ -236,6 +237,9 @@ export class PixelJellyfish {
         const canalOuterX = Math.round(bellW * 0.80);
         const coreTopY = -bellH * 0.75;
 
+        const jellyPal = [null, p.bellShade, p.bell, p.rim, p.core, p.gonad];
+        RasterBuffer.begin(this.x - 18, this.y - 18, 36, 36);
+
         for (let dy = -bellH; dy <= 2; dy++) {
             const ny = dy * invBellH;
             const ny2 = ny * ny;
@@ -251,7 +255,7 @@ export class PixelJellyfish {
                     continue;
                 }
 
-                let col = p.bell;
+                let cIdx = 2;
                 const isApexCap = (dy <= -bellH + 2 && distSq <= 0.85);
                 const isOuterRim = (distSq > 0.76 && dy <= 0) || dy >= 1;
                 const isInnerCore = (distSq < 0.22 && dy < -1 && dy > coreTopY);
@@ -260,24 +264,25 @@ export class PixelJellyfish {
                 const isRadialCanal = (adx === 0 || adx === canalMidX || adx === canalOuterX);
 
                 if (isApexCap) {
-                    col = p.rim;
+                    cIdx = 3;
                 } else if (isOuterRim) {
-                    col = (dy === 2 || distSq > 0.88) ? p.rim : p.bell;
+                    cIdx = (dy === 2 || distSq > 0.88) ? 3 : 2;
                 } else if (isInnerCore) {
-                    col = p.core;
+                    cIdx = 4;
                 } else if (isGonadRing) {
-                    col = (dx + dy) % 2 === 0 ? p.gonad : p.bell;
+                    cIdx = (dx + dy) % 2 === 0 ? 5 : 2;
                 } else if (isRadialCanal && dy < 0) {
-                    col = p.rim;
+                    cIdx = 3;
                 } else if (distSq > 0.48 && dy < 0) {
-                    col = (dx + dy) % 2 === 0 ? p.bell : p.bellShade;
+                    cIdx = (dx + dy) % 2 === 0 ? 2 : 1;
                 }
 
                 const px = this.x + cos * (-dy) + perpX * dx;
                 const py = this.y + sin * (-dy) + perpY * dx;
-                pRect(px, py, 1, 1, col);
+                RasterBuffer.plotWorld(px, py, cIdx);
             }
         }
+        RasterBuffer.finalizeAndFlush(pRect, jellyPal, 0, true);
     }
 }
 

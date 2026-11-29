@@ -8,12 +8,16 @@
 export function getGroundY(x, profile, width, height) {
     const nx = x / Math.max(1, width);
     if (profile === 'meadow') {
-        const edgeLift = Math.pow(Math.abs(nx - 0.52) * 1.9, 1.6) * 12;
-        return Math.round(height - 4 - edgeLift - Math.sin(x * 0.028) * 2.5);
+        // Kingdom Two Crowns grounded woodland path above the thick earth embankment & mirror stream
+        const bankBase = Math.round(height * 0.745);
+        const gentleWave = Math.sin(x * 0.022) * 1.4 + Math.cos(x * 0.058) * 0.6;
+        return Math.round(bankBase - gentleWave);
     }
     if (profile === 'rainforest') {
-        const valley = Math.pow(Math.abs(nx - 0.5) * 2, 1.5) * 14;
-        return Math.round(height - 4 - valley - Math.sin(x * 0.035) * 2);
+        // Grounded mossy rainforest riverbank above the full-width emerald mirror river & waterfall lagoon
+        const bankBase = Math.round(height * 0.775);
+        const gentleWave = Math.sin(x * 0.025) * 1.5 + Math.cos(x * 0.062) * 0.7;
+        return Math.round(bankBase - gentleWave);
     }
     if (profile === 'wetland') {
         const bankFactor = Math.max(0, Math.abs(nx - 0.5) - 0.14) / 0.36;
@@ -21,8 +25,7 @@ export function getGroundY(x, profile, width, height) {
         return Math.round(height - 6 - bankLift - Math.sin(x * 0.04) * 2);
     }
     if (profile === 'botanical') {
-        const terrace = Math.pow(Math.abs(nx - 0.5) * 1.85, 1.45) * 15;
-        return Math.round(height - 5 - terrace - Math.sin(x * 0.032) * 2.5);
+        return Math.round(height * 0.805);
     }
     if (profile === 'reef') {
         const shelfLift = Math.pow(Math.abs(nx - 0.5) * 1.95, 1.5) * 22;
@@ -33,8 +36,10 @@ export function getGroundY(x, profile, width, height) {
         return Math.round(height - 4 - Math.pow(cornerBank, 1.4) * 18 - Math.sin(x * 0.04) * 2);
     }
     if (profile === 'arctic-tundra') {
-        const valley = Math.pow(Math.abs(nx - 0.5) * 1.9, 1.45) * 18;
-        return Math.round(height - 5 - valley - Math.sin(x * 0.04) * 1.5);
+        // Snowy Nordic riverbank path above the full-width half-frozen Arctic fjord river!
+        const bankBase = Math.round(height * 0.785);
+        const gentleWave = Math.sin(x * 0.024) * 1.4 + Math.cos(x * 0.062) * 0.6;
+        return Math.round(bankBase - gentleWave);
     }
     return height;
 }

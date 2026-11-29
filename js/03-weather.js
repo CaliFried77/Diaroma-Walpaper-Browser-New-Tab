@@ -1,6 +1,7 @@
 import { lsRaw, lsPut, lsGet, lsSet, esc } from './storage.js';
 import { SVG_ICONS, isLightMode, setLightMode, closeAllPopovers } from './01-core-ui.js';
 import { pw, ph, pRect, ctx, setSceneFill, frameChance, shootingStars, frameScale, HABITATS, currentHabitatIdx } from './07-habitat-state.js';
+import { paintVolumetricCloud } from './pixel-shaders.js';
 import { registerWeatherPreviewRenderer } from './services.js';
 import {
     parseWeatherLocalTime,
@@ -34,6 +35,20 @@ import {
         let wxFxEnabled = lsRaw('diorama_wxfx') !== 'off';
         let wxAutoTheme = lsRaw('diorama_wx_autotheme') === 'on';
         export const wxFxOn = () => WX.ready && wxFxEnabled;
+        export function getLiveWeatherState() {
+            const active = wxFxOn();
+            return {
+                active,
+                cloud: active ? WX.cloud : 35,
+                rain: active ? WX.rain : 0,
+                snow: active ? WX.snow : 0,
+                fog: active ? WX.fog : 0,
+                thunder: active ? Boolean(WX.thunder) : false,
+                wind: active ? WX.wind : 8,
+                wx: active ? WX.wx : 0.2,
+                flash: active ? WX.flash : 0,
+            };
+        }
         const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
         const WX_TR = { 0: 'Açık', 1: 'Çoğunlukla açık', 2: 'Parçalı bulutlu', 3: 'Kapalı', 45: 'Sisli', 48: 'Kırağılı sis', 51: 'Hafif çise', 53: 'Çise', 55: 'Yoğun çise',
@@ -733,20 +748,21 @@ import {
             if (sunSpriteCache) return sunSpriteCache;
             try {
                 const off = document.createElement('canvas');
-                off.width = 29;
-                off.height = 29;
+                off.width = 37;
+                off.height = 37;
                 const sctx = off.getContext('2d');
                 if (!sctx) return null;
-                for (let dy = -14; dy <= 14; dy++) for (let dx = -14; dx <= 14; dx++) {
+                for (let dy = -18; dy <= 18; dy++) for (let dx = -18; dx <= 18; dx++) {
                     const d2 = dx * dx + dy * dy;
                     let col = null;
-                    if (d2 <= 25) col = '#fef9c3';
-                    else if (d2 <= 64) col = '#fde047';
-                    else if (d2 <= 121) col = 'rgba(253,224,71,.22)';
-                    else if (d2 <= 196) col = 'rgba(253,224,71,.08)';
+                    if (d2 <= 36) col = '#fffef0';
+                    else if (d2 <= 81) col = '#fde047';
+                    else if (d2 <= 110) col = 'rgba(251, 191, 36, 0.55)';
+                    else if (d2 <= 196) col = 'rgba(253, 224, 71, 0.16)';
+                    else if (d2 <= 310) col = 'rgba(254, 243, 199, 0.06)';
                     if (col) {
                         sctx.fillStyle = col;
-                        sctx.fillRect(14 + dx, 14 + dy, 1, 1);
+                        sctx.fillRect(18 + dx, 18 + dy, 1, 1);
                     }
                 }
                 sunSpriteCache = off;
@@ -761,22 +777,42 @@ import {
             if (moonSpriteCache && moonSpritePhaseKey === key) return moonSpriteCache;
             try {
                 const off = document.createElement('canvas');
-                off.width = 25;
-                off.height = 25;
+                off.width = 37;
+                off.height = 37;
                 const mctx = off.getContext('2d');
                 if (!mctx) return null;
-                const R = 8, k = Math.cos((key / 32) * Math.PI * 2);
-                mctx.fillStyle = 'rgba(254,249,195,.06)';
-                for (let dy = -12; dy <= 12; dy++) for (let dx = -12; dx <= 12; dx++) {
+                const R = 11;
+                const k = Math.cos((key / 32) * Math.PI * 2);
+                // Soft Kingdom Two Crowns concentric moonlight halo rings
+                for (let dy = -18; dy <= 18; dy++) for (let dx = -18; dx <= 18; dx++) {
                     const d2 = dx * dx + dy * dy;
-                    if (d2 > 64 && d2 <= 144) mctx.fillRect(12 + dx, 12 + dy, 1, 1);
+                    if (d2 > R * R && d2 <= 210) {
+                        mctx.fillStyle = 'rgba(224, 242, 254, 0.08)';
+                        mctx.fillRect(18 + dx, 18 + dy, 1, 1);
+                    } else if (d2 > 210 && d2 <= 320) {
+                        mctx.fillStyle = 'rgba(186, 230, 253, 0.035)';
+                        mctx.fillRect(18 + dx, 18 + dy, 1, 1);
+                    }
                 }
+                // Sculpted lunar disc with lunar maria craters, earthshine dark side & crisp rim
                 for (let dy = -R; dy <= R; dy++) {
                     const hw = Math.sqrt(R * R - dy * dy);
                     for (let dx = -Math.floor(hw); dx <= Math.floor(hw); dx++) {
-                        const lit = (key / 32) < .5 ? dx >= k * hw : dx <= -k * hw;
-                        mctx.fillStyle = lit ? ((dx * 7 + dy * 13) % 11 === 0 ? '#e7dfa0' : '#fef9c3') : 'rgba(30,40,80,.55)';
-                        mctx.fillRect(12 + dx, 12 + dy, 1, 1);
+                        const d2 = dx * dx + dy * dy;
+                        const lit = (key / 32) < 0.5 ? dx >= k * hw : dx <= -k * hw;
+                        if (!lit) {
+                            mctx.fillStyle = d2 > (R - 1.2) * (R - 1.2) ? '#273654' : '#152038';
+                        } else {
+                            const inMare1 = (dx + 3) * (dx + 3) + (dy + 2) * (dy + 2) <= 9;
+                            const inMare2 = (dx - 3) * (dx - 3) + (dy - 2) * (dy - 2) <= 6;
+                            const inMare3 = (dx + 1) * (dx + 1) + (dy - 5) * (dy - 5) <= 4;
+                            const isRim = d2 >= (R - 1.3) * (R - 1.3) && (dx + dy < 2);
+                            mctx.fillStyle = isRim ? '#ffffff'
+                                : (inMare1 || inMare2) ? '#cbd5e1'
+                                    : inMare3 ? '#dde6f0'
+                                        : '#fefce8';
+                        }
+                        mctx.fillRect(18 + dx, 18 + dy, 1, 1);
                     }
                 }
                 moonSpriteCache = off;
@@ -790,33 +826,32 @@ import {
         function drawSun(bx, by, time) {
             const sprite = getSunSprite();
             if (sprite) {
-                ctx.drawImage(sprite, Math.round(bx) - 14, Math.round(by) - 14);
+                ctx.drawImage(sprite, Math.round(bx) - 18, Math.round(by) - 18);
             } else {
                 for (let dy = -14; dy <= 14; dy++) for (let dx = -14; dx <= 14; dx++) {
                     const d2 = dx * dx + dy * dy;
                     if (d2 <= 25) pRect(bx + dx, by + dy, 1, 1, '#fef9c3'); else if (d2 <= 64) pRect(bx + dx, by + dy, 1, 1, '#fde047');
-                    else if (d2 <= 121) pRect(bx + dx, by + dy, 1, 1, 'rgba(253,224,71,.22)'); else if (d2 <= 196) pRect(bx + dx, by + dy, 1, 1, 'rgba(253,224,71,.08)');
+                    else if (d2 <= 121) pRect(bx + dx, by + dy, 1, 1, 'rgba(253,224,71,.22)');
                 }
             }
-            setSceneFill('rgba(254,240,138,.8)');
+            setSceneFill('rgba(254,240,138,.75)');
             for (let k = 0; k < 8; k++) {
                 const a = k * Math.PI / 4 + time * .0004, len = 3 + (Math.floor(time / 400 + k) % 2);
-                for (let t = 11; t < 11 + len; t++) ctx.fillRect(Math.round(bx + Math.cos(a) * t), Math.round(by + Math.sin(a) * t), 1, 1);
+                for (let t = 13; t < 13 + len; t++) ctx.fillRect(Math.round(bx + Math.cos(a) * t), Math.round(by + Math.sin(a) * t), 1, 1);
             }
         }
         function drawMoon(bx, by, phase) {
             const sprite = getMoonSprite(phase);
             if (sprite) {
-                ctx.drawImage(sprite, Math.round(bx) - 12, Math.round(by) - 12);
+                ctx.drawImage(sprite, Math.round(bx) - 18, Math.round(by) - 18);
                 return;
             }
-            const R = 8, k = Math.cos(phase * Math.PI * 2);
-            for (let dy = -12; dy <= 12; dy++) for (let dx = -12; dx <= 12; dx++) { const d2 = dx * dx + dy * dy; if (d2 > 64 && d2 <= 144) pRect(bx + dx, by + dy, 1, 1, 'rgba(254,249,195,.06)'); }
+            const R = 10, k = Math.cos(phase * Math.PI * 2);
             for (let dy = -R; dy <= R; dy++) {
                 const hw = Math.sqrt(R * R - dy * dy);
                 for (let dx = -Math.floor(hw); dx <= Math.floor(hw); dx++) {
                     const lit = phase < .5 ? dx >= k * hw : dx <= -k * hw;
-                    pRect(bx + dx, by + dy, 1, 1, lit ? ((dx * 7 + dy * 13) % 11 === 0 ? '#e7dfa0' : '#fef9c3') : 'rgba(30,40,80,.55)');
+                    pRect(bx + dx, by + dy, 1, 1, lit ? '#fefce8' : '#152038');
                 }
             }
         }
@@ -824,12 +859,17 @@ import {
             if (!wxFxOn()) return;
             ensureWx();
             const light = isLightMode, dim = clamp01(WX.cloud / 100);
+            const wet = WX.rain > 0 || Boolean(WX.thunder);
+            const isMeadowScene = HABITATS[currentHabitatIdx]?.sceneProfile === 'meadow';
+            const isKoiScene = HABITATS[currentHabitatIdx]?.sceneProfile === 'koi-pond';
+            const isBotanicalScene = HABITATS[currentHabitatIdx]?.sceneProfile === 'botanical';
+            const isArcticScene = HABITATS[currentHabitatIdx]?.sceneProfile === 'arctic-tundra';
             const over = Math.max(WX.rain, WX.snow * .6, WX.thunder ? 1 : 0, WX.fog * .6, dim * .5);
-            if (over > .05) { setSceneFill(light ? `rgba(100,116,139,${over * .38})` : `rgba(30,41,59,${over * .32})`); ctx.fillRect(0, 0, pw, ph); }
-            if (!skyOk) return;
-            if (!light && dim < .85) {
-                setSceneFill('#f8fafc');
-                WX.stars.forEach(st => { ctx.globalAlpha = Math.max(0, (.25 + .5 * Math.sin(time * .003 + st.ph)) * (1 - dim)); ctx.fillRect(Math.round(st.x), Math.round(st.y), 1, 1); });
+            if (over > .05 && !isMeadowScene && !isKoiScene && !isBotanicalScene && !isArcticScene) { setSceneFill(light ? `rgba(100,116,139,${over * .28})` : `rgba(15,23,42,${over * .24})`); ctx.fillRect(0, 0, pw, ph); }
+            if (!skyOk || isKoiScene) return;
+            if (!light && dim < .88) {
+                setSceneFill('#e2e8f0');
+                WX.stars.forEach(st => { ctx.globalAlpha = Math.max(0, (.22 + .52 * Math.sin(time * .0025 + st.ph)) * (1 - dim * 0.8)); ctx.fillRect(Math.round(st.x), Math.round(st.y), 1, 1); });
                 ctx.globalAlpha = 1;
                 if (dim < .4 && frameChance(.002) && shootingStars.length === 0) shootingStars.push({ x: Math.random() * pw * .65, y: 12 + Math.random() * 40, vx: 2.6, vy: .9, life: 28 });
                 for (let i = shootingStars.length - 1; i >= 0; i--) {
@@ -839,19 +879,54 @@ import {
                 }
             }
             const p = light ? (WX.isDay ? WX.sunP : .5) : (!WX.isDay ? WX.moonP : .5);
-            const bx = Math.round(pw * (.12 + .76 * p)), by = Math.round(ph * .36 - Math.sin(p * Math.PI) * ph * .26);
-            ctx.globalAlpha = 1 - dim * .65;
+            const bx = Math.round(pw * (.14 + .72 * p)), by = Math.max(30, Math.round(ph * .32 - Math.sin(p * Math.PI) * ph * .20));
+            ctx.globalAlpha = Math.max(0.55, 1 - dim * .38);
             if (light) drawSun(bx, by, time); else drawMoon(bx, by, WX.moonPhase);
             ctx.globalAlpha = 1;
-            const wet = WX.rain > .4 || WX.thunder;
-            const col = light ? (wet ? 'rgba(120,134,153,.88)' : 'rgba(255,255,255,.72)') : (wet ? 'rgba(71,85,105,.88)' : 'rgba(148,163,184,.42)');
-            const shade = light ? (wet ? 'rgba(90,104,124,.9)' : 'rgba(203,213,225,.7)') : (wet ? 'rgba(51,65,85,.9)' : 'rgba(100,116,139,.4)');
-            if (!suppressClouds) WX.clouds.forEach(c => {
+            if (!suppressClouds) WX.clouds.forEach((c, cIdx) => {
+                if (isMeadowScene || isBotanicalScene || isArcticScene) return;
                 c.x += c.v * (c.layer ? .6 : 1) * (1 + WX.wind / 20) * (WX.wx >= 0 ? 1 : -1) * frameScale;
-                if (c.x > pw + 60) c.x = -c.w - 20; if (c.x < -c.w - 60) c.x = pw + 20;
-                const y = c.y + c.layer * 10;
-                c.blobs.forEach(b => pRect(c.x + b.dx, y + b.dy, b.w, b.h, col));
-                pRect(c.x, y + 8, c.w, 2, shade);
+                if (c.x > pw + 80) c.x = -c.w - 40; if (c.x < -c.w - 80) c.x = pw + 40;
+                const y = Math.round(c.y + c.layer * 11);
+                const scale = Math.max(0.85, Math.min(1.65, c.w / 32));
+                const cacheTag = `${light ? 1 : 0}|${wet ? 1 : 0}`;
+                if (c._cacheTag !== cacheTag) {
+                    c._cacheTag = cacheTag;
+                    c._sprite = null;
+                    try {
+                        const cw = Math.ceil(48 * scale);
+                        const ch = Math.ceil(18 * scale);
+                        const off = document.createElement('canvas');
+                        off.width = cw;
+                        off.height = ch;
+                        const cctx = off.getContext('2d');
+                        if (cctx) {
+                            paintVolumetricCloud(
+                                (rx, ry, rw, rh, fillCol) => {
+                                    cctx.fillStyle = wet && light
+                                        ? fillCol.replace('255, 255, 250', '196, 208, 224').replace('232, 245, 255', '148, 163, 184')
+                                        : fillCol;
+                                    cctx.fillRect(rx, ry, rw, rh);
+                                },
+                                Math.floor(cw * 0.5),
+                                Math.floor(ch * 0.72),
+                                scale,
+                                light,
+                                cIdx * 7
+                            );
+                            c._sprite = off;
+                            c._ox = Math.floor(cw * 0.5);
+                            c._oy = Math.floor(ch * 0.72);
+                        }
+                    } catch {
+                        c._sprite = null;
+                    }
+                }
+                if (c._sprite) {
+                    ctx.drawImage(c._sprite, Math.round(c.x + c.w * 0.5) - c._ox, y - c._oy);
+                } else {
+                    paintVolumetricCloud(pRect, Math.round(c.x + c.w * 0.5), y + 4, scale, light, cIdx * 7);
+                }
             });
         }
         export function drawWxFront(time) {

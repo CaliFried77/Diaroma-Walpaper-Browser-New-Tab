@@ -1,8 +1,14 @@
 import { recordRenderFrame } from './performance-monitor.js';
-import { cachedGlassCards, popovers, setPopoverOpen, shortcutModal, closeShortcutModal, toggleZenMode, refreshGlassCardCache } from './01-core-ui.js';
+import { cachedGlassCards, popovers, setPopoverOpen, shortcutModal, closeShortcutModal, toggleZenMode, refreshGlassCardCache, isLightMode } from './01-core-ui.js';
 import { pw, ph, canvas, HABITATS, currentHabitatIdx, creatures, pinnedHabitatId, prefersReducedMotion, BASE_FRAME_MS, MAX_FRAME_DELTA_MS, REDUCED_MOTION_QUERY, setPinnedHabitatId, setFrameScale, setPrefersReducedMotion } from './07-habitat-state.js';
 import { initHabitat } from './habitat-initializer.js';
 import { drawHabitatEnvironment } from './09-scenery.js';
+import { drawMeadowWaterReflectionPass, getMeadowWaterlineY, getMeadowWeatherMode } from './meadow-diorama.js';
+import { getKoiWeatherMode } from './koi-diorama.js';
+import { drawBotanicalWaterReflectionPass, getBotanicalWaterlineY, getBotanicalWeatherMode } from './botanical-diorama.js';
+import { drawRainforestWaterReflectionPass, getRainforestWaterlineY, getRainforestWeatherMode } from './rainforest-diorama.js';
+import { drawArcticWaterReflectionPass, getArcticWaterlineY, getArcticWeatherMode } from './arctic-diorama.js';
+import { initGpuCompositor, presentGpuFrame, setGpuGlassRects, isGpuCompositorActive, MAX_GLASS_RECTS } from './pixel-gpu-engine.js';
 import { drawWxFront } from './03-weather.js';
 import { lsPut, esc } from './storage.js';
 
@@ -23,6 +29,104 @@ import { lsPut, esc } from './storage.js';
 // ============================================================================
 
         const bloomSpriteCache = new Map();
+        const gpuGlassPool = Array.from({ length: MAX_GLASS_RECTS }, () => ({
+            cx: 0, cy: 0, hw: 0, hh: 0, radius: 18, bezelW: 12, hover: 0, kind: 0,
+        }));
+        const gpuVisitedNodes = new Set();
+        let gpuRectCount = 0;
+        let gpuLastMeasureAt = 0;
+        let livePointerX = -1000;
+        let livePointerY = -1000;
+
+        if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+            document.addEventListener('pointermove', (e) => {
+                livePointerX = e.clientX;
+                livePointerY = e.clientY;
+            }, { passive: true });
+            document.addEventListener('pointerleave', () => {
+                livePointerX = -1000;
+                livePointerY = -1000;
+            }, { passive: true });
+        }
+
+        function syncGpuGlassGeometry(forceMeasure = false) {
+            if (!isGpuCompositorActive()) return;
+            const docBody = typeof document !== 'undefined' ? document.body : null;
+            if (!docBody || !docBody.classList) {
+                setGpuGlassRects(gpuGlassPool, 0, -1000, -1000, 1.3);
+                return;
+            }
+            const zenHidden = docBody.classList.contains('zen-active') && !docBody.classList.contains('zen-revealed');
+            if (zenHidden) {
+                setGpuGlassRects(gpuGlassPool, 0, -1000, -1000, 1.3);
+                return;
+            }
+
+            const nowTs = performance.now();
+            const isTracking = forceMeasure || nowTs < glassTrackUntil;
+            const needMeasure = isTracking || Boolean(window.__weGlassRectsDirty) || gpuRectCount === 0 || (nowTs - gpuLastMeasureAt > 420);
+
+            if (needMeasure && typeof document.querySelectorAll === 'function') {
+                const winW = window.innerWidth || 1280;
+                const winH = window.innerHeight || 720;
+                const hasOpenPopover = Boolean(popovers.some((p) => p?.panel?.classList?.contains('open')));
+                const topbarHidden = docBody.classList.contains('we-topbar-hidden');
+                const topbarAutoIdle = docBody.classList.contains('we-topbar-autohide')
+                    && !docBody.classList.contains('we-topbar-hover')
+                    && !hasOpenPopover;
+
+                gpuVisitedNodes.clear();
+                let count = 0;
+                const nodes = document.querySelectorAll('.optical-pill, .optical-glass, .popover-panel.open, #desktopLauncherDrawer');
+                for (let i = 0; i < nodes.length && count < MAX_GLASS_RECTS; i++) {
+                    const el = nodes[i];
+                    if (!el || gpuVisitedNodes.has(el)) continue;
+                    gpuVisitedNodes.add(el);
+                    if (el.id === 'wePopoverGlassPlate' || el.hidden) continue;
+                    if (typeof el.closest === 'function') {
+                        const hiddenAnc = el.closest('[hidden], .popover-panel:not(.open)');
+                        if (hiddenAnc && hiddenAnc !== el) continue;
+                    }
+                    if (el.classList?.contains('we-liquid-pill') && el.id !== 'weSettingsBtn' && (topbarHidden || topbarAutoIdle)) continue;
+                    if (el.classList?.contains('popover-panel') && !el.classList?.contains('open')) continue;
+                    if (typeof el.getBoundingClientRect !== 'function') continue;
+
+                    const rect = el.getBoundingClientRect();
+                    if (!rect || rect.width < 4 || rect.height < 4 || rect.right <= 0 || rect.bottom <= 0 || rect.left >= winW || rect.top >= winH) continue;
+
+                    const slot = gpuGlassPool[count++];
+                    slot.cx = rect.left + rect.width * 0.5;
+                    slot.cy = rect.top + rect.height * 0.5;
+                    slot.hw = rect.width * 0.5;
+                    slot.hh = rect.height * 0.5;
+
+                    if (el.classList?.contains('popover-panel') || el.id === 'desktopLauncherDrawer') {
+                        slot.kind = 2;
+                        slot.radius = 28;
+                        slot.bezelW = 10.0;
+                    } else if (el.id === 'searchForm' || el.id === 'weMusicWidget' || el.id === 'weSystemWidget') {
+                        slot.kind = 1;
+                        slot.radius = 26;
+                        slot.bezelW = 8.5;
+                    } else {
+                        slot.kind = 0;
+                        slot.radius = Math.min(rect.height * 0.5, 40);
+                        slot.bezelW = 6.5;
+                    }
+                }
+                gpuRectCount = count;
+                gpuLastMeasureAt = nowTs;
+            }
+
+            for (let i = 0; i < gpuRectCount; i++) {
+                const s = gpuGlassPool[i];
+                s.hover = (livePointerX >= s.cx - s.hw && livePointerX <= s.cx + s.hw && livePointerY >= s.cy - s.hh && livePointerY <= s.cy + s.hh) ? 1.0 : 0.0;
+            }
+            const blurSetting = Number.isFinite(Number(window.__weGlassBlurPx)) ? Number(window.__weGlassBlurPx) : 2.2;
+            const softnessPx = Math.max(1.2, Math.min(9.5, 2.6 + blurSetting * 1.15));
+            setGpuGlassRects(gpuGlassPool, gpuRectCount, livePointerX, livePointerY, softnessPx);
+        }
+
         let lastRectMeasureTime = 0;
         let glassTickCount = 0;
         let glassTrackUntil = 0;
@@ -73,7 +177,6 @@ import { lsPut, esc } from './storage.js';
 
         export function updateOpticalLiquidGlass(forceTrack = false) {
             if (document.body.classList.contains('zen-active')) return;
-            if (typeof window.__weSyncPopoverGlassPlate === 'function') window.__weSyncPopoverGlassPlate();
             const winW = window.innerWidth;
             const winH = window.innerHeight;
             if (!winW || !winH || !cachedGlassCards.length) return;
@@ -99,7 +202,7 @@ import { lsPut, esc } from './storage.js';
                 const hiddenPopover = el.closest('.popover-panel');
                 if (hiddenPopover && !hiddenPopover.classList.contains('open')) continue;
                 if (!el.isConnected) continue;
-                if (el.id === 'wePopoverGlassPlate' && !el.classList.contains('is-visible')) continue;
+                if (el.id === 'wePopoverGlassPlate') continue;
                 if (el.closest('[hidden]')) continue;
                 if (el.classList.contains('we-liquid-pill') && el.id !== 'weSettingsBtn' && (topbarHidden || topbarAutoIdle)) continue;
 
@@ -115,123 +218,73 @@ import { lsPut, esc } from './storage.js';
                 lastRectMeasureTime = nowTs;
             }
 
-            // PHASE 2 (CANVAS DRAW + STYLE WRITE): zero layout reads inside this loop
+            // PHASE 2 (STYLE WRITE ONLY — GPU-native backdrop-filter handles blur/refraction with 0px Canvas copy!):
+            // Only update nearby creature bioluminescent aura CSS custom properties & keep legacy lens canvases at 1x1.
             for (let idx = 0; idx < cachedGlassCards.length; idx++) {
                 const card = cachedGlassCards[idx];
-                if (!card._active) continue;
-                const el = card.el;
                 const lens = card.lens;
+                if (lens && (lens.width > 1 || lens.height > 1)) {
+                    lens.width = 1;
+                    lens.height = 1;
+                    card.width = 1;
+                    card.height = 1;
+                }
+                if (!card._active) continue;
+                if (!isTracking && !card._hadCreature && ((glassTickCount + idx) % 3 !== 0)) continue;
+
+                const el = card.el;
                 const rect = card.rect;
+                const sx = Math.max(0, Math.min(pw - 1, (rect.left / winW) * pw));
+                const sy = Math.max(0, Math.min(ph - 1, (rect.top / winH) * ph));
+                const sw = Math.max(1, Math.min(pw - sx, (rect.width / winW) * pw));
+                const sh = Math.max(1, Math.min(ph - sy, (rect.height / winH) * ph));
 
-                // Convert and clamp the card's CSS-pixel rectangle into the low-resolution scene canvas.
-                const rawSx = (rect.left / winW) * pw;
-                const rawSy = (rect.top / winH) * ph;
-                const rawSw = (rect.width / winW) * pw;
-                const rawSh = (rect.height / winH) * ph;
-                const sx = Math.max(0, Math.min(pw - 1, rawSx));
-                const sy = Math.max(0, Math.min(ph - 1, rawSy));
-                const sw = Math.max(1, Math.min(pw - sx, rawSw - (sx - rawSx)));
-                const sh = Math.max(1, Math.min(ph - sy, rawSh - (sy - rawSy)));
-                if (sw <= 0 || sh <= 0) continue;
-
-                const qScale = Math.max(0.5, Math.min(2.5, Number(window.__weGlassQualityScale) || 0.75));
-                const lw = Math.max(16, Math.round(sw * qScale));
-                const lh = Math.max(12, Math.round(sh * qScale));
-                let hasNearbyCreature = false;
-                const proxPad = 24;
-                for (let ci = 0; ci < creatures.length; ci++) {
-                    const c = creatures[ci];
-                    if (c.x >= sx - proxPad && c.x <= sx + sw + proxPad && c.y >= sy - proxPad && c.y <= sy + sh + proxPad) {
-                        hasNearbyCreature = true;
-                        break;
-                    }
-                }
-                if (!isTracking && card._painted && lens.width === lw && lens.height === lh && !hasNearbyCreature && !card._hadCreature && ((glassTickCount + idx) % 3 !== 0)) {
-                    continue;
-                }
-                if (lens.width !== lw || lens.height !== lh) {
-                    // Setting canvas dimensions clears it and resets its drawing state.
-                    lens.width = lw;
-                    lens.height = lh;
-                    card.width = lw;
-                    card.height = lh;
-                    card.ctx = lens.getContext('2d', { alpha: false });
-                }
-                const lctx = card.ctx;
-                if (!lctx) continue;
-
-                // Single-pass 1:1 refracted scene blit (opaque canvas needs no clearRect).
-                lctx.globalCompositeOperation = 'source-over';
-                lctx.globalAlpha = 1;
-                lctx.drawImage(canvas, sx, sy, sw, sh, 0, 0, lw, lh);
-
-                // Preserve multi-creature bioluminescence using cached radial bloom sprites
-                // instead of allocating gradients and full-card fills per creature.
                 let bestGlow = 0;
                 let glowRGB = HABITATS[currentHabitatIdx].rgb;
                 let localGlowX = -200;
                 let localGlowY = -200;
-                const isPopoverPlate = el.id === 'wePopoverGlassPlate';
                 const isTopPill = el.classList.contains('we-liquid-pill');
-                const pad = isPopoverPlate ? 14 : 18;
-                const coreAlpha = isPopoverPlate ? 0.26 : isTopPill ? 0.34 : 0.42;
-                const maxBloomR = Math.max(7 * qScale, Math.min(Math.min(lw, lh) * (isPopoverPlate ? 0.24 : 0.56), (isPopoverPlate ? 18 : isTopPill ? 18 : 22) * qScale));
+                const pad = 16;
 
-                lctx.globalCompositeOperation = 'lighter';
                 for (let i = 0; i < creatures.length; i++) {
                     const c = creatures[i];
                     if (c.x < sx - pad || c.x > sx + sw + pad || c.y < sy - pad || c.y > sy + sh + pad) continue;
-
                     const dx = c.x < sx ? sx - c.x : (c.x > sx + sw ? c.x - (sx + sw) : 0);
                     const dy = c.y < sy ? sy - c.y : (c.y > sy + sh ? c.y - (sy + sh) : 0);
                     const intensity = Math.max(0, 1 - Math.hypot(dx, dy) / pad);
-                    if (intensity <= 0) continue;
-
-                    const rgb = c.rgb || HABITATS[currentHabitatIdx].rgb;
-                    const lx = ((c.x - sx) / sw) * lw;
-                    const ly = ((c.y - sy) / sh) * lh;
-                    const bloomR = maxBloomR;
-                    const sprite = getBloomSprite(rgb);
-                    if (sprite) {
-                        lctx.globalAlpha = Math.min(1, intensity * coreAlpha);
-                        lctx.drawImage(sprite, lx - bloomR, ly - bloomR, bloomR * 2, bloomR * 2);
-                    } else {
-                        const grad = lctx.createRadialGradient(lx, ly, 0, lx, ly, bloomR);
-                        grad.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${intensity * coreAlpha})`);
-                        grad.addColorStop(0.55, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${intensity * coreAlpha * 0.42})`);
-                        grad.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
-                        lctx.fillStyle = grad;
-                        lctx.fillRect(0, 0, lw, lh);
-                    }
-
                     if (intensity > bestGlow) {
                         bestGlow = intensity;
-                        glowRGB = rgb;
+                        glowRGB = c.rgb || HABITATS[currentHabitatIdx].rgb;
                         localGlowX = ((c.x - sx) / sw) * rect.width;
                         localGlowY = ((c.y - sy) / sh) * rect.height;
                     }
                 }
-                lctx.globalCompositeOperation = 'source-over';
-                lctx.globalAlpha = 1;
 
-                // Quantize glow coordinates to 2px steps so micro-jitter does not force
-                // repeated CSS custom property recalculation every glass tick.
                 const qGlowX = localGlowX < -100 ? -200 : Math.round(localGlowX * 0.5) * 2;
                 const qGlowY = localGlowY < -100 ? -200 : Math.round(localGlowY * 0.5) * 2;
-                const glowScale = isPopoverPlate ? 0.20 : isTopPill ? 0.24 : 0.28;
-                const glowAlphaVal = (bestGlow * glowScale).toFixed(2);
-                const glowState = `${qGlowX}|${qGlowY}|${glowRGB[0]},${glowRGB[1]},${glowRGB[2]}|${glowAlphaVal}`;
-                if (glowState !== card.glowState) {
+                const qGlowAlpha = Math.round(bestGlow * (isTopPill ? 0.22 : 0.26) * 100);
+                if (
+                    card.gX !== qGlowX ||
+                    card.gY !== qGlowY ||
+                    card.gR !== glowRGB[0] ||
+                    card.gG !== glowRGB[1] ||
+                    card.gB !== glowRGB[2] ||
+                    card.gA !== qGlowAlpha
+                ) {
                     el.style.setProperty('--creature-x', `${qGlowX}px`);
                     el.style.setProperty('--creature-y', `${qGlowY}px`);
                     el.style.setProperty('--glow-r', glowRGB[0]);
                     el.style.setProperty('--glow-g', glowRGB[1]);
                     el.style.setProperty('--glow-b', glowRGB[2]);
-                    el.style.setProperty('--glow-alpha', glowAlphaVal);
-                    card.glowState = glowState;
+                    el.style.setProperty('--glow-alpha', (qGlowAlpha * 0.01).toFixed(2));
+                    card.gX = qGlowX;
+                    card.gY = qGlowY;
+                    card.gR = glowRGB[0];
+                    card.gG = glowRGB[1];
+                    card.gB = glowRGB[2];
+                    card.gA = qGlowAlpha;
                 }
-                card._painted = true;
-                card._hadCreature = hasNearbyCreature || bestGlow > 0;
+                card._hadCreature = bestGlow > 0;
             }
         }
 
@@ -313,7 +366,19 @@ import { lsPut, esc } from './storage.js';
         // BÖLÜM BAŞI: SAHNE BAŞLANGICI, ANİMASYON DÖNGÜSÜ VE KLAVYE KISAYOLLARI
 // ============================================================================
 
+        const gpuFrameState = {
+            profile: 'none',
+            time: 0,
+            isLight: false,
+            weather: 'clear',
+            detailTier: 1,
+            pw: 0,
+            ph: 0,
+            waterlineY: 0,
+        };
+
         initHabitat(currentHabitatIdx);
+        initGpuCompositor(canvas);
         renderHabitatMenu();
 
         let animationFrameId = null;
@@ -345,25 +410,66 @@ import { lsPut, esc } from './storage.js';
             lastFrameTime = timestamp;
 
             const renderStartedAt = performance.now();
-            drawHabitatEnvironment(sceneTime);
-
-            for (let i = 0; i < creatures.length; i++) {
-                creatures[i].update(sceneTime);
-                creatures[i].draw();
-            }
-
-            drawWxFront(sceneTime);
-
-            // Controlled glass cadence (default 20 Hz, configurable via settings).
-            const defaultGlassFps = prefersReducedMotion ? 10 : 20;
-            const targetGlassFps = Math.max(10, Math.min(144, Number(window.__weGlassFps) || defaultGlassFps));
-            const glassInterval = targetGlassFps >= 115 ? 0 : (1000 / targetGlassFps) - 1.5;
             let glassMs = 0;
-            if (!document.body.classList.contains('zen-active') && timestamp - lastGlassUpdateTime >= glassInterval) {
-                const glassStartedAt = performance.now();
-                updateOpticalLiquidGlass();
-                glassMs = performance.now() - glassStartedAt;
-                lastGlassUpdateTime = timestamp;
+            try {
+                drawHabitatEnvironment(sceneTime);
+
+                for (let i = 0; i < creatures.length; i++) {
+                    creatures[i].update(sceneTime);
+                    creatures[i].draw();
+                }
+
+                const curProf = HABITATS[currentHabitatIdx]?.sceneProfile;
+                if (curProf === 'meadow') {
+                    drawMeadowWaterReflectionPass(sceneTime);
+                } else if (curProf === 'botanical') {
+                    drawBotanicalWaterReflectionPass(sceneTime);
+                } else if (curProf === 'rainforest') {
+                    drawRainforestWaterReflectionPass(sceneTime);
+                } else if (curProf === 'arctic-tundra') {
+                    drawArcticWaterReflectionPass(sceneTime);
+                }
+
+                drawWxFront(sceneTime);
+
+                const activeHab = HABITATS[currentHabitatIdx];
+                gpuFrameState.profile = activeHab?.sceneProfile || 'none';
+                gpuFrameState.time = sceneTime;
+                gpuFrameState.isLight = isLightMode;
+                gpuFrameState.weather = gpuFrameState.profile === 'koi-pond'
+                    ? getKoiWeatherMode()
+                    : (gpuFrameState.profile === 'meadow'
+                        ? getMeadowWeatherMode()
+                        : (gpuFrameState.profile === 'botanical'
+                            ? getBotanicalWeatherMode()
+                            : (gpuFrameState.profile === 'rainforest'
+                                ? getRainforestWeatherMode()
+                                : (gpuFrameState.profile === 'arctic-tundra' ? getArcticWeatherMode() : 'clear'))));
+                gpuFrameState.detailTier = Number(window.__weDetailTier) || 1;
+                gpuFrameState.pw = pw;
+                gpuFrameState.ph = ph;
+                gpuFrameState.waterlineY = gpuFrameState.profile === 'meadow'
+                    ? getMeadowWaterlineY(ph)
+                    : (gpuFrameState.profile === 'botanical'
+                        ? getBotanicalWaterlineY(ph)
+                        : (gpuFrameState.profile === 'rainforest'
+                            ? getRainforestWaterlineY(ph)
+                            : (gpuFrameState.profile === 'arctic-tundra' ? getArcticWaterlineY(ph) : 33)));
+                syncGpuGlassGeometry(performance.now() < glassTrackUntil);
+                presentGpuFrame(canvas, gpuFrameState);
+
+                // Controlled glass cadence (default 20 Hz, configurable via settings).
+                const defaultGlassFps = prefersReducedMotion ? 10 : 20;
+                const targetGlassFps = Math.max(10, Math.min(144, Number(window.__weGlassFps) || defaultGlassFps));
+                const glassInterval = targetGlassFps >= 115 ? 0 : (1000 / targetGlassFps) - 1.5;
+                if (!document.body.classList.contains('zen-active') && timestamp - lastGlassUpdateTime >= glassInterval) {
+                    const glassStartedAt = performance.now();
+                    updateOpticalLiquidGlass();
+                    glassMs = performance.now() - glassStartedAt;
+                    lastGlassUpdateTime = timestamp;
+                }
+            } catch (err) {
+                console.error('[Diorama frame error]', err);
             }
             recordRenderFrame(timestamp, performance.now() - renderStartedAt, glassMs);
 
