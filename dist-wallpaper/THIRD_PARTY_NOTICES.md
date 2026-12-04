@@ -25,3 +25,13 @@ The WOFF2 files are format conversions of the supplied or locally available upst
 - Silkscreen: https://github.com/googlefonts/silkscreen
 - Departure Mono: https://github.com/rektdeckard/departure-mono
 - Jersey 20 / Jersey 15: https://fonts.google.com/specimen/Jersey+20
+
+## Bundled libraries
+
+The following third-party JavaScript library is self-hosted locally in `vendor/` under its own MIT License and is not loaded from any external CDN.
+
+| Library | Version | Copyright notice | License |
+|---|---|---|---|
+| Three.js (`vendor/three-r187.mjs`) | 0.187.0 (tree-shaken WebGL2 ESM build) | Copyright 2010–2026 Three.js Authors | `licenses/THREE-LICENSE.txt` (MIT) |
+
+- Three.js: https://github.com/mrdoob/three.js

@@ -52,7 +52,7 @@ import { lsPut, esc } from './storage.js';
         let pointerActive = false;
         let pressedGlassEl = null;
 
-        const GLASS_WIDGET_SELECTOR = '.optical-pill, .optical-glass, .focus-stage-shell, .popover-panel.open, #desktopLauncherDrawer, #shortcutModal:not(.hidden) .editorial-modal';
+        const GLASS_WIDGET_SELECTOR = '.cmdbar, .optical-pill, .optical-glass, .focus-stage-shell, .popover-panel.open, #desktopLauncherDrawer, #shortcutModal:not(.hidden) .editorial-modal';
 
         function getGlassSpringState(el) {
             let st = glassSpringMap.get(el);
@@ -194,7 +194,7 @@ import { lsPut, esc } from './storage.js';
                         const hiddenAnc = el.closest('[hidden], .popover-panel:not(.open), #shortcutModal.hidden');
                         if (hiddenAnc && hiddenAnc !== el) continue;
                     }
-                    if (el.classList?.contains('we-liquid-pill') && el.id !== 'weSettingsBtn' && (topbarHidden || topbarAutoIdle)) continue;
+                    if ((el.classList?.contains('we-liquid-pill') || el.classList?.contains('cmdbar')) && el.id !== 'weSettingsBtn' && (topbarHidden || topbarAutoIdle)) continue;
                     if (el.classList?.contains('popover-panel') && !el.classList?.contains('open')) continue;
                     if (el.id === 'desktopLauncherDrawer' && !el.classList?.contains('open') && !el.classList?.contains('is-open')) {
                         const stComp = typeof window.getComputedStyle === 'function' ? window.getComputedStyle(el) : null;

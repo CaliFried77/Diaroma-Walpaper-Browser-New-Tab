@@ -1426,30 +1426,3 @@ body.we-plate-ready .popover-panel.editorial-modal :is(
   }
 }
 
-/* Three.js WebGL2 Liquid Glass Sync for Web Studio pills & sheets */
-body.ag-webgl-liquid-active :is(
-  .main-header .optical-pill.we-liquid-pill,
-  .main-header .optical-pill.we-liquid-pill:hover,
-  .main-header .optical-pill.we-liquid-pill:active,
-  .main-header .optical-pill.we-liquid-pill.is-popover-open,
-  .main-header .optical-pill.we-liquid-pill[aria-expanded="true"],
-  #searchForm.optical-glass,
-  #shortcutsGrid .shortcut-card.optical-glass,
-  #shortcutsGrid .shortcut-card.optical-glass:hover,
-  #headlineBar.optical-glass,
-  #pinnedFocusBanner.optical-pill,
-  .focus-stage-shell,
-  .popover-panel.editorial-modal,
-  #shortcutModal .editorial-modal
-) {
-  background: transparent !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-}
-
-body.ag-webgl-liquid-active .main-header .optical-pill.we-liquid-pill::before,
-body.ag-webgl-liquid-active .main-header .optical-pill.we-liquid-pill::after {
-  display: none !important;
-}

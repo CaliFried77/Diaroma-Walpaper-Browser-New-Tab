@@ -168,176 +168,105 @@ body.theme-light .pixel-text {
 }
 
 /* =========================================================
-   APPLE LIQUID GLASS DESIGN SYSTEM (GPU-NATIVE REFRACTION & FRESNEL RIMS)
+   BUZLU KEHRİBAR (FROSTED AMBER) SURFACE SYSTEM
+   Three surface levels: frost (bars, cards), strong frost (open sheets) and wells
+   (chips, buttons, inner cards). With WebGL2 the blur itself is drawn by the GPU
+   compositor on the scene's 3px pixel grid; CSS only adds tint, rim and text.
    ========================================================= */
 :root {
-    --ag-blur: 14px;
-    --ag-sat: 185%;
-    --ag-bright: 1.04;
-    --ag-bg: linear-gradient(156deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 55%, rgba(255, 255, 255, 0.06) 100%), rgba(16, 18, 22, 0.18);
-    --ag-pill-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 100%), rgba(16, 18, 22, 0.14);
-    --ag-pill-hover-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 100%), rgba(22, 24, 30, 0.20);
-    --ag-pill-active-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.08) 100%), rgba(24, 26, 32, 0.26);
-    --ag-popover-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 52%, rgba(255, 255, 255, 0.05) 100%), rgba(16, 18, 22, 0.34);
-    --ag-rim-border: rgba(255, 255, 255, 0.22);
-    --ag-rim-grad: linear-gradient(148deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.14) 36%, rgba(255, 255, 255, 0.06) 68%, rgba(255, 255, 255, 0.16) 100%);
-    --ag-shadow:
-        0 6px 18px -6px rgba(0, 0, 0, 0.14),
-        inset 0 0.5px 0 rgba(255, 255, 255, 0.28);
-    --ag-pocket-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.025) 100%);
-    --ag-pocket-border: rgba(255, 255, 255, 0.13);
+    --frost-blur: 26px;
+    --frost-sat: 130%;
+    --frost-tint: rgba(28, 26, 30, 0.50);
+    --frost-tint-strong: rgba(26, 24, 28, 0.66);
+    --frost-rim: rgba(255, 240, 225, 0.16);
+    --frost-hi: inset 0 1px 0 rgba(255, 245, 230, 0.14);
+    --frost-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.55);
+    --well-bg: rgba(255, 240, 222, 0.065);
+    --well-rim: rgba(255, 236, 214, 0.10);
+    --well-hover: rgba(255, 240, 222, 0.12);
+    --well-on: rgba(255, 244, 230, 0.22);
+    --well-on-rim: rgba(255, 244, 230, 0.34);
+    --ink: #f7efe4;
+    --ink-2: rgba(247, 239, 228, 0.68);
+    --ink-3: rgba(247, 239, 228, 0.44);
+    --amber: #f3b259;
+    --mint: #7fd6b0;
+    --r-well: 12px;
+    --r-card: 24px;
+
+    /* Legacy names still read by widget, news and studio styles */
+    --ag-blur: var(--frost-blur);
+    --ag-sat: var(--frost-sat);
+    --ag-bright: 1;
+    --ag-bg: var(--frost-tint);
+    --ag-pill-bg: var(--well-bg);
+    --ag-pill-hover-bg: var(--well-hover);
+    --ag-pill-active-bg: var(--well-on);
+    --ag-popover-bg: var(--frost-tint-strong);
+    --ag-rim-border: var(--frost-rim);
+    --ag-rim-grad: none;
+    --ag-shadow: var(--frost-hi), var(--frost-shadow);
+    --ag-pocket-bg: var(--well-bg);
+    --ag-pocket-border: var(--well-rim);
 }
 
 body.theme-light {
-    --ag-bright: 1.02;
-    --ag-bg: linear-gradient(156deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 54%, rgba(255, 255, 255, 0.12) 100%), rgba(20, 24, 30, 0.16);
-    --ag-pill-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 100%), rgba(20, 24, 30, 0.14);
-    --ag-pill-hover-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.12) 100%), rgba(24, 28, 34, 0.18);
-    --ag-pill-active-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.14) 100%), rgba(26, 30, 36, 0.24);
-    --ag-popover-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0.09) 100%), rgba(18, 22, 28, 0.34);
-    --ag-rim-border: rgba(255, 255, 255, 0.34);
-    --ag-rim-grad: linear-gradient(148deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.20) 36%, rgba(255, 255, 255, 0.08) 68%, rgba(255, 255, 255, 0.22) 100%);
-    --ag-shadow:
-        0 6px 16px -6px rgba(0, 0, 0, 0.10),
-        inset 0 0.5px 0 rgba(255, 255, 255, 0.42);
-    --ag-pocket-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.035) 100%);
-    --ag-pocket-border: rgba(255, 255, 255, 0.18);
+    --frost-tint: rgba(30, 34, 40, 0.40);
+    --frost-tint-strong: rgba(28, 32, 38, 0.58);
+    --frost-rim: rgba(255, 255, 255, 0.24);
+    --frost-hi: inset 0 1px 0 rgba(255, 255, 255, 0.20);
+    --frost-shadow: 0 18px 40px -20px rgba(20, 30, 40, 0.40);
+    --well-bg: rgba(255, 255, 255, 0.09);
+    --well-rim: rgba(255, 255, 255, 0.14);
+    --well-hover: rgba(255, 255, 255, 0.16);
 }
 
-/* Retire software lens copy canvases — GPU compositor + native backdrop-filter render directly! */
+/* Retire software lens copy canvases — the GPU compositor draws the frost directly */
 canvas.glass-lens {
     display: none !important;
 }
 
-.optical-glass {
+.optical-glass,
+.editorial-modal {
     position: relative;
     overflow: hidden;
-    background: var(--ag-bg);
-    backdrop-filter: blur(var(--ag-blur)) saturate(var(--ag-sat)) brightness(var(--ag-bright)) contrast(1.03);
-    -webkit-backdrop-filter: blur(var(--ag-blur)) saturate(var(--ag-sat)) brightness(var(--ag-bright)) contrast(1.03);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: var(--ag-shadow);
-    transition: transform 0.30s cubic-bezier(0.22, 1, 0.36, 1),
-                border-color 0.24s ease,
-                background 0.24s ease,
-                box-shadow 0.24s ease;
+    background: var(--frost-tint);
+    backdrop-filter: blur(var(--frost-blur)) saturate(var(--frost-sat));
+    -webkit-backdrop-filter: blur(var(--frost-blur)) saturate(var(--frost-sat));
+    border: 1px solid var(--frost-rim);
+    box-shadow: var(--frost-hi), var(--frost-shadow);
+    transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
-/* Masked Fresnel Specular Chromatic Rim (bright top-left catchlight + dispersion + bounce highlight) */
-.optical-glass::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1.5px;
-    background: var(--ag-rim-grad);
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    mask-composite: exclude;
-    pointer-events: none;
-    z-index: 2;
-}
-
-/* Curved Meniscus Dome Reflection + Cursor Specular Caustic + Creature Glow */
-.optical-glass::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    z-index: 1;
-    background:
-        radial-gradient(
-            125% 58% at 50% -18%,
-            rgba(255, 255, 255, 0.22) 0%,
-            rgba(255, 255, 255, 0.04) 48%,
-            transparent 66%
-        ),
-        radial-gradient(
-            135px circle at var(--creature-x, -220px) var(--creature-y, -220px),
-            rgba(var(--glow-r, 255), var(--glow-g, 255), var(--glow-b, 255), var(--glow-alpha, 0)),
-            transparent 74%
-        ),
-        radial-gradient(
-            230px circle at var(--mouse-x, -260px) var(--mouse-y, -260px),
-            rgba(255, 255, 255, 0.22),
-            transparent 68%
-        );
-    box-shadow: inset 0 0 18px rgba(var(--glow-r, 255), var(--glow-g, 255), var(--glow-b, 255), calc(var(--glow-alpha, 0) * 0.55));
+.editorial-modal {
+    border-radius: 24px;
+    background: var(--frost-tint-strong);
 }
 
 .optical-glass > :where(*:not(canvas.glass-lens)) {
     position: relative;
-    z-index: 3;
 }
 
+/* Pills are wells: they sit on a frosted surface and never blur on their own */
 .optical-pill {
     position: relative;
     overflow: hidden;
     height: 36px;
     white-space: nowrap;
     flex-shrink: 0;
-    background: var(--ag-pill-bg);
-    backdrop-filter: blur(18px) saturate(210%) brightness(var(--ag-bright));
-    -webkit-backdrop-filter: blur(18px) saturate(210%) brightness(var(--ag-bright));
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow:
-        0 4px 12px -4px rgba(0, 0, 0, 0.12),
-        inset 0 0.5px 0 rgba(255, 255, 255, 0.24);
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.48);
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-                background 0.20s ease,
-                border-color 0.20s ease,
-                box-shadow 0.20s ease;
-}
-
-.optical-pill::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: var(--ag-rim-grad);
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    mask-composite: exclude;
-    pointer-events: none;
-    z-index: 2;
+    background: var(--well-bg);
+    border: 1px solid var(--well-rim);
+    transition: background-color 0.16s ease, border-color 0.16s ease;
 }
 
 .optical-pill:hover {
-    background: var(--ag-pill-hover-bg);
-    transform: translateY(-0.5px) scale(1.012);
-    box-shadow:
-        0 6px 16px -6px rgba(0, 0, 0, 0.14),
-        inset 0 0.5px 0 rgba(255, 255, 255, 0.34);
-}
-
-.optical-pill:active {
-    transform: scale(0.988);
+    background: var(--well-hover);
 }
 
 .optical-pill.is-popover-open,
 .optical-pill[aria-expanded="true"] {
-    background: var(--ag-pill-active-bg);
-    border-color: rgba(255, 255, 255, 0.30);
-    box-shadow:
-        0 6px 16px -6px rgba(0, 0, 0, 0.14),
-        inset 0 0.5px 0 rgba(255, 255, 255, 0.38);
-}
-
-.editorial-modal {
-    border-radius: 26px;
-    background: var(--ag-popover-bg);
-    backdrop-filter: blur(var(--ag-blur)) saturate(var(--ag-sat)) brightness(var(--ag-bright)) contrast(1.02);
-    -webkit-backdrop-filter: blur(var(--ag-blur)) saturate(var(--ag-sat)) brightness(var(--ag-bright)) contrast(1.02);
-    border: 1px solid var(--ag-rim-border);
-    box-shadow:
-        0 14px 36px -12px rgba(0, 0, 0, 0.22),
-        inset 0 0.5px 0 rgba(255, 255, 255, 0.28);
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.44);
+    background: var(--well-on);
+    border-color: var(--well-on-rim);
 }
 
 .popover-panel {
@@ -391,101 +320,11 @@ body.has-open-popover main.main-content {
     transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
-/* =========================================================
-   THREE.JS WEBGL2 + GLSL ES 3.00 PHOTOREALISTIC LIQUID GLASS OVERRIDES
-   Three.js renders 100% of real-time Snell refraction, curved meniscus depth,
-   HDR environment reflections, Fresnel catchlights & optical scattering;
-   HTML/CSS remains strictly responsible for razor-sharp icons, text & spring motion.
-   ========================================================= */
-body.ag-webgl-liquid-active :is(
-    #searchForm.optical-glass,
-    #shortcutsGrid .shortcut-card.optical-glass,
-    #headlineBar.optical-glass,
-    #weMusicWidget.optical-glass,
-    #weSystemWidget.optical-glass,
-    .main-header .optical-pill,
-    .main-header .optical-pill:hover,
-    .main-header .optical-pill:active,
-    .main-header .optical-pill.is-popover-open,
-    .main-header .optical-pill[aria-expanded="true"],
-    #pinnedFocusBanner.optical-pill,
-    .focus-stage-shell,
-    .popover-panel.editorial-modal,
-    #shortcutModal .editorial-modal
-) {
-    background: transparent !important;
+/* With the WebGL2 compositor active the GPU already draws the blurred scene under every
+   widget rect, so CSS drops its own backdrop blur and keeps only tint, rim and text. */
+body.ag-webgl-liquid-active :is(.optical-glass, .optical-pill, .editorial-modal, .focus-stage-shell) {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-    border-color: transparent !important;
-    box-shadow: none !important;
-}
-
-body.ag-webgl-liquid-active :is(
-    #searchForm.optical-glass,
-    #shortcutsGrid .shortcut-card.optical-glass,
-    #headlineBar.optical-glass,
-    #weMusicWidget.optical-glass,
-    #weSystemWidget.optical-glass,
-    .main-header .optical-pill,
-    #pinnedFocusBanner.optical-pill,
-    .focus-stage-shell
-)::before,
-body.ag-webgl-liquid-active :is(
-    #searchForm.optical-glass,
-    #shortcutsGrid .shortcut-card.optical-glass,
-    #headlineBar.optical-glass,
-    #weMusicWidget.optical-glass,
-    #weSystemWidget.optical-glass,
-    .main-header .optical-pill,
-    #pinnedFocusBanner.optical-pill,
-    .focus-stage-shell
-)::after {
-    display: none !important;
-}
-
-body.ag-webgl-liquid-active :is(
-    #searchForm.optical-glass,
-    #shortcutsGrid .shortcut-card.optical-glass,
-    #headlineBar.optical-glass,
-    #weMusicWidget.optical-glass,
-    #weSystemWidget.optical-glass,
-    .main-header .optical-pill,
-    #pinnedFocusBanner.optical-pill,
-    .focus-stage-shell,
-    .popover-panel.editorial-modal,
-    #shortcutModal .editorial-modal
-) {
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.68);
-}
-
-body.ag-webgl-liquid-active #searchInput::placeholder {
-    color: rgba(255, 255, 255, 0.78);
-}
-
-body.ag-webgl-liquid-active .optical-pill:hover {
-    transform: translateY(-0.5px) scale(1.012);
-}
-
-body.ag-webgl-liquid-active .optical-pill:active {
-    transform: scale(0.985);
-}
-
-body.ag-webgl-liquid-active #shortcutsGrid .shortcut-card.optical-glass:hover {
-    transform: translateY(-1px) scale(1.018);
-}
-
-body.ag-webgl-liquid-active #shortcutsGrid .shortcut-card.optical-glass:active {
-    transform: scale(0.982);
-}
-
-body.ag-webgl-liquid-active #searchForm.optical-glass:focus-within {
-    transform: scale(1.004);
-}
-
-body.ag-webgl-liquid-active .main-header .optical-pill svg,
-body.ag-webgl-liquid-active #searchForm svg,
-body.ag-webgl-liquid-active .focus-stage-shell svg {
-    filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.42));
 }
 
 .popover-panel[aria-hidden="true"] { visibility: hidden; }

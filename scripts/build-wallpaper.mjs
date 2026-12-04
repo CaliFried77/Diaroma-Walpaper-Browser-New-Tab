@@ -15,7 +15,8 @@ async function visitModule(filePath) {
   if (visited.has(absPath)) return;
   visited.add(absPath);
 
-  const source = await readFile(absPath, 'utf8');
+  // CRLF checkouts (Windows) must still match the \n-based transform patterns below.
+  const source = (await readFile(absPath, 'utf8')).replace(/\r\n/g, '\n');
   for (const match of source.matchAll(/(?:from\s*|import\s*)['"](\.\.?\/[^'"]+)['"]/g)) {
     const depPath = resolve(dirname(absPath), match[1]);
     await visitModule(depPath);
@@ -29,7 +30,7 @@ async function visitModule(filePath) {
 
 await visitModule(resolve(root, 'js/main.js'));
 
-const wallpaperLauncherSource = await readFile(resolve(root, 'wallpaper/wallpaper-launcher.js'), 'utf8');
+const wallpaperLauncherSource = (await readFile(resolve(root, 'wallpaper/wallpaper-launcher.js'), 'utf8')).replace(/\r\n/g, '\n');
 orderedModules.push({
   absPath: resolve(root, 'wallpaper/wallpaper-launcher.js'),
   relPath: 'wallpaper/wallpaper-launcher.js',

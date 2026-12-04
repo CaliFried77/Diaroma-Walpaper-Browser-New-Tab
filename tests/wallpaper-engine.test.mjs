@@ -19,13 +19,14 @@ test('dist-wallpaper/index.html is file:// safe with no type="module" scripts an
   assert.doesNotMatch(wallpaperBundle, /<select\s+id=/i);
   assert.match(wallpaperHtml, /<script defer src="\.\/js\/wallpaper\.bundle\.js"><\/script>/);
   assert.match(wallpaperHtml, /<link rel="stylesheet" href="\.\/css\/wallpaper\.css">/);
+  // frost.css loads after wallpaper.css so the command bar layout wins over older header layers
+  assert.match(wallpaperHtml, /css\/wallpaper\.css">[\s\S]*css\/frost\.css">/);
   assert.match(wallpaperCss, /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(wallpaperCss, /\.we-editorial-card/);
   assert.match(wallpaperCss, /\.we-news-drawer/);
   assert.match(wallpaperCss, /\.we-air-popover/);
   assert.match(wallpaperCss, /#weMusicWidget/);
   assert.match(wallpaperCss, /we-disc-spin/);
-  assert.match(wallpaperCss, /\.we-liquid-pill/);
   assert.match(wallpaperCss, /#wePopoverGlassPlate\.we-popover-glass-plate/);
   assert.match(wallpaperCss, /\.we-hab-icon-slot/);
   assert.doesNotMatch(wallpaperCss, /\.we-hab-icon-badge/);
@@ -38,10 +39,6 @@ test('dist-wallpaper/index.html is file:// safe with no type="module" scripts an
   assert.match(wallpaperCss, /#weSystemWidget/);
   assert.match(wallpaperCss, /\.we-sys-diorama-well/);
   assert.match(wallpaperCss, /\.main-header \.header-controls-right\s*\{\s*margin-left:\s*auto/);
-  assert.match(wallpaperCss, /--we-glass-border:/);
-  assert.match(wallpaperCss, /--we-glass-bevel:/);
-  assert.match(wallpaperCss, /--we-glass-plate-bg:/);
-  assert.match(wallpaperCss, /--we-glass-float-scrim:/);
   assert.match(wallpaperCss, /--we-glass-pocket-bg:/);
   assert.equal(wallpaperCss.includes('rgba(6, 11, 22, 0.90)'), false);
   assert.match(wallpaperCss, /\.desktop-launcher-drawer\s*\{[^}]*backdrop-filter:\s*blur\(/i);
