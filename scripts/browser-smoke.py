@@ -169,7 +169,13 @@ async def assert_app_smoke(browser_type, name: str, base_url: str):
     page.on("request", lambda request: api_requests.append(request.url) if "/api/news" in request.url or "/api/custom-news" in request.url else None)
 
     await page.goto(base_url, wait_until="domcontentloaded", timeout=30000)
-    await page.locator("#heroClock").wait_for(state="visible", timeout=15000)
+    try:
+        await page.locator("#heroClock").wait_for(state="visible", timeout=15000)
+    except Exception as error:
+        raise AssertionError(
+            f"{name}: hero clock never became visible: {error}; "
+            f"pageErrors={page_errors}; consoleErrors={console_errors}; failedRequests={failed_requests}"
+        ) from error
     await page.evaluate("document.fonts.ready")
     local_fonts = await page.evaluate("({inter: document.fonts.check('16px Inter'), pixelify: document.fonts.check('16px \"Pixelify Sans\"'), silkscreen: document.fonts.check('16px Silkscreen')})")
     assert all(local_fonts.values()), f"{name}: a local font did not load: {local_fonts}"
