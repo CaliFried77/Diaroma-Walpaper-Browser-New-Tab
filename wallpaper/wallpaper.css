@@ -69,6 +69,7 @@
   --font-pixel: var(--we-pixel-font) !important;
   --font-pixelnum: var(--we-clock-font) !important;
 
+<<<<<<< HEAD
   /* Unified Neutral Apple Liquid Glass Tokens */
   --we-glass-border: rgba(255, 255, 255, 0.24);
   --we-glass-border-hover: rgba(255, 255, 255, 0.42);
@@ -105,6 +106,38 @@ body.theme-light {
   --we-glass-plate-scrim: linear-gradient(158deg, rgba(255, 255, 255, 0.14) 0%, rgba(16, 18, 22, 0.38) 100%);
   --we-glass-pocket-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.045) 100%);
   --we-glass-pocket-border: rgba(255, 255, 255, 0.24);
+=======
+  /* Unified Weightless Dielectric Liquid Glass Tokens */
+  --we-glass-border: rgba(255, 255, 255, 0.20);
+  --we-glass-border-hover: rgba(255, 255, 255, 0.34);
+  --we-glass-bevel: inset 0 0.5px 0 0 rgba(255, 255, 255, 0.28);
+  --we-glass-shadow: 0 8px 22px -8px rgba(0, 0, 0, 0.16);
+  --we-glass-float-bg: rgba(16, 18, 22, 0.16);
+  --we-glass-float-scrim: linear-gradient(158deg, rgba(255, 255, 255, 0.06) 0%, rgba(16, 18, 22, 0.12) 100%);
+  --we-glass-pill-bg: rgba(16, 18, 22, 0.14);
+  --we-glass-pill-scrim: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(16, 18, 22, 0.10) 100%);
+  --we-glass-pill-scrim-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(20, 22, 28, 0.14) 100%);
+  --we-glass-plate-bg: rgba(16, 18, 22, 0.32);
+  --we-glass-plate-scrim: linear-gradient(158deg, rgba(255, 255, 255, 0.06) 0%, rgba(14, 16, 20, 0.20) 100%);
+  --we-glass-pocket-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+  --we-glass-pocket-border: rgba(255, 255, 255, 0.12);
+}
+
+body.theme-light {
+  --we-glass-border: rgba(255, 255, 255, 0.32);
+  --we-glass-border-hover: rgba(255, 255, 255, 0.48);
+  --we-glass-bevel: inset 0 0.5px 0 0 rgba(255, 255, 255, 0.40);
+  --we-glass-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.12);
+  --we-glass-float-bg: rgba(20, 24, 30, 0.16);
+  --we-glass-float-scrim: linear-gradient(158deg, rgba(255, 255, 255, 0.12) 0%, rgba(18, 22, 28, 0.14) 100%);
+  --we-glass-pill-bg: rgba(20, 24, 30, 0.14);
+  --we-glass-pill-scrim: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(18, 22, 28, 0.14) 100%);
+  --we-glass-pill-scrim-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(22, 26, 32, 0.18) 100%);
+  --we-glass-plate-bg: rgba(18, 22, 28, 0.34);
+  --we-glass-plate-scrim: linear-gradient(158deg, rgba(255, 255, 255, 0.10) 0%, rgba(16, 20, 26, 0.22) 100%);
+  --we-glass-pocket-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+  --we-glass-pocket-border: rgba(255, 255, 255, 0.16);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 }
 
 body[data-pixel-font="jersey20"] {
@@ -252,25 +285,39 @@ body.we-topbar-hidden .main-header .header-controls-right > *:not(#weSettingsBtn
   background: var(--ag-pill-bg) !important;
   backdrop-filter: blur(calc(var(--ag-blur) - 3px)) saturate(var(--ag-sat)) brightness(var(--ag-bright)) !important;
   -webkit-backdrop-filter: blur(calc(var(--ag-blur) - 3px)) saturate(var(--ag-sat)) brightness(var(--ag-bright)) !important;
+<<<<<<< HEAD
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
   box-shadow:
     0 10px 26px -6px rgba(0, 0, 0, 0.42),
     inset 0 1px 0.5px rgba(255, 255, 255, 0.46),
     inset 0 -1px 0.5px rgba(255, 255, 255, 0.12) !important;
+=======
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.12) !important;
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 }
 
 .main-header .optical-pill.we-liquid-pill:hover {
   background: var(--ag-pill-hover-bg) !important;
+<<<<<<< HEAD
   transform: translateY(-1px) scale(1.015) !important;
+=======
+  transform: translateY(-0.5px) scale(1.012) !important;
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 }
 
 .main-header .optical-pill.we-liquid-pill.is-popover-open,
 .main-header .optical-pill.we-liquid-pill[aria-expanded="true"] {
   background: var(--ag-pill-active-bg) !important;
+<<<<<<< HEAD
   border-color: rgba(255, 255, 255, 0.50) !important;
   box-shadow:
     0 12px 30px -6px rgba(255, 255, 255, 0.24),
     inset 0 1px 0.5px rgba(255, 255, 255, 0.68) !important;
+=======
+  border-color: rgba(255, 255, 255, 0.32) !important;
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.14) !important;
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 }
 
 .main-header .optical-pill.we-liquid-pill > :where(*:not(canvas.glass-lens)) {
@@ -292,6 +339,7 @@ body.we-topbar-hidden .main-header .header-controls-right > *:not(#weSettingsBtn
   pointer-events: none !important;
 }
 
+<<<<<<< HEAD
 /* Apple Tahoe Popover Sheets — Frosted Optical Crystal & Luminous Specular Edge */
 .popover-panel.editorial-modal {
   border-radius: 28px !important;
@@ -309,6 +357,20 @@ body.we-topbar-hidden .main-header .header-controls-right > *:not(#weSettingsBtn
 }
 
 /* Frosted Translucent Interior Pockets Inside Opened Sheets */
+=======
+/* Weightless Popover Sheets — Airy Optical Crystal Fallback */
+.popover-panel.editorial-modal {
+  border-radius: 26px !important;
+  background: var(--ag-popover-bg) !important;
+  backdrop-filter: blur(calc(var(--ag-blur) + 4px)) saturate(var(--ag-sat)) brightness(1.03) !important;
+  -webkit-backdrop-filter: blur(calc(var(--ag-blur) + 4px)) saturate(var(--ag-sat)) brightness(1.03) !important;
+  border: 1px solid var(--ag-rim-border) !important;
+  box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.20) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.44);
+}
+
+/* Light Translucent Interior Pockets Inside Opened Sheets */
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 .popover-panel.editorial-modal .wx-stat-card,
 .popover-panel.editorial-modal .wx-air-card,
 .popover-panel.editorial-modal .wx-uv-card,
@@ -320,8 +382,13 @@ body.we-topbar-hidden .main-header .header-controls-right > *:not(#weSettingsBtn
 .popover-panel.editorial-modal .we-biome-audio-toggles {
   background: var(--ag-pocket-bg) !important;
   border-color: var(--ag-pocket-border) !important;
+<<<<<<< HEAD
   border-radius: 18px !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 8px 20px -6px rgba(0, 0, 0, 0.22) !important;
+=======
+  border-radius: 16px !important;
+  box-shadow: none !important;
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 }
 
 /* Frameless 16-Bit Pixel-Art Habitat Icons in Menu & Top-Left Pill */
@@ -431,19 +498,33 @@ body.theme-light #heroClock.pixel-clock {
 }
 
 #searchForm .engine-chip[aria-pressed="true"] {
+<<<<<<< HEAD
   background: rgba(255, 255, 255, 0.22) !important;
   border-color: rgba(255, 255, 255, 0.38) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 4px 12px rgba(0, 0, 0, 0.20);
+=======
+  background: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  box-shadow: none;
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 }
 
 #shortcutsGrid .shortcut-card.optical-glass {
   height: 36px;
   border-radius: 9999px !important;
+<<<<<<< HEAD
   transition: transform 0.24s cubic-bezier(0.22, 1.10, 0.36, 1), background 0.20s ease, box-shadow 0.20s ease;
 }
 
 #shortcutsGrid .shortcut-card.optical-glass:hover {
   transform: translateY(-2px) scale(1.03) !important;
+=======
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.20s ease, box-shadow 0.20s ease;
+}
+
+#shortcutsGrid .shortcut-card.optical-glass:hover {
+  transform: translateY(-1px) scale(1.018) !important;
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
   background: var(--ag-pill-hover-bg) !important;
 }
 
@@ -3103,14 +3184,14 @@ body.we-hide-system #weSystemWidget {
 .we-sys-gpu-sub {
   margin-top: 6px;
   padding-top: 5px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.64rem;
-  color: rgba(255, 255, 255, 0.56);
+  color: rgba(255, 255, 255, 0.76);
 }
 
 .we-sys-gpu-sub span {
@@ -3123,10 +3204,17 @@ body.we-hide-system #weSystemWidget {
 .we-sys-diorama-well {
   margin-top: 8px;
   padding: 8px 10px;
+<<<<<<< HEAD
   border-radius: 16px;
   background: var(--ag-pocket-bg, rgba(255, 255, 255, 0.08));
   border: 1px solid var(--ag-pocket-border, rgba(255, 255, 255, 0.16));
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.22);
+=======
+  border-radius: 14px;
+  background: var(--ag-pocket-bg, rgba(255, 255, 255, 0.055));
+  border: 1px solid var(--ag-pocket-border, rgba(255, 255, 255, 0.12));
+  box-shadow: none;
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 }
 
 .we-sys-diorama-head {
@@ -3166,14 +3254,14 @@ body.we-hide-system #weSystemWidget {
   gap: 1px;
   padding: 4px 6px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.045);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(14, 18, 24, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.09);
 }
 
 .we-sys-diorama-cell small {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.58rem;
-  color: rgba(255, 255, 255, 0.52);
+  color: rgba(255, 255, 255, 0.74);
   letter-spacing: 0.04em;
 }
 
@@ -3222,6 +3310,7 @@ body.we-hide-system #weSystemWidget {
 }
 
 /* ==========================================================================
+<<<<<<< HEAD
    WEBGL2 PHYSICAL LIQUID GLASS ACTIVE — WALLPAPER ENGINE CRYSTAL SYNC
    Overrides legacy CSS backdrop/scrim fills when WebGL2 Pass-2 refraction
    is actively bending, magnifying, and chromatizing diorama edges on GPU!
@@ -3234,6 +3323,28 @@ body.ag-webgl-liquid-active :is(
   #weMusicWidget.optical-glass,
   #weSystemWidget.optical-glass,
   #pinnedFocusBanner.optical-pill
+=======
+   THREE.JS WEBGL2 + GLSL ES 3.00 PHOTOREALISTIC LIQUID GLASS — WALLPAPER SYNC
+   Lets Three.js render 100% of curved meniscus Snell refraction, HDR environment
+   reflections, Fresnel catchlights & optical scattering across ALL widgets!
+   ========================================================================== */
+body.ag-webgl-liquid-active :is(
+  .main-header .optical-pill.we-liquid-pill,
+  .main-header .optical-pill.we-liquid-pill:hover,
+  .main-header .optical-pill.we-liquid-pill:active,
+  .main-header .optical-pill.we-liquid-pill.is-popover-open,
+  .main-header .optical-pill.we-liquid-pill[aria-expanded="true"],
+  #searchForm.optical-glass,
+  #shortcutsGrid .shortcut-card.optical-glass,
+  #shortcutsGrid .shortcut-card.optical-glass:hover,
+  #headlineBar.optical-glass,
+  #weMusicWidget.optical-glass,
+  #weSystemWidget.optical-glass,
+  #pinnedFocusBanner.optical-pill,
+  .focus-stage-shell,
+  .popover-panel.editorial-modal,
+  #shortcutModal .editorial-modal
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 ) {
   background: transparent !important;
   backdrop-filter: none !important;
@@ -3249,7 +3360,12 @@ body.ag-webgl-liquid-active :is(
   #headlineBar.optical-glass,
   #weMusicWidget.optical-glass,
   #weSystemWidget.optical-glass,
+<<<<<<< HEAD
   #pinnedFocusBanner.optical-pill
+=======
+  #pinnedFocusBanner.optical-pill,
+  .focus-stage-shell
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 )::before,
 body.ag-webgl-liquid-active :is(
   .main-header .optical-pill.we-liquid-pill,
@@ -3258,11 +3374,17 @@ body.ag-webgl-liquid-active :is(
   #headlineBar.optical-glass,
   #weMusicWidget.optical-glass,
   #weSystemWidget.optical-glass,
+<<<<<<< HEAD
   #pinnedFocusBanner.optical-pill
+=======
+  #pinnedFocusBanner.optical-pill,
+  .focus-stage-shell
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 )::after {
   display: none !important;
 }
 
+<<<<<<< HEAD
 body.ag-webgl-liquid-active .popover-panel.editorial-modal,
 body.ag-webgl-liquid-active .desktop-launcher-drawer {
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.025) 48%, rgba(255, 255, 255, 0.06) 100%), rgba(14, 14, 17, 0.56) !important;
@@ -3281,6 +3403,14 @@ body.theme-light.ag-webgl-liquid-active .popover-panel.editorial-modal,
 body.theme-light.ag-webgl-liquid-active .desktop-launcher-drawer {
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.07) 48%, rgba(255, 255, 255, 0.12) 100%), rgba(18, 19, 23, 0.58) !important;
   border-color: rgba(255, 255, 255, 0.44) !important;
+=======
+body.ag-webgl-liquid-active .desktop-launcher-drawer {
+  background: rgba(12, 14, 18, 0.22) !important;
+  backdrop-filter: blur(6px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(6px) saturate(135%) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 }
 
 body.ag-webgl-liquid-active :is(
@@ -3296,7 +3426,13 @@ body.ag-webgl-liquid-active :is(
   .we-sys-diorama-well,
   .we-sys-compact-pill
 ) {
+<<<<<<< HEAD
   background: linear-gradient(170deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.03)) !important;
   border-color: rgba(255, 255, 255, 0.16) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+=======
+  background: rgba(255, 255, 255, 0.055) !important;
+  border-color: rgba(255, 255, 255, 0.13) !important;
+  box-shadow: none !important;
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 }

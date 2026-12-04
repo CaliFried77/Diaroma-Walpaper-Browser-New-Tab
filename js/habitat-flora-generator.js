@@ -2,6 +2,13 @@ import { flora, pw, ph } from './07-habitat-state.js';
 import { getArcticLedges } from './arctic-geometry.js';
 import { getGroundY } from './habitat-geometry.js';
 import { getBotanicalLandmarks, getBotanicalWisteriaAnchors } from './botanical-diorama.js';
+<<<<<<< HEAD
+=======
+import { getWetlandLandmarks, getWetlandWillowAnchors, getWetlandSpanishMossAnchors } from './wetland-diorama.js';
+import { getBettaSubstrateY, getBettaLandmarks } from './betta-diorama.js';
+import { getReefFloorY, getReefLandmarks } from './reef-diorama.js';
+import { getKoiWaterlineY, getKoiLandmarks } from './koi-diorama.js';
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 
 /* HABITAT FLORA GENERATOR — creates habitat-specific plant and scenery data. */
 
@@ -89,6 +96,39 @@ if (hab.sceneProfile === 'meadow') {
                 const x = Math.round(pw * nx);
                 const baseY = getGroundY(x, 'meadow', pw, ph) + 1;
                 const roll = Math.random();
+<<<<<<< HEAD
+
+                if (roll < 0.14 && (pIdx === 1 || pIdx === 4)) {
+                    flora.push({
+                        type: 'sunflower',
+                        x,
+                        baseY,
+                        h: 18 + Math.floor(Math.random() * 7),
+                        headR: 3,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                } else if (roll < 0.34) {
+                    flora.push({
+                        type: 'foxglove',
+                        x,
+                        baseY,
+                        h: 15 + Math.floor(Math.random() * 8),
+                        hue: Math.random() < 0.55 ? '#9684ad' : '#b8828c',
+                        phase: Math.random() * Math.PI * 2
+                    });
+                } else {
+                    const kind = patch.palette[Math.floor(Math.random() * patch.palette.length)];
+                    flora.push({
+                        type: 'meadow',
+                        x,
+                        baseY,
+                        h: 9 + Math.floor(Math.random() * 9),
+                        hasBloom: Math.random() < 0.88,
+                        kind,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+=======
 
                 if (roll < 0.14 && (pIdx === 1 || pIdx === 4)) {
                     flora.push({
@@ -125,227 +165,470 @@ if (hab.sceneProfile === 'meadow') {
 
         // BÖLÜM SONU: ÇAYIR BAŞLANGIÇ FLORASI
    } else if (hab.sceneProfile === 'betta-aquarium') {
-        // BÖLÜM BAŞI: BETTA AKVARYUMU BAŞLANGIÇ FLORASI
-        const soilY = (x) => {
-            const nx = x / Math.max(1, pw);
-            if (Math.abs(nx - 0.50) < 0.085) {
-                return ph - 5 - Math.round(Math.cos((nx - 0.50) * 18) * 2);
-            }
-            const mound = Math.pow(Math.abs(nx - 0.50) * 1.95, 1.45) * 18;
-            return Math.round(ph - 4 - mound - Math.sin(x * 0.04) * 2);
-        };
+        // BÖLÜM BAŞI: BETTA AKVARYUMU BAŞLANGIÇ FLORASI (TAKASHI AMANO / ADA NATURE AQUARIUM BOTANİĞİ)
+        const lm = getBettaLandmarks(pw, ph);
+        const soilY = (x) => getBettaSubstrateY(x, pw, ph);
+        const axoClear = (x) => Math.abs(x - lm.axoX) < 28;
+        const inSandValley = (nx) => Math.abs(nx - 0.495) < 0.132;
 
-        for (let cx = 10; cx < pw - 10; cx += 6 + Math.floor(Math.random() * 4)) {
+        // 1. LUSH CONCAVE-U PLANTED AQUASCAPE STEM GROVES (Tall sweeping Vallisneria, Dutch Rotala/Ludwigia & Cabomba bushes!)
+        for (let x = 6; x < pw - 26; x += 6 + Math.floor(Math.random() * 3)) {
+            const nx = x / Math.max(1, pw);
+            if (nx > 0.348 && nx < 0.630) continue;
+            if (axoClear(x)) continue;
+
+            const baseY = soilY(x) + 1;
+            const sideFactor = Math.min(1, Math.abs(nx - 0.495) * 2.08);
+            const heightScale = 0.78 + Math.pow(sideFactor, 1.05) * 0.92;
+            // Cluster species organically into natural botanical Dutch-aquascape groves instead of isolated sticks!
+            const inRedGrove = (nx > 0.14 && nx < 0.24) || (nx > 0.77 && nx < 0.87);
+            const inOuterVal = nx < 0.13 || nx > 0.88;
+            const roll = Math.random();
+
+            if (inOuterVal ? (roll < 0.62) : (roll < 0.36 && !inRedGrove)) {
+                flora.push({
+                    type: 'val',
+                    x,
+                    baseY,
+                    depth: 'far',
+                    scale: 0.95 + sideFactor * 0.25,
+                    h: Math.round(Math.min(ph * 0.76, (62 + Math.random() * 68) * heightScale)),
+                    phase: Math.random() * Math.PI * 2
+                });
+            } else if (inRedGrove ? (roll < 0.72) : (roll < 0.44)) {
+                flora.push({
+                    type: 'ludwigia',
+                    x,
+                    baseY,
+                    depth: sideFactor > 0.55 ? 'far' : 'mid',
+                    scale: 0.92 + sideFactor * 0.22,
+                    h: Math.round(Math.min(ph * 0.58, (46 + Math.random() * 48) * heightScale)),
+                    phase: Math.random() * Math.PI * 2
+                });
+            } else {
+                flora.push({
+                    type: 'hornwort',
+                    x,
+                    baseY,
+                    depth: 'far',
+                    scale: 0.92 + sideFactor * 0.24,
+                    h: Math.round(Math.min(ph * 0.66, (54 + Math.random() * 58) * heightScale)),
+                    whorlSpan: 5 + Math.floor(Math.random() * 3),
+                    glowCol: Math.random() < 0.5 ? '#5eead4' : '#82d977',
+                    phase: Math.random() * Math.PI * 2
+                });
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
+            }
+        });
+
+        // 2. MIDGROUND SCULPTED ROSETTES (Broad-leaf Amazon Swords & Bronze-Crimson Cryptocoryne wendtii!)
+        const rosetteSlots = [
+            { f: 0.06, type: 'amazon_sword', sc: 1.24 },
+            { f: 0.13, type: 'crypt_bush', sc: 1.12 },
+            { f: 0.21, type: 'amazon_sword', sc: 1.18 },
+            { f: 0.29, type: 'crypt_bush', sc: 1.06 },
+            { f: 0.335, type: 'crypt_bush', sc: 0.92 },
+            { f: 0.628, type: 'crypt_bush', sc: 0.96 },
+            { f: 0.76, type: 'amazon_sword', sc: 1.16 },
+            { f: 0.84, type: 'crypt_bush', sc: 1.14 },
+            { f: 0.91, type: 'amazon_sword', sc: 1.26 },
+        ];
+        rosetteSlots.forEach((slot) => {
+            const rx = Math.round(pw * slot.f + (Math.random() - 0.5) * 5);
+            if (axoClear(rx)) return;
+            flora.push({
+                type: slot.type,
+                x: rx,
+                baseY: soilY(rx) + 1,
+                depth: 'mid',
+                scale: slot.sc,
+                h: Math.round((slot.type === 'amazon_sword' ? 36 : 22) * slot.sc + Math.random() * 10),
+                phase: Math.random() * Math.PI * 2
+            });
+        });
+
+        // 3. VELVETY MONTE CARLO / HC CUBA FOREGROUND MOSS CARPET CUSHIONS
+        for (let cx = 6; cx < pw - 6; cx += 5 + Math.floor(Math.random() * 3)) {
             const cnx = cx / Math.max(1, pw);
-            if (Math.abs(cnx - 0.50) < 0.095) continue;
+            if (inSandValley(cnx) || axoClear(cx)) continue;
             flora.push({
                 type: 'carpet_tuft',
                 x: cx,
                 baseY: soilY(cx) + 1,
                 w: 3 + Math.floor(Math.random() * 3),
                 h: 3 + Math.floor(Math.random() * 3),
+                hasPearl: Math.random() < 0.24,
                 phase: Math.random() * Math.PI * 2
             });
         }
 
-        for (let x = 10; x < pw - 10; x += 8 + Math.floor(Math.random() * 5)) {
-            const nx = x / Math.max(1, pw);
-            const inCenterPath = nx > 0.41 && nx < 0.59;
-            if (inCenterPath) continue;
-            if (Math.abs(x - Math.min(Math.round(pw * 0.69), pw - 142)) < 22) continue;
-
-            const baseY = soilY(x) + 1;
-            const moundScale = 0.72 + Math.pow(Math.abs(nx - 0.5) * 1.9, 1.2) * 0.52;
-            const kindRoll = Math.random();
-
-            if (kindRoll < 0.34) {
+        // 4. ORGANIC CLUSTERED FLOATING WATER LETTUCE & RED ROOT FLOATER CANOPIES (varied sizes — ZERO uniform saucer row!)
+        const floaterClusters = [
+            // Calm upper-left canopy hovering directly over the Betta Bubble Nest (clear of Lily Pipe at x=15!)
+            { cx: 0.11, span: 0.055, count: 5, redChance: 0.55 },
+            { cx: 0.22, span: 0.065, count: 5, redChance: 0.35 },
+            // Lush upper-right corner floating mat
+            { cx: 0.78, span: 0.065, count: 5, redChance: 0.40 },
+            { cx: 0.91, span: 0.060, count: 5, redChance: 0.60 },
+        ];
+        floaterClusters.forEach((cl) => {
+            for (let i = 0; i < cl.count; i++) {
+                const u = cl.count === 1 ? 0 : ((i / (cl.count - 1)) * 2 - 1);
+                const fx = Math.max(36, Math.min(pw - 14, Math.round(pw * (cl.cx + u * cl.span) + (Math.random() - 0.5) * 6)));
+                const sizeFactor = 0.72 + (1 - Math.abs(u) * 0.45) * 0.58 + (Math.random() - 0.5) * 0.25;
                 flora.push({
-                    type: 'hornwort',
-                    x,
-                    baseY,
-                    h: (42 + Math.random() * 52) * moundScale,
-                    whorlSpan: 4 + Math.floor(Math.random() * 3),
-                    glowCol: Math.random() < 0.5 ? '#34d399' : '#2dd4bf',
-                    phase: Math.random() * Math.PI * 2
-                });
-            } else if (kindRoll < 0.62) {
-                flora.push({
-                    type: 'ludwigia',
-                    x,
-                    baseY,
-                    h: (32 + Math.random() * 44) * moundScale,
-                    phase: Math.random() * Math.PI * 2
-                });
-            } else if (kindRoll < 0.84) {
-                flora.push({
-                    type: 'val',
-                    x,
-                    baseY,
-                    h: (36 + Math.random() * 48) * moundScale,
-                    phase: Math.random() * Math.PI * 2
-                });
-            } else {
-                flora.push({
-                    type: 'amazon_sword',
-                    x,
-                    baseY,
-                    h: (28 + Math.random() * 30) * moundScale,
+                    type: 'pistia',
+                    x: fx,
+                    padW: Math.max(4, Math.round(6.2 * sizeFactor)),
+                    depthOff: i % 3,
+                    redRoot: Math.random() < cl.redChance,
+                    rootLen: Math.round((12 + Math.random() * 24) * sizeFactor),
                     phase: Math.random() * Math.PI * 2
                 });
             }
-        }
-        for (let fx = 44; fx < pw - 14; fx += 18 + Math.floor(Math.random() * 14)) {
-            flora.push({
-                type: 'pistia',
-                x: fx,
-                rootLen: 12 + Math.random() * 18,
-                phase: Math.random() * Math.PI * 2
-            });
-        }
-        for (let i = 0; i < 48; i++) {
+        });
+
+        // 5. NATURAL RIVER PEBBLES & ADA COSMETIC GRAVEL SCATTERED ALONG SAND CANYON & AQUASOIL EDGES!
+        for (let i = 0; i < 52; i++) {
             const px = 8 + Math.random() * (pw - 16);
             const nx = px / Math.max(1, pw);
-            const inSand = Math.abs(nx - 0.50) < 0.085;
+            const inSand = inSandValley(nx) || Math.abs(px - lm.axoX) < 26;
             const py = soilY(px) + Math.floor(Math.random() * 3);
             flora.push({
                 type: 'pebble',
                 x: px,
                 y: py,
-                w: 2 + Math.floor(Math.random() * 4),
+                w: 2 + Math.floor(Math.random() * 3),
                 h: 1 + Math.floor(Math.random() * 2),
-                shade: inSand ? ['#94a3b8', '#64748b'][i % 2] : ['#0f293a', '#16384c', '#1e4959', '#091d2b'][i % 4]
+                shade: inSand ? ['#a6a392', '#7a786d', '#5c757e'][i % 3] : ['#192730', '#293c47', '#302824', '#141213'][i % 4]
             });
         }
 
         // BÖLÜM SONU: BETTA AKVARYUMU BAŞLANGIÇ FLORASI
         
     } else if (hab.sceneProfile === 'wetland') {
-        // BÖLÜM BAŞI: SULAK ALAN BAŞLANGIÇ FLORASI
-        const reach = Math.min(145, Math.round(pw * 0.26));
-        const willowZones = [
-            { startX: 6, endX: reach - 4, isLeft: true },
-            { startX: pw - reach + 4, endX: pw - 6, isLeft: false }
-        ];
-        willowZones.forEach(zone => {
-            for (let x = zone.startX; x <= zone.endX; x += 5 + Math.floor(Math.random() * 4)) {
-                const t = zone.isLeft ? (x / reach) : ((pw - x) / reach);
-                const branchY = Math.round(6 + Math.pow(t, 1.2) * 14 + Math.sin(x * 0.08) * 1.5);
-                const len = Math.round((1 - t * 0.55) * 48 + 14 + Math.random() * 14);
-                flora.push({
-                    type: 'willow_frond',
-                    x: Math.round(x),
-                    startY: branchY,
-                    len,
-                    phase: Math.random() * Math.PI * 2
+        // BÖLÜM BAŞI: SULAK ALAN BAŞLANGIÇ FLORASI (3B DERİNLİK ÖLÇEKLİ, 8 TÜR, TEMİZ AĞAÇ GÖVDELERİ!)
+        const lm = getWetlandLandmarks(pw, ph);
+        const willowZones = [...getWetlandWillowAnchors(pw, ph)];
+        willowZones.forEach((a) => {
+            flora.push({
+                type: 'willow_frond',
+                x: a.x,
+                startY: a.startY,
+                len: a.len,
+                phase: a.phase
+            });
+        });
+
+        const mossAnchors = getWetlandSpanishMossAnchors(pw, ph);
+        mossAnchors.forEach((a) => {
+            flora.push({
+                type: 'spanish_moss',
+                x: a.x,
+                startY: a.startY,
+                len: a.len,
+                phase: a.phase
+            });
+        });
+
+        // All emergent aquatic plants & lilies collect here, then sort strictly back-to-front by sortY!
+        const wetlandWaterFlora = [];
+
+        const pushWetlandSpecies = (type, x, baseY, depth, scale, opts = {}) => {
+            const leanDir = opts.leanDir !== undefined
+                ? opts.leanDir
+                : (x < pw * 0.28 ? 1 : (x > pw * 0.72 ? -1 : (Math.random() < 0.5 ? -1 : 1)));
+            const baseItem = {
+                type,
+                x: Math.round(x),
+                baseY: Math.round(baseY),
+                sortY: Math.round(baseY),
+                depth,
+                scale,
+                leanDir,
+                phase: Math.random() * Math.PI * 2,
+            };
+
+            if (type === 'reed') {
+                const rawH = opts.h !== undefined ? opts.h : (30 + Math.random() * 24) * scale;
+                wetlandWaterFlora.push({
+                    ...baseItem,
+                    h: Math.max(15, Math.round(rawH)),
+                    hasCat: opts.hasCat !== undefined ? opts.hasCat : Math.random() < 0.78,
+                    twinStalk: opts.twinStalk !== undefined ? opts.twinStalk : (scale >= 0.88 && Math.random() < 0.42),
+                    lean: leanDir * (0.06 + Math.random() * 0.14),
                 });
+            } else if (type === 'plume_reed') {
+                const rawH = opts.h !== undefined ? opts.h : (34 + Math.random() * 24) * scale;
+                wetlandWaterFlora.push({
+                    ...baseItem,
+                    h: Math.max(17, Math.round(rawH)),
+                    lean: leanDir * (0.12 + Math.random() * 0.16),
+                });
+            } else if (type === 'arrowhead') {
+                const rawH = opts.h !== undefined ? opts.h : (15 + Math.random() * 11) * scale;
+                wetlandWaterFlora.push({
+                    ...baseItem,
+                    h: Math.max(9, Math.round(rawH)),
+                    leaves: scale >= 1.1 ? 4 : (scale >= 0.75 ? 3 : 2),
+                    hasBloom: opts.hasBloom !== undefined ? opts.hasBloom : Math.random() < 0.58,
+                });
+            } else if (type === 'sedge_tussock') {
+                const rawH = opts.h !== undefined ? opts.h : (11 + Math.random() * 9) * scale;
+                wetlandWaterFlora.push({
+                    ...baseItem,
+                    h: Math.max(6, Math.round(rawH)),
+                    blades: scale >= 1.15 ? 11 : (scale >= 0.78 ? 9 : 7),
+                    hasSeed: Math.random() < 0.42,
+                });
+            } else if (type === 'iris') {
+                const rawH = opts.h !== undefined ? opts.h : (20 + Math.random() * 14) * scale;
+                wetlandWaterFlora.push({
+                    ...baseItem,
+                    h: Math.max(13, Math.round(rawH)),
+                    col: Math.random() < 0.58 ? '#facc15' : '#a855f7',
+                    lean: leanDir * (0.06 + Math.random() * 0.10),
+                });
+            } else if (type === 'papyrus') {
+                const rawH = opts.h !== undefined ? opts.h : (26 + Math.random() * 16) * scale;
+                wetlandWaterFlora.push({
+                    ...baseItem,
+                    h: Math.max(16, Math.round(rawH)),
+                    lean: leanDir * (0.08 + Math.random() * 0.14),
+                });
+            } else if (type === 'loosestrife') {
+                const rawH = opts.h !== undefined ? opts.h : (22 + Math.random() * 14) * scale;
+                wetlandWaterFlora.push({
+                    ...baseItem,
+                    h: Math.max(13, Math.round(rawH)),
+                    hue: Math.random() < 0.52 ? '#c084fc' : '#e879f9',
+                    lean: leanDir * (0.07 + Math.random() * 0.12),
+                });
+            }
+        };
+
+        const pickSpeciesFromBag = (bag) => bag[Math.floor(Math.random() * bag.length)];
+        const farBag = ['reed', 'plume_reed', 'plume_reed', 'sedge_tussock', 'reed', 'sedge_tussock', 'iris'];
+        const midBag = ['reed', 'plume_reed', 'arrowhead', 'sedge_tussock', 'iris', 'reed', 'plume_reed', 'papyrus', 'arrowhead', 'loosestrife'];
+        const isletBag = ['reed', 'plume_reed', 'sedge_tussock', 'iris', 'arrowhead', 'papyrus', 'reed', 'plume_reed'];
+        const nearBag = ['reed', 'plume_reed', 'arrowhead', 'sedge_tussock', 'iris', 'reed', 'arrowhead', 'plume_reed', 'papyrus'];
+
+        // ---------------------------------------------------------------------
+        // LAYER 1 — FAR PLANE (depth: 'far', scale: 0.48..0.64)
+        // Small atmospheric misty reed & plume fringes along the far marsh horizon + far peat islet!
+        // ---------------------------------------------------------------------
+        const farBands = [
+            { xStart: 0.135, xEnd: 0.212, step: 7 },
+            { xStart: 0.295, xEnd: 0.390, step: 7 },
+            { xStart: 0.610, xEnd: 0.678, step: 7 },
+        ];
+        farBands.forEach((band) => {
+            for (let x = Math.round(pw * band.xStart); x <= Math.round(pw * band.xEnd); x += band.step + Math.floor(Math.random() * 4)) {
+                if (Math.abs(x - lm.towerX) < 22) continue;
+                if (Math.abs(x - lm.boathouseX) < 32) continue;
+                if (Math.abs(x - lm.boatX) < 24) continue;
+                const sc = 0.48 + Math.random() * 0.16;
+                const by = lm.waterlineY + 1 + Math.floor(Math.random() * 3);
+                pushWetlandSpecies(pickSpeciesFromBag(farBag), x, by, 'far', sc);
             }
         });
 
-        for (let x = 6; x < pw - 6; x += 6 + Math.floor(Math.random() * 5)) {
-            const nx = x / Math.max(1, pw);
-            const inLeftBank = nx < 0.34;
-            const inRightBank = nx > 0.66;
-            const inMidIsland = (nx > 0.41 && nx < 0.48) || (nx > 0.55 && nx < 0.61);
-
-            if (!inLeftBank && !inRightBank && !inMidIsland) continue;
-            if (x > 10 && x < 64) continue;
-            if (Math.abs(x - (pw - 74)) < 16) continue;
-
-            const baseY = inMidIsland
-                ? Math.round(ph - 22 + Math.sin(x * 0.2) * 2)
-                : getGroundY(x, 'wetland', pw, ph) + Math.round((Math.random() - 0.5) * 3);
-
-            const edgeScale = (nx < 0.16 || nx > 0.84) ? 1.22 : (inMidIsland ? 0.78 : 1.0);
-            const r = Math.random();
-
-            if (r < 0.42) {
-                const h = Math.round((46 + Math.random() * 56) * edgeScale);
-                flora.push({
-                    type: 'reed',
-                    x,
-                    baseY,
-                    h,
-                    hasCat: Math.random() < 0.78,
-                    tilt: (Math.random() - 0.5) * 0.10,
-                    phase: Math.random() * Math.PI * 2
-                });
-            } else if (r < 0.65) {
-                flora.push({
-                    type: 'iris',
-                    x,
-                    baseY,
-                    h: Math.round((30 + Math.random() * 32) * edgeScale),
-                    col: Math.random() < 0.6 ? '#facc15' : '#c084fc',
-                    phase: Math.random() * Math.PI * 2
-                });
-            } else if (r < 0.82) {
-                flora.push({
-                    type: 'loosestrife',
-                    x,
-                    baseY,
-                    h: Math.round((32 + Math.random() * 34) * edgeScale),
-                    hue: Math.random() < 0.5 ? '#e879f9' : '#f472b6',
-                    phase: Math.random() * Math.PI * 2
-                });
-            } else {
-                flora.push({
-                    type: 'papyrus',
-                    x,
-                    baseY,
-                    h: Math.round((34 + Math.random() * 38) * edgeScale),
-                    phase: Math.random() * Math.PI * 2
-                });
+        // Distant central peat bar (`lm.isletFar`) — small graceful far reed & plume clump!
+        if (lm.isletFar) {
+            const fSpan = Math.max(6, lm.isletFar.rx - 2);
+            pushWetlandSpecies('sedge_tussock', lm.isletFar.cx - fSpan, lm.isletFar.y, 'far', 0.56, { leanDir: -1 });
+            pushWetlandSpecies('sedge_tussock', lm.isletFar.cx + fSpan, lm.isletFar.y, 'far', 0.56, { leanDir: 1 });
+            for (let dx = -fSpan + 2; dx <= fSpan - 2; dx += 4) {
+                const sp = Math.abs(dx) <= 2 ? 'plume_reed' : (dx < 0 ? 'reed' : 'iris');
+                pushWetlandSpecies(sp, lm.isletFar.cx + dx, lm.isletFar.y - 1 + (dx & 1), 'far', 0.54 + Math.random() * 0.12);
             }
         }
 
+        // ---------------------------------------------------------------------
+        // LAYER 2 — MID PLANE (depth: 'mid', scale: 0.76..1.04)
+        // Lush emerging shallow marsh shoals & rich multi-species gardens crowning islet1 & islet2!
+        // STRICTLY CLEAR of Left Willow trunk (nx < 0.105) & Right Bald Cypress trunk (nx > 0.892)!
+        // ---------------------------------------------------------------------
+        // 2A. Left-mid shallow water reed bed (between willow flank & watchtower, cleanly behind pier!)
+        for (let x = Math.round(pw * 0.112); x <= Math.round(pw * 0.212); x += 6 + Math.floor(Math.random() * 4)) {
+            if (Math.abs(x - lm.towerX) < 22) continue;
+            const t = (x - pw * 0.112) / Math.max(1, pw * 0.10);
+            const by = Math.round(lm.waterlineY + 10 + (1 - t * 0.45) * 11 + Math.random() * 4);
+            if (by > lm.pierDeckY - 12 && x < lm.pierEndX + 12) continue;
+            const sc = 0.78 + Math.random() * 0.18;
+            pushWetlandSpecies(pickSpeciesFromBag(midBag), x, by, 'mid', sc, { leanDir: 1 });
+        }
+
+        // 2B. Emerging mid-lagoon water shoals (left-behind heron & right-behind turtle snag for deep 3D layering!)
+        const waterShoals = [
+            { cx: 0.352, span: 0.024, y: lm.waterlineY + 15, count: 6, scMin: 0.74, scMax: 0.88 },
+            { cx: 0.642, span: 0.024, y: lm.waterlineY + 19, count: 6, scMin: 0.78, scMax: 0.92 },
+        ];
+        waterShoals.forEach((sh) => {
+            for (let i = 0; i < sh.count; i++) {
+                const fFrac = (i / Math.max(1, sh.count - 1)) - 0.5;
+                const sx = Math.round(pw * (sh.cx + fFrac * sh.span * 2) + (Math.random() - 0.5) * 3);
+                const sy = Math.round(sh.y + Math.abs(fFrac) * 4 + (Math.random() - 0.5) * 3);
+                const sc = sh.scMin + Math.random() * (sh.scMax - sh.scMin);
+                const sp = i === 0 || i === sh.count - 1 ? 'sedge_tussock' : pickSpeciesFromBag(isletBag);
+                pushWetlandSpecies(sp, sx, sy, 'mid', sc, { leanDir: fFrac < 0 ? -1 : 1 });
+            }
+        });
+
+        // 2C. Sculpted mid-lagoon peat islets (`lm.islet2` mid-far & `lm.islet1` mid-near)
+        [
+            { isl: lm.islet2, scMin: 0.80, scMax: 0.95 },
+            { isl: lm.islet1, scMin: 0.88, scMax: 1.05 },
+        ].forEach(({ isl, scMin, scMax }) => {
+            const span = Math.max(10, isl.rx - 2);
+            // Lush drooping fountain sedge skirts hugging both ends of each peat islet!
+            pushWetlandSpecies('sedge_tussock', isl.cx - span, isl.y + 1, 'mid', scMin, { leanDir: -1 });
+            pushWetlandSpecies('sedge_tussock', isl.cx + span, isl.y + 1, 'mid', scMin, { leanDir: 1 });
+            pushWetlandSpecies('arrowhead', isl.cx - Math.round(span * 0.55), isl.y + 2, 'mid', scMin * 0.95, { leanDir: -1 });
+            pushWetlandSpecies('arrowhead', isl.cx + Math.round(span * 0.55), isl.y + 2, 'mid', scMin * 0.95, { leanDir: 1 });
+            for (let dx = -span + 3; dx <= span - 3; dx += 4 + Math.floor(Math.random() * 2)) {
+                const sc = scMin + Math.random() * (scMax - scMin);
+                const sp = pickSpeciesFromBag(isletBag);
+                pushWetlandSpecies(sp, isl.cx + dx, isl.y - 1 + Math.round((Math.random() - 0.5) * 2), 'mid', sc, { leanDir: dx < 0 ? -1 : 1 });
+            }
+        });
+
+        // 2D. Right shallow cypress-knee reed bed (STRICTLY nx 0.790..0.888 — NEVER pasted across Bald Cypress trunk!)
+        for (let x = Math.round(pw * 0.790); x <= Math.round(pw * 0.888); x += 6 + Math.floor(Math.random() * 4)) {
+            if (Math.abs(x - lm.boathouseX) < 20) continue;
+            const by = Math.round(lm.waterlineY + 14 + Math.random() * 14);
+            if (Math.abs(x - lm.frogRockX) < 20 && by > lm.frogRockY - 22) continue;
+            const sc = 0.80 + Math.random() * 0.20;
+            pushWetlandSpecies(pickSpeciesFromBag(midBag), x, by, 'mid', sc, { leanDir: -1 });
+        }
+
+        // 2E. Low grounded mossy sedge tussocks ONLY at the wet foot of the willow & cypress roots (zero stems on tree bark!)
+        [0.030, 0.068, 0.095].forEach((frac) => {
+            pushWetlandSpecies('sedge_tussock', pw * frac, lm.waterlineY + 21, 'mid', 0.74, { h: 8, leanDir: 1 });
+        });
+        [0.908, 0.942, 0.974].forEach((frac) => {
+            pushWetlandSpecies('sedge_tussock', pw * frac, lm.waterlineY + 25, 'mid', 0.78, { h: 9, leanDir: -1 });
+        });
+
+        // ---------------------------------------------------------------------
+        // LAYER 3 — NEAR FOREGROUND PLANE (depth: 'near', scale: 1.18..1.46)
+        // Rooted strictly along the bottom foreground water margin (ph - 1 .. ph) so they frame the lens
+        // cleanly BELOW the left pier deck and BELOW the right Bald Cypress root flare (zero floating clusters)!
+        // ---------------------------------------------------------------------
+        // 3A. Bottom-left foreground vignette (strictly below pier deck — ZERO overlap with pier, Kingfisher or lantern!)
+        const pierClearH = Math.max(14, (ph - 1) - (lm.pierDeckY + 10));
+        const leftNearSlots = [
+            { f: 0.010, type: 'reed', sc: 1.32, h: Math.min(30, pierClearH) },
+            { f: 0.028, type: 'sedge_tussock', sc: 1.34, h: 17 },
+            { f: 0.048, type: 'arrowhead', sc: 1.28, h: Math.min(20, pierClearH - 4) },
+            { f: 0.068, type: 'plume_reed', sc: 1.26, h: Math.min(28, pierClearH - 1) },
+            { f: 0.090, type: 'sedge_tussock', sc: 1.26, h: 16 },
+            { f: 0.112, type: 'arrowhead', sc: 1.24, h: Math.min(18, pierClearH - 5) },
+            { f: 0.136, type: 'iris', sc: 1.20, h: Math.min(22, pierClearH - 3) },
+            { f: 0.158, type: 'sedge_tussock', sc: 1.20, h: 14 },
+        ];
+        leftNearSlots.forEach((slot) => {
+            const x = Math.round(pw * slot.f + (Math.random() - 0.5) * 3);
+            const by = ph - 1;
+            pushWetlandSpecies(slot.type, x, by, 'near', slot.sc, { h: slot.h, leanDir: 1 });
+        });
+
+        // 3B. Low foreground water-margin accent left of the Heron (zero obstruction to Heron's hitbox/reflection!)
+        [
+            { f: 0.205, type: 'sedge_tussock', sc: 1.24, h: 14 },
+            { f: 0.222, type: 'arrowhead', sc: 1.28, h: 18 },
+            { f: 0.238, type: 'sedge_tussock', sc: 1.18, h: 12 },
+        ].forEach((slot) => {
+            const x = Math.round(pw * slot.f);
+            const by = ph - 1;
+            pushWetlandSpecies(slot.type, x, by, 'near', slot.sc, { h: slot.h, leanDir: -1 });
+        });
+
+        // 3C. Lush Bottom-Right Foreground Vignette (rooted cleanly at bottom frame edge ph - 1, framing below cypress!)
+        const rightNearSlots = [
+            { f: 0.896, type: 'sedge_tussock', sc: 1.22, h: 16 },
+            { f: 0.908, type: 'arrowhead', sc: 1.30, h: 21 },
+            { f: 0.920, type: 'iris', sc: 1.28, h: 29 },
+            { f: 0.932, type: 'reed', sc: 1.34, h: 36 },
+            { f: 0.944, type: 'sedge_tussock', sc: 1.36, h: 19 },
+            { f: 0.952, type: 'plume_reed', sc: 1.38, h: 42 },
+            { f: 0.962, type: 'arrowhead', sc: 1.36, h: 23 },
+            { f: 0.970, type: 'papyrus', sc: 1.34, h: 35 },
+            { f: 0.978, type: 'reed', sc: 1.42, h: 46 },
+            { f: 0.986, type: 'plume_reed', sc: 1.44, h: 48 },
+            { f: 0.992, type: 'sedge_tussock', sc: 1.40, h: 20 },
+        ];
+        rightNearSlots.forEach((slot) => {
+            const x = Math.round(pw * slot.f + (Math.random() - 0.5) * 2);
+            if (Math.abs(x - lm.frogRockX) < 18) return;
+            const by = ph - 1;
+            pushWetlandSpecies(slot.type, x, by, 'near', slot.sc, { h: slot.h, leanDir: -1 });
+        });
+
+        // ---------------------------------------------------------------------
+        // LAYER 4 — DEPTH-SCALED FLOATING WATER LILIES & SACRED LOTUSES (Far r=3..4 -> Mid r=5..7 -> Near r=8..11)
+        // ---------------------------------------------------------------------
         const placedLilies = [];
         const isWetlandWaterClear = (lx, ly, r) => {
-            if (lx < 68 || lx > pw - 68 || Math.abs(lx - (pw - 74)) < 18) return false;
+            if (lx < lm.pierEndX + 12 || lx > pw - 14) return false;
+            if (ly < lm.waterlineY + 6 || ly > ph - 6) return false;
             const ry = Math.ceil(r * 0.55);
-            // Avoid overlapping mid-water mossy islands or right bank snag
-            if (Math.abs(lx - Math.round(pw * 0.44)) < 25 + r && Math.abs(ly - (ph - 21)) < 9 + ry) return false;
-            if (Math.abs(lx - Math.round(pw * 0.58)) < 22 + r && Math.abs(ly - (ph - 25)) < 8 + ry) return false;
-            if (Math.abs(lx - Math.round(pw * 0.66)) < 18 + r && ly > ph - 26) return false;
-            const nx = lx / Math.max(1, pw);
-            if ((nx <= 0.37 || nx >= 0.63) && ly > getGroundY(lx, 'wetland', pw, ph) - ry - 4) return false;
+            if (Math.abs(lx - lm.heronX) < 25 + r && ly > lm.heronFootY - 16) return false;
+            if (lm.isletFar && Math.abs(lx - lm.isletFar.cx) < lm.isletFar.rx + 6 + r && Math.abs(ly - lm.isletFar.y) < 7 + ry) return false;
+            if (Math.abs(lx - lm.islet1.cx) < lm.islet1.rx + 8 + r && Math.abs(ly - lm.islet1.y) < 10 + ry) return false;
+            if (Math.abs(lx - lm.islet2.cx) < lm.islet2.rx + 8 + r && Math.abs(ly - lm.islet2.y) < 10 + ry) return false;
+            if (Math.abs(lx - lm.snagX) < 29 + r && Math.abs(ly - lm.snagY) < 12 + ry) return false;
+            if (Math.abs(lx - lm.frogRockX) < 24 + r && Math.abs(ly - lm.frogRockY) < 12 + ry) return false;
+            if (Math.abs(lx - lm.boatX) < 26 + r && Math.abs(ly - lm.boatY) < 11 + ry) return false;
             return true;
         };
 
         const wetlandLilyZones = [
-            { xStart: 0.18, xEnd: 0.37, minY: ph - 45, maxYFn: (lx, r) => Math.min(ph - 16, getGroundY(lx, 'wetland', pw, ph) - Math.ceil(r * 0.55) - 5), target: 3, minR: 4, maxR: 6 },
-            { xStart: 0.49, xEnd: 0.54, minY: ph - 45, maxYFn: () => ph - 30, target: 1, minR: 4, maxR: 5 },
-            { xStart: 0.38, xEnd: 0.62, minY: ph - 14, maxYFn: () => ph - 6, target: 3, minR: 6, maxR: 8 },
-            { xStart: 0.64, xEnd: 0.80, minY: ph - 45, maxYFn: (lx, r) => Math.min(ph - 20, getGroundY(lx, 'wetland', pw, ph) - Math.ceil(r * 0.55) - 6), target: 3, minR: 4, maxR: 6 }
+            // Far small lily pads near distant horizon bay
+            { xStart: 0.24, xEnd: 0.44, minY: lm.waterlineY + 7, maxYFn: () => lm.waterlineY + 17, target: 3, minR: 3, maxR: 4, depth: 'far' },
+            { xStart: 0.55, xEnd: 0.68, minY: lm.waterlineY + 8, maxYFn: () => lm.waterlineY + 18, target: 2, minR: 3, maxR: 4, depth: 'far' },
+            // Mid-lagoon lily pads & blooming lotuses framing the islets
+            { xStart: 0.19, xEnd: 0.36, minY: lm.waterlineY + 19, maxYFn: () => Math.min(ph - 22, lm.heronFootY - 14), target: 3, minR: 5, maxR: 7, depth: 'mid' },
+            { xStart: 0.47, xEnd: 0.54, minY: lm.waterlineY + 18, maxYFn: () => lm.islet1.y + 12, target: 2, minR: 5, maxR: 6, depth: 'mid' },
+            { xStart: 0.65, xEnd: 0.84, minY: lm.waterlineY + 20, maxYFn: () => Math.min(lm.snagY - 14, lm.frogRockY - 16), target: 3, minR: 5, maxR: 7, depth: 'mid' },
+            // Near foreground hero lily pads & large sculpted sacred lotuses!
+            { xStart: 0.37, xEnd: 0.61, minY: lm.islet1.y + 15, maxYFn: () => ph - 7, target: 4, minR: 8, maxR: 11, depth: 'near' },
+            { xStart: 0.72, xEnd: 0.82, minY: lm.snagY + 4, maxYFn: () => ph - 7, target: 2, minR: 8, maxR: 10, depth: 'near' },
         ];
 
-        wetlandLilyZones.forEach(zone => {
+        wetlandLilyZones.forEach((zone) => {
             let count = 0;
-            for (let attempt = 0; attempt < 32 && count < zone.target; attempt++) {
+            for (let attempt = 0; attempt < 42 && count < zone.target; attempt++) {
                 const r = zone.minR + Math.floor(Math.random() * (zone.maxR - zone.minR + 1));
                 const lx = Math.round(pw * (zone.xStart + Math.random() * (zone.xEnd - zone.xStart)));
                 const maxY = zone.maxYFn(lx, r);
                 if (zone.minY >= maxY - 1) continue;
                 const ly = Math.round(zone.minY + Math.random() * (maxY - zone.minY));
                 if (!isWetlandWaterClear(lx, ly, r)) continue;
-                if (!canPlaceLily(placedLilies, lx, ly, r, 7, 5)) continue;
-                placedLilies.push({ x: lx, y: ly, r });
+                if (!canPlaceLily(placedLilies, lx, ly, r, zone.depth === 'far' ? 5 : 8, zone.depth === 'far' ? 4 : 6)) continue;
+                placedLilies.push({ x: lx, y: ly, r, depth: zone.depth });
                 count++;
             }
         });
 
-        placedLilies.sort((a, b) => a.y - b.y);
         placedLilies.forEach((pad, idx) => {
-            flora.push({
+            wetlandWaterFlora.push({
                 type: 'lily',
                 x: pad.x,
                 y: pad.y,
+                sortY: pad.y,
                 r: pad.r,
+                depth: pad.depth,
                 notchDir: idx % 2 === 0 ? 1 : -1,
-                flower: idx % 2 === 0,
-                flowerCol: ['#fde047', '#f472b6', '#f8fafc'][idx % 3],
+                flower: pad.depth === 'far' ? (idx % 3 === 0) : (idx % 2 === 0),
+                flowerCol: ['#f472b6', '#fdf2f8', '#fde68a'][idx % 3],
                 phase: Math.random() * Math.PI * 2
             });
         });
+
+        // Sort EVERY aquatic wetland plant & water lily strictly back-to-front by Y for true 3D overlap!
+        wetlandWaterFlora.sort((a, b) => (a.sortY || 0) - (b.sortY || 0));
+        wetlandWaterFlora.forEach((item) => flora.push(item));
 
         // BÖLÜM SONU: SULAK ALAN BAŞLANGIÇ FLORASI
         
@@ -440,81 +723,207 @@ if (hab.sceneProfile === 'meadow') {
         // BÖLÜM SONU: BOTANİK BAHÇE BAŞLANGIÇ FLORASI
         
     } else if (hab.sceneProfile === 'reef') {
-        // BÖLÜM BAŞI: MERCAN RESİFİ BAŞLANGIÇ FLORASI
-        const ruinX = Math.round(pw * 0.26);
-        const clamX = Math.floor(pw * 0.72);
-        const rightColX = Math.round(pw * 0.76);
+        // BÖLÜM BAŞI: MERCAN RESİFİ BAŞLANGIÇ FLORASI (ÖN PLANDA ÇEŞİT ÇEŞİT ZENGİN MERCAN BAHÇESİ!)
+        const lm = getReefLandmarks(pw, ph);
 
-        for (let x = 10; x < pw - 10; x += 9 + Math.floor(Math.random() * 6)) {
-            if (Math.abs(x - clamX) < 14) continue;
-            if (Math.abs(x - (ruinX - 11)) < 7 || Math.abs(x - (ruinX + 19)) < 7 || Math.abs(x - (rightColX + 4)) < 7) continue;
-
+        // 1. Tall Swaying Giant Pacific Kelp framing ONLY the outer left & right coral canyon flanks
+        for (let x = 8; x < pw - 8; x += 22 + Math.floor(Math.random() * 8)) {
             const nx = x / Math.max(1, pw);
-            const sideMound = nx < 0.26 ? Math.pow((0.26 - nx) / 0.26, 1.5) * 34
-                            : (nx > 0.74 ? Math.pow((nx - 0.74) / 0.26, 1.5) * 34 : 0);
-            const baseY = Math.round(getGroundY(x, 'reef', pw, ph) - sideMound);
-            const r = Math.random();
-            const hue = [285, 325, 190, 165, 45][Math.floor(Math.random() * 5)];
+            if (nx > 0.125 && nx < 0.875) continue;
+            const edgeFactor = Math.min(1, Math.abs(nx - 0.5) * 2.0);
+            const baseY = getReefFloorY(x, pw, ph) + 4;
+            flora.push({
+                type: 'kelp',
+                x,
+                baseY,
+                h: Math.round(Math.min(ph * 0.44, (36 + Math.random() * 34) * (0.76 + edgeFactor * 0.42))),
+                scale: 0.90 + edgeFactor * 0.22,
+                phase: Math.random() * Math.PI * 2,
+            });
+        }
 
-            if ((nx < 0.24 || nx > 0.76) && r < 0.38) {
-                flora.push({
-                    type: 'kelp',
-                    x,
-                    baseY,
-                    h: 48 + Math.random() * 54,
-                    phase: Math.random() * Math.PI * 2
-                });
-            } else if (r < 0.25) {
+        // 2. GRAND SPACED 3-TIER CORAL LAGOON GARDEN (8 distinct species, ZERO overlapping clutter!)
+        //    Each coral verifies explicit horizontal/terrace footprint clearance so every silhouette reads crisply!
+        const footprintOf = {
+            sea_fan: 12,
+            staghorn_coral: 11,
+            brain_coral: 10,
+            tube_sponge: 9,
+            anemone: 10,
+            feather_duster: 9,
+            coral_cluster: 9,
+            barrel_sponge: 9,
+        };
+        const placedCorals = [];
+        const canPlaceCoral = (x, y, rad) => {
+            for (let i = 0; i < placedCorals.length; i++) {
+                const p = placedCorals[i];
+                if (Math.abs(x - p.x) < (rad + p.rad + 4) && Math.abs(y - p.y) < 18) return false;
+            }
+            return true;
+        };
+        const pushCoral = (type, x, baseY, sizeMult, paletteIdx) => {
+            const rad = Math.round((footprintOf[type] || 10) * Math.max(0.82, sizeMult));
+            if (!canPlaceCoral(x, baseY, rad)) return false;
+            placedCorals.push({ x, y: baseY, rad });
+            const pIdx = ((paletteIdx % 6) + 6) % 6;
+            const hue = [342, 24, 286, 174, 316, 48][pIdx];
+            const phase = Math.random() * Math.PI * 2;
+
+            if (type === 'staghorn_coral') {
                 flora.push({
                     type: 'staghorn_coral',
                     x,
                     baseY,
-                    h: 16 + Math.random() * 18,
+                    h: Math.round((17 + Math.random() * 14) * sizeMult),
+                    paletteIdx: pIdx,
                     hue,
-                    phase: Math.random() * Math.PI * 2
+                    phase,
                 });
-            } else if (r < 0.45) {
+            } else if (type === 'brain_coral') {
                 flora.push({
                     type: 'brain_coral',
                     x,
                     baseY,
-                    r: 6 + Math.floor(Math.random() * 5),
+                    r: Math.max(4, Math.round((6 + Math.floor(Math.random() * 4)) * sizeMult)),
+                    paletteIdx: pIdx,
                     hue,
-                    phase: Math.random() * Math.PI * 2
+                    phase,
                 });
-            } else if (r < 0.65) {
+            } else if (type === 'tube_sponge') {
                 flora.push({
                     type: 'tube_sponge',
                     x,
                     baseY,
-                    h: 15 + Math.random() * 20,
+                    h: Math.round((16 + Math.random() * 14) * sizeMult),
+                    paletteIdx: pIdx,
                     hue,
-                    phase: Math.random() * Math.PI * 2
+                    phase,
                 });
-            } else if (r < 0.82) {
+            } else if (type === 'anemone') {
                 flora.push({
                     type: 'anemone',
                     x,
                     baseY,
-                    h: 14 + Math.random() * 12,
+                    h: Math.round((12 + Math.random() * 8) * sizeMult),
+                    paletteIdx: pIdx,
                     hue,
-                    phase: Math.random() * Math.PI * 2
+                    phase,
+                });
+            } else if (type === 'feather_duster') {
+                flora.push({
+                    type: 'feather_duster',
+                    x,
+                    baseY,
+                    h: Math.round((14 + Math.random() * 9) * sizeMult),
+                    paletteIdx: pIdx,
+                    hue,
+                    phase,
+                });
+            } else if (type === 'coral_cluster') {
+                flora.push({
+                    type: 'coral_cluster',
+                    x,
+                    baseY,
+                    h: Math.round((12 + Math.random() * 7) * sizeMult),
+                    paletteIdx: pIdx,
+                    hue,
+                    phase,
+                });
+            } else if (type === 'barrel_sponge') {
+                flora.push({
+                    type: 'barrel_sponge',
+                    x,
+                    baseY,
+                    h: Math.round((13 + Math.random() * 9) * sizeMult),
+                    w: Math.max(4, Math.round((5 + Math.floor(Math.random() * 3)) * sizeMult)),
+                    paletteIdx: pIdx,
+                    hue,
+                    phase,
                 });
             } else {
                 flora.push({
                     type: 'sea_fan',
                     x,
                     baseY,
-                    h: 22 + Math.random() * 26,
+                    h: Math.round((21 + Math.random() * 16) * sizeMult),
+                    lean: (Math.random() - 0.5) * 0.22,
+                    paletteIdx: pIdx,
                     hue,
-                    phase: Math.random() * Math.PI * 2
+                    phase,
                 });
             }
+            return true;
+        };
+
+        // TIER A: High Sculpted Outer Coral Reef Cliffs (left nx 0.03..0.21 & right nx 0.79..0.97)
+        // Gives the Coral Lagoon bold framing vertical presence on both sides!
+        const cliffSlots = [
+            { nx: 0.036, type: 'sea_fan', mult: 1.08, pal: 0 },
+            { nx: 0.088, type: 'staghorn_coral', mult: 1.05, pal: 1 },
+            { nx: 0.142, type: 'tube_sponge', mult: 1.00, pal: 5 },
+            { nx: 0.196, type: 'barrel_sponge', mult: 0.96, pal: 2 },
+            { nx: 0.804, type: 'barrel_sponge', mult: 0.96, pal: 3 },
+            { nx: 0.858, type: 'tube_sponge', mult: 1.00, pal: 1 },
+            { nx: 0.912, type: 'staghorn_coral', mult: 1.05, pal: 4 },
+            { nx: 0.964, type: 'sea_fan', mult: 1.08, pal: 3 },
+        ];
+        cliffSlots.forEach((sl) => {
+            const x = Math.round(pw * sl.nx);
+            const y = getReefFloorY(x, pw, ph) - 2;
+            pushCoral(sl.type, x, y, sl.mult, sl.pal);
+        });
+
+        // TIER B: Mid-Slope Reef Terraces (stepped ~22px lower on the flanking coral canyon walls for true 3D depth!)
+        const midSlopeSlots = [
+            { nx: 0.058, type: 'brain_coral', mult: 1.02, pal: 2 },
+            { nx: 0.118, type: 'feather_duster', mult: 1.00, pal: 3 },
+            { nx: 0.172, type: 'coral_cluster', mult: 0.96, pal: 0 },
+            { nx: 0.228, type: 'sea_fan', mult: 0.90, pal: 5 },
+            { nx: 0.778, type: 'sea_fan', mult: 0.90, pal: 2 },
+            { nx: 0.832, type: 'coral_cluster', mult: 0.96, pal: 5 },
+            { nx: 0.888, type: 'feather_duster', mult: 1.00, pal: 0 },
+            { nx: 0.944, type: 'brain_coral', mult: 1.02, pal: 1 },
+        ];
+        midSlopeSlots.forEach((sl) => {
+            const x = Math.round(pw * sl.nx);
+            const y = Math.min(ph - 8, getReefFloorY(x, pw, ph) + 22);
+            pushCoral(sl.type, x, y, sl.mult, sl.pal);
+        });
+
+        // TIER C: Spacious Foreground Lagoon Basin Rim (generous negative space around Octopus, Clownfish Anemone & Giant Clam!)
+        const basinBag = [
+            'coral_cluster',
+            'brain_coral',
+            'feather_duster',
+            'barrel_sponge',
+            'anemone',
+            'staghorn_coral',
+            'tube_sponge',
+        ];
+        let bCursor = 0;
+        for (let x = Math.round(pw * 0.235); x <= Math.round(pw * 0.765); x += 24 + Math.floor(Math.random() * 10)) {
+            if (Math.abs(x - lm.octX) < 36) continue;
+            if (Math.abs(x - lm.anemX) < 25) continue;
+            if (Math.abs(x - lm.clamX) < 28) continue;
+
+            const nx = x / Math.max(1, pw);
+            const inCenterWindow = nx > 0.37 && nx < 0.57;
+            const mult = inCenterWindow ? 0.76 : 0.88;
+            const type = basinBag[bCursor % basinBag.length];
+            const pal = (bCursor * 2 + 1) % 6;
+            bCursor++;
+            const y = Math.min(ph - 4, getReefFloorY(x, pw, ph) + (inCenterWindow ? 2 : 0));
+            pushCoral(type, x, y, mult, pal);
         }
+
+        // Sort flora back-to-front by baseY so lower foreground corals naturally layer in front of upper cliff corals!
+        flora.sort((a, b) => (a.baseY || 0) - (b.baseY || 0));
 
         // BÖLÜM SONU: MERCAN RESİFİ BAŞLANGIÇ FLORASI
         
     } else if (hab.sceneProfile === 'koi-pond') {
+<<<<<<< HEAD
         // BÖLÜM BAŞI: KOİ GÖLETİ BAŞLANGIÇ FLORASI
         const mapleReach = Math.min(118, Math.round(pw * 0.26));
         for (let x = 8; x <= mapleReach - 4; x += 7 + Math.floor(Math.random() * 4)) {
@@ -534,16 +943,54 @@ if (hab.sceneProfile === 'meadow') {
         const bambooStart = Math.max(pw - 54, Math.round(pw * 0.86));
         for (let x = bambooStart; x < pw - 6; x += 8 + Math.floor(Math.random() * 4)) {
             const baseY = getGroundY(x, 'koi-pond', pw, ph) - 2;
+=======
+        // BÖLÜM BAŞI: KYOTO ZEN BAHÇESİ & KOİ GÖLETİ BAŞLANGIÇ FLORASI (35° PERSPEKTİF + KIYIYA KÖKLÜ)
+        const wl = getKoiWaterlineY(ph);
+        const lm = getKoiLandmarks(pw, ph);
+
+        // 1. Graceful curving foreground Kyoto bamboo framing strictly on the extreme far-right mossy terrace (behind Yukimi-dōrō!)
+        const rightCulms = [
+            { ox: 17, hFrac: 0.22, lean: -0.09 },
+            { ox: 10, hFrac: 0.31, lean: -0.06 },
+            { ox: 4, hFrac: 0.27, lean: -0.11 },
+        ];
+        rightCulms.forEach((rc, idx) => {
+            const bx = Math.max(8, pw - rc.ox);
+            const baseY = getGroundY(bx, 'koi-pond', pw, ph) - 1;
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
             flora.push({
                 type: 'bamboo_stalk',
+                x: bx,
+                baseY,
+                h: Math.round(ph * rc.hFrac),
+                lean: rc.lean,
+                phase: idx * 1.7 + Math.random() * 0.6
+            });
+        });
+
+        // 3. Authentic Kyoto Japanese Flag Iris (Hanashōbu) clumps rooted cleanly beside the ancient Momiji roots!
+        const irisCols = ['#7c3aed', '#9333ea', '#e2e8f0', '#7c3aed', '#eab308', '#8b5cf6'];
+        let irisIdx = 0;
+        for (let x = 38; x < pw * 0.22; x += 15 + Math.floor(Math.random() * 6)) {
+            const baseY = getGroundY(x, 'koi-pond', pw, ph) - 1;
+            flora.push({
+                type: 'iris',
                 x,
                 baseY,
+<<<<<<< HEAD
                 h: Math.round(ph * 0.28 + Math.random() * (ph * 0.18)),
                 lean: (Math.random() - 0.55) * 0.06,
+=======
+                h: 15 + Math.random() * 11,
+                col: irisCols[irisIdx % irisCols.length],
+                lean: ((irisIdx % 2 === 0 ? 1 : -1) * (0.04 + Math.random() * 0.05)),
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                 phase: Math.random() * Math.PI * 2
             });
+            irisIdx++;
         }
 
+<<<<<<< HEAD
         for (let x = 10; x < pw * 0.28; x += 8 + Math.floor(Math.random() * 6)) {
             const baseY = getGroundY(x, 'koi-pond', pw, ph) - 1;
             if (Math.random() < 0.55) {
@@ -586,13 +1033,37 @@ if (hab.sceneProfile === 'meadow') {
                 const maxX = Math.max(minX + 4, pw - 82 - r);
                 const minY = 36 + ry;
                 const maxY = Math.max(minY + 4, ph - 14 - ry);
+=======
+        // 4. Perspective-scaled Sacred Kyoto Lotus & Lily Pads (strictly in open pond water, preserving the Tea Pavilion mirror reflection lane!)
+        const placedKoiLilies = [];
+        for (let i = 0; i < 12; i++) {
+            for (let attempt = 0; attempt < 36; attempt++) {
+                const minX = 30;
+                const maxX = Math.max(minX + 16, pw - 90);
+                const minY = wl + 16;
+                const maxY = Math.max(minY + 12, ph - 18);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                 const lx = Math.round(minX + Math.random() * (maxX - minX));
                 const ly = Math.round(minY + Math.random() * (maxY - minY));
-                if (lx < 82 && ly > ph - 22 - r) continue;
+
+                const depthNorm = Math.max(0, Math.min(1, (ly - wl) / Math.max(1, ph - wl)));
+                const depth = depthNorm < 0.34 ? 'far' : (depthNorm < 0.68 ? 'mid' : 'near');
+                const r = depth === 'far'
+                    ? (4 + (i % 2))
+                    : (depth === 'mid' ? (6 + (i % 2)) : (8 + (i % 2)));
+                const ry = Math.ceil(r * 0.55);
+
+                // Keep Hōrai-jima Sanctuary Island shore completely clear
+                if (lx > lm.islandCx - lm.islandRx - 14 && ly < lm.islandWaterY + 18) continue;
+                // Keep central Tea Pavilion golden shōji & Chōchin mirror reflection lane unobstructed!
+                if (lx > lm.pavCx - Math.round(lm.pavW * 0.36) && lx < lm.pavCx + Math.round(lm.pavW * 0.44) && ly < wl + 64) continue;
+                // Keep foreground mossy banks, left Momiji rocks & right Terrapin/Yukimi-dōrō terrace clear!
+                if (lx < 84 && ly > ph - 34 - ry) continue;
+                if (lx > pw - 172 && ly > ph - 34 - ry) continue;
                 const nx = lx / Math.max(1, pw);
-                if ((nx <= 0.28 || nx >= 0.70) && ly > getGroundY(lx, 'koi-pond', pw, ph) - ry - 5) continue;
-                if (!canPlaceLily(placedKoiLilies, lx, ly, r, 8, 6)) continue;
-                placedKoiLilies.push({ x: lx, y: ly, r });
+                if ((nx <= 0.27 || nx >= 0.72) && ly > getGroundY(lx, 'koi-pond', pw, ph) - ry - 8) continue;
+                if (!canPlaceLily(placedKoiLilies, lx, ly, r, 10, 7)) continue;
+                placedKoiLilies.push({ x: lx, y: ly, r, depth });
                 break;
             }
         }
@@ -603,6 +1074,7 @@ if (hab.sceneProfile === 'meadow') {
                 x: pad.x,
                 y: pad.y,
                 r: pad.r,
+                depth: pad.depth,
                 notchDir: idx % 2 === 0 ? 1 : -1,
                 flower: idx % 2 === 0,
                 flowerCol: ['#f472b6', '#fdf2f8', '#fde68a'][idx % 3],
@@ -610,7 +1082,7 @@ if (hab.sceneProfile === 'meadow') {
             });
         });
 
-        // BÖLÜM SONU: KOİ GÖLETİ BAŞLANGIÇ FLORASI
+        // BÖLÜM SONU: KYOTO ZEN BAHÇESİ & KOİ GÖLETİ BAŞLANGIÇ FLORASI
     } else if (hab.sceneProfile === 'rainforest') {
         // BÖLÜM BAŞI: YAĞMUR ORMANI BAŞLANGIÇ FLORASI (SIK ORMAN KIYISI, SARMAŞIKLAR & EPİFİTLER)
         const mouthX = Math.round(pw * 0.495);

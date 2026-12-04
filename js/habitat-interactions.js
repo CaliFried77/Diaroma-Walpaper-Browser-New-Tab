@@ -1,8 +1,15 @@
-import { stimuli, canvas, PIXEL_SCALE, HABITATS, currentHabitatIdx, pw, ph, frameScale, pRect } from './07-habitat-state.js';
+import { stimuli, canvas, ctx, PIXEL_SCALE, HABITATS, currentHabitatIdx, pw, ph, frameScale, pRect } from './07-habitat-state.js';
 import { getArcticLandingY } from './arctic-geometry.js';
 import { getGroundY } from './habitat-geometry.js';
 import { tryInteractAmbientWildlife, hasAmbientWildlifeAt } from './habitat-ambient-wildlife.js';
 import { pushGpuWaterRipple } from './pixel-gpu-engine.js';
+<<<<<<< HEAD
+=======
+import { getWetlandWaterlineY } from './wetland-diorama.js';
+import { getBettaSubstrateY } from './betta-diorama.js';
+import { getReefFloorY } from './reef-diorama.js';
+import { getKoiWaterlineY, getKoiLandmarks } from './koi-diorama.js';
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 
 /* HABITAT INTERACTIONS — user input that spawns food/stimuli or triggers direct ambient wildlife reactions. */
 
@@ -108,65 +115,80 @@ function handleCanvasPress(e) {
             });
         }
     } else if (interactionProfile === 'bloodworm') {
+        pushGpuWaterRipple(px / Math.max(1, pw), Math.max(6, py) / Math.max(1, ph), 0.75);
         for (let i = 0; i < 3; i++) {
-            const bx = Math.max(14, Math.min(pw - 14, px + (i - 1) * 7 + (Math.random() - 0.5) * 4));
-            const by = Math.max(6, Math.min(ph - 16, py + (Math.random() - 0.5) * 6));
+            const bx = Math.max(14, Math.min(pw - 14, px + (i - 1) * 8 + (Math.random() - 0.5) * 4));
+            const by = Math.max(8, Math.min(ph - 16, py + (Math.random() - 0.5) * 6));
             stimuli.push({
                 type: 'bloodworm',
                 x: bx,
                 y: by,
-                vy: 0.14 + Math.random() * 0.05,
+                vy: 0.12 + Math.random() * 0.05,
                 landed: false,
                 dir: Math.random() < 0.5 ? 1 : -1,
+                bubbleLife: 24,
                 phase: Math.random() * Math.PI * 2,
-                life: 300,
+                life: 340,
                 claimedBy: null
             });
         }
     } else if (interactionProfile === 'midge') {
+        const wl = getWetlandWaterlineY(ph);
+        if (py >= wl - 12) {
+            pushGpuWaterRipple(px / Math.max(1, pw), Math.max(wl + 2, py) / Math.max(1, ph), 0.88);
+        }
         for (let i = 0; i < 3; i++) {
-            const bx = Math.max(16, Math.min(pw - 16, px + (i - 1) * 8 + (Math.random() - 0.5) * 5));
-            const by = Math.max(20, Math.min(ph - 22, py + (Math.random() - 0.5) * 10));
-            const waterSurfaceY = Math.max(ph - 48, Math.min(ph - 10, by + 10));
+            const bx = Math.max(16, Math.min(pw - 16, px + (i - 1) * 10 + (Math.random() - 0.5) * 5));
+            const by = Math.max(22, Math.min(ph - 22, py + (Math.random() - 0.5) * 10));
+            const overWater = by >= wl - 18;
+            const waterSurfaceY = Math.max(wl + 4, Math.min(ph - 8, by + 10));
             stimuli.push({
                 type: 'midge',
                 x: bx,
-                y: by,
+                y: overWater ? waterSurfaceY - 2 : by,
                 baseX: bx,
                 baseY: by,
-                emergeY: waterSurfaceY,
-                ripple: i === 1 ? 1 : 0,
+                emergeY: overWater ? waterSurfaceY : null,
+                ripple: overWater ? (i === 1 ? 1 : 0.4) : 0,
+                variant: i % 3,
                 phase: Math.random() * Math.PI * 2,
-                life: 250,
+                life: 320,
                 claimedBy: null
             });
         }
     } else if (interactionProfile === 'plankton') {
+        pushGpuWaterRipple(px / Math.max(1, pw), Math.max(8, py) / Math.max(1, ph), 0.78);
         for (let i = 0; i < 2; i++) {
             const bx = Math.max(18, Math.min(pw - 18, px + (i - 0.5) * 14));
-            const nx = bx / Math.max(1, pw);
-            const sideMound = nx < 0.26 ? Math.pow((0.26 - nx) / 0.26, 1.5) * 34
-                            : (nx > 0.74 ? Math.pow((nx - 0.74) / 0.26, 1.5) * 34 : 0);
-            const maxDepthY = Math.round(getGroundY(bx, 'reef', pw, ph) - sideMound) - 10;
+            const maxDepthY = getReefFloorY(bx, pw, ph) - 12;
             const by = Math.max(14, Math.min(maxDepthY, py + (Math.random() - 0.5) * 10));
             stimuli.push({
                 type: 'plankton_swarm',
                 x: bx,
                 y: by,
                 phase: Math.random() * Math.PI * 2,
-                life: 240,
+                life: 620,
                 claimedBy: null
             });
         }
     } else if (interactionProfile === 'pellet') {
+<<<<<<< HEAD
         pushGpuWaterRipple(px / Math.max(1, pw), py / Math.max(1, ph), 0.92);
+=======
+        const wl = getKoiWaterlineY(ph);
+        const lm = getKoiLandmarks(pw, ph);
+        const ripY = Math.max(wl + 6, Math.min(ph - 12, py));
+        pushGpuWaterRipple(px / Math.max(1, pw), ripY / Math.max(1, ph), 0.92);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         for (let i = 0; i < 3; i++) {
             const rawX = Math.max(20, Math.min(pw - 24, px + (i - 1) * 6 + (Math.random() - 0.5) * 4));
             const nx = rawX / Math.max(1, pw);
+            const inIslandX = rawX > lm.islandCx - lm.islandRx - 8 && rawX < lm.islandCx + lm.islandRx + 8;
+            const minWaterY = inIslandX ? lm.islandWaterY + 12 : wl + 8;
             const maxWaterY = (nx <= 0.30 || nx >= 0.68)
-                ? getGroundY(rawX, 'koi-pond', pw, ph) - 10
+                ? Math.max(minWaterY + 4, getGroundY(rawX, 'koi-pond', pw, ph) - 10)
                 : ph - 12;
-            const rawY = Math.max(28, Math.min(maxWaterY, py + (Math.random() - 0.5) * 8));
+            const rawY = Math.max(minWaterY, Math.min(maxWaterY, py + (Math.random() - 0.5) * 8));
             stimuli.push({
                 type: 'koi_pellet',
                 x: rawX,
@@ -571,85 +593,120 @@ export function drawHabitatStimuli() {
             pRect(Math.round(bx - Math.cos(spA * 0.8) * 4.5), Math.round(by - 3 - Math.sin(spA * 0.8) * 2.2), 1, 1, 'rgba(254, 240, 138, 0.85)');
 
         } else if (s.type === 'bloodworm') {
-            const nx = s.x / Math.max(1, pw);
-            const floorY = Math.abs(nx - 0.50) < 0.085
-                ? ph - 5 - Math.round(Math.cos((nx - 0.50) * 18) * 2)
-                : Math.round(ph - 4 - Math.pow(Math.abs(nx - 0.50) * 1.95, 1.45) * 18 - Math.sin(s.x * 0.04) * 2);
+            const floorY = getBettaSubstrateY(s.x, pw, ph);
+            if (s.bubbleLife > 0) {
+                s.bubbleLife -= frameScale;
+                const bp = 1 - s.bubbleLife / 24;
+                pRect(Math.round(s.x + Math.sin(bp * 8) * 2), Math.round(s.y - 4 - bp * 12), 1, 1, `rgba(224, 248, 255, ${(1 - bp).toFixed(2)})`);
+            }
 
             if (!s.landed) {
-                s.phase += 0.20 * frameScale;
-                s.y += s.vy * 0.48 * frameScale;
-                s.x += Math.sin(s.phase * 0.7) * 0.08 * frameScale;
+                s.phase += 0.22 * frameScale;
+                s.y += s.vy * 0.45 * frameScale;
+                s.x = Math.max(12, Math.min(pw - 12, s.x + (0.04 + Math.sin(s.phase * 0.72) * 0.11) * frameScale));
                 if (s.y >= floorY - 3) {
                     s.y = floorY - 2;
                     s.landed = true;
                 }
-                for (let seg = 0; seg < 7; seg++) {
-                    const wave = Math.sin(s.phase + seg * 0.75) * 1.8;
+                // Lively wriggling S-curved live ruby bloodworm (Chironomus larva) with crisp highlights!
+                for (let seg = 0; seg < 8; seg++) {
+                    const wave = Math.sin(s.phase + seg * 0.78) * 2.1;
                     const wx = Math.round(s.x + wave);
-                    const wy = Math.round(s.y + seg * 0.85 - 2);
-                    const col = seg === 0 ? '#4c0519' : (seg % 2 === 0 ? '#e11d48' : '#9f1239');
+                    const wy = Math.round(s.y + seg * 0.82 - 3);
+                    const col = seg === 0 ? '#3b0714' : (seg % 2 === 0 ? '#e11d48' : '#9f1239');
                     pRect(wx, wy, 2, 1, col);
-                    if (seg === 2 || seg === 4) {
-                        pRect(wx, wy, 1, 1, '#fda4af');
-                    }
+                    if (seg === 2 || seg === 5) pRect(wx, wy, 1, 1, '#fda4af');
                 }
             } else {
-                s.phase += 0.10 * frameScale;
+                s.phase += 0.12 * frameScale;
                 s.y = floorY - 2;
                 const dir = s.dir || 1;
-                pRect(s.x - 3, floorY, 7, 1, 'rgba(2, 8, 16, 0.42)');
-                for (let seg = 0; seg < 7; seg++) {
-                    const sx = Math.round(s.x + (seg - 3) * dir);
-                    const arch = Math.round(Math.sin(s.phase + seg * 0.8) * 0.8);
+                pRect(s.x - 4, floorY, 9, 1, 'rgba(2, 10, 18, 0.44)');
+                for (let seg = 0; seg < 8; seg++) {
+                    const sx = Math.round(s.x + (seg - 3.5) * dir);
+                    const arch = Math.round(Math.sin(s.phase + seg * 0.82) * 0.9);
                     const sy = Math.round(floorY - 2 + arch);
-                    const col = seg === 0 ? '#4c0519' : (seg % 2 === 0 ? '#e11d48' : '#9f1239');
+                    const col = seg === 0 ? '#3b0714' : (seg % 2 === 0 ? '#e11d48' : '#9f1239');
                     pRect(sx, sy, 1, 2, col);
-                    if (seg === 3) pRect(sx, sy, 1, 1, '#fda4af');
+                    if (seg === 3 || seg === 5) pRect(sx, sy, 1, 1, '#fda4af');
                 }
             }
 
         } else if (s.type === 'midge') {
-            s.phase += 0.24 * frameScale;
-            s.x = s.baseX + Math.sin(s.phase) * 3.8;
-            s.y = s.baseY + Math.sin(s.phase * 2) * 1.8;
+            // Delicate Emerging Marsh Mayfly / Golden Water Midge (gossamer wings, slender curved abdomen & twin tail cerci!)
+            s.phase += 0.22 * frameScale;
+            const desiredY = s.baseY + Math.sin(s.phase * 1.6) * 2.2;
+            s.y += (desiredY - s.y) * Math.min(1, 0.08 * frameScale);
+            s.x = s.baseX + Math.sin(s.phase * 0.9) * 4.4;
             const mx = Math.round(s.x);
             const my = Math.round(s.y);
-            const wingFlutter = Math.sin(s.phase * 3.5) > 0 ? -1 : 0;
+            const wingUp = Math.sin(s.phase * 3.8) > 0;
 
-            if (s.ripple > 0 && s.ripple < 12) {
-                s.ripple += 0.18 * frameScale;
+            // Crisp concentric emergence ripple strictly on the lagoon water surface!
+            if (s.ripple > 0 && s.ripple < 14 && s.emergeY !== null) {
+                s.ripple += 0.16 * frameScale;
                 const r = Math.round(s.ripple);
-                const rAlpha = ((1 - s.ripple / 12) * 0.35).toFixed(2);
-                const ry = s.emergeY || Math.min(ph - 8, Math.round(s.baseY + 10));
-                pRect(Math.round(s.baseX) - r, ry, 2, 1, `rgba(186, 230, 253, ${rAlpha})`);
-                pRect(Math.round(s.baseX) + r - 1, ry, 2, 1, `rgba(186, 230, 253, ${rAlpha})`);
+                const rAlpha = ((1 - s.ripple / 14) * 0.44).toFixed(2);
+                const ry = Math.round(s.emergeY);
+                pRect(Math.round(s.baseX) - r, ry, 2, 1, `rgba(216, 244, 250, ${rAlpha})`);
+                pRect(Math.round(s.baseX) + r - 1, ry, 2, 1, `rgba(216, 244, 250, ${rAlpha})`);
+                pRect(Math.round(s.baseX) - Math.round(r * 0.55), ry - 1, Math.round(r * 1.1), 1, `rgba(186, 238, 248, ${(Number(rAlpha) * 0.52).toFixed(2)})`);
             }
 
-            pRect(mx - 2, my - 1 + wingFlutter, 2, 1, 'rgba(224, 242, 254, 0.82)');
-            pRect(mx + 1, my - 1 + wingFlutter, 2, 1, 'rgba(224, 242, 254, 0.82)');
-            pRect(mx - 1, my, 3, 1, '#3f6212');
-            pRect(mx, my, 1, 1, '#fde047');
-            pRect(mx, my + 1, 1, 1, 'rgba(254, 240, 138, 0.65)');
+            // Soft golden twilight aura so the delicate aquatic insect reads vividly against both sky & dark marsh
+            const glowPulse = (0.14 + 0.10 * Math.sin(s.phase * 1.4)).toFixed(2);
+            pRect(mx - 3, my - 3, 7, 6, `rgba(253, 224, 71, ${glowPulse})`);
+
+            // Delicate fluttering gossamer twin mayfly wings
+            if (wingUp) {
+                pRect(mx - 3, my - 3, 3, 2, 'rgba(224, 246, 255, 0.80)');
+                pRect(mx + 1, my - 3, 3, 2, 'rgba(224, 246, 255, 0.80)');
+                pRect(mx - 2, my - 3, 2, 1, '#ffffff');
+                pRect(mx + 1, my - 3, 2, 1, '#ffffff');
+            } else {
+                pRect(mx - 4, my - 1, 3, 2, 'rgba(204, 238, 252, 0.72)');
+                pRect(mx + 2, my - 1, 3, 2, 'rgba(204, 238, 252, 0.72)');
+            }
+            // Slender olive-amber thorax, arched abdomen & twin delicate tail cerci filaments
+            pRect(mx - 1, my - 1, 3, 2, '#5c6b22');
+            pRect(mx, my - 1, 2, 1, '#fde047');
+            pRect(mx - 2, my + 1, 2, 1, '#849630');
+            pRect(mx - 3, my + 2, 1, 1, 'rgba(254, 240, 138, 0.75)');
+            pRect(mx - 1, my + 2, 1, 1, 'rgba(254, 240, 138, 0.65)');
 
         } else if (s.type === 'plankton_swarm') {
-            s.phase += 0.07 * frameScale;
-            s.y = Math.max(12, s.y - 0.015 * frameScale);
-            const cx = Math.round(s.x + Math.sin(s.phase * 0.6) * 1.2);
+            s.phase += 0.08 * frameScale;
+            s.y = Math.max(14, s.y - 0.016 * frameScale);
+            const cx = Math.round(s.x + Math.sin(s.phase * 0.65) * 1.4);
             const cy = Math.round(s.y);
 
-            pRect(cx - 5, cy - 4, 11, 9, 'rgba(103, 232, 249, 0.12)');
-            pRect(cx - 3, cy - 2, 7, 5, 'rgba(240, 171, 252, 0.18)');
+            // Soft ethereal circular bioluminescent dinoflagellate cloud aura (100% smooth radial gradient — ZERO rectangular box!)
+            if (ctx && typeof ctx.createRadialGradient === 'function' && typeof ctx.arc === 'function') {
+                ctx.save();
+                const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 11);
+                g.addColorStop(0, 'rgba(240, 171, 252, 0.24)');
+                g.addColorStop(0.45, 'rgba(103, 232, 249, 0.14)');
+                g.addColorStop(1, 'rgba(103, 232, 249, 0)');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
 
-            for (let k = 0; k < 6; k++) {
-                const r = 2.2 + (k % 3) * 2.1;
-                const ang = s.phase * (k % 2 === 0 ? 1 : -0.8) + k * 1.05;
+            // 8 swirling luminous plankton organisms with sparkling tails!
+            for (let k = 0; k < 8; k++) {
+                const r = 1.8 + (k % 4) * 1.65;
+                const ang = s.phase * (k % 2 === 0 ? 1.05 : -0.85) + k * 0.82;
                 const px = Math.round(cx + Math.cos(ang) * r);
-                const py = Math.round(cy + Math.sin(ang * 1.1) * (r * 0.85));
-                const bodyCol = k % 2 === 0 ? '#f0abfc' : '#67e8f9';
-                pRect(px, py, 2, 1, bodyCol);
+                const py = Math.round(cy + Math.sin(ang * 1.08) * (r * 0.82));
+                const tailX = Math.round(cx + Math.cos(ang - 0.35) * r);
+                const tailY = Math.round(cy + Math.sin((ang - 0.35) * 1.08) * (r * 0.82));
+                const isPink = k % 3 === 0;
+                const isGold = k % 3 === 1;
+                pRect(tailX, tailY, 1, 1, isPink ? 'rgba(232, 121, 249, 0.55)' : (isGold ? 'rgba(253, 224, 71, 0.52)' : 'rgba(56, 189, 248, 0.55)'));
+                pRect(px, py, 2, 1, isPink ? '#f0abfc' : (isGold ? '#fde68a' : '#67e8f9'));
                 pRect(px, py, 1, 1, '#ffffff');
-                pRect(px, py + 1, 1, 1, k % 2 === 0 ? 'rgba(217, 70, 239, 0.65)' : 'rgba(6, 182, 212, 0.65)');
             }
             pRect(cx, cy, 2, 2, '#fef08a');
             pRect(cx, cy, 1, 1, '#ffffff');

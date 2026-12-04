@@ -10,7 +10,14 @@ import {
     getMeadowSkyStops,
 } from './meadow-diorama.js';
 import {
+<<<<<<< HEAD
     drawKoiPondDynamicAtmosphere,
+=======
+    drawKoiCloudscape,
+    drawKoiWaterReflectionPass,
+    drawKoiPondDynamicAtmosphere,
+    getKoiWaterlineY,
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     getKoiWeatherMode,
     getKoiSkyStops,
 } from './koi-diorama.js';
@@ -34,6 +41,26 @@ import {
     drawArcticSkyAurora,
     drawArcticDynamicAtmosphere,
 } from './arctic-diorama.js';
+<<<<<<< HEAD
+=======
+import {
+    getWetlandWeatherMode,
+    getWetlandSkyStops,
+    getWetlandWaterlineY,
+    drawWetlandCloudscape,
+    drawWetlandFarAtmosphere,
+    drawWetlandWaterReflectionPass,
+    drawWetlandForegroundStage,
+} from './wetland-diorama.js';
+import {
+    getBettaSkyStops,
+    drawBettaDynamicAtmosphere,
+} from './betta-diorama.js';
+import {
+    getReefSkyStops,
+    drawReefDynamicAtmosphere,
+} from './reef-diorama.js';
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 import { drawHabitatFlora } from './habitat-flora-renderer.js';
 import { beginAmbientWildlifeFrame, drawHabitatAmbientWildlife, drawArcticChristmasSky, drawArcticChristmasGround, registerAmbientHitbox, getAmbientReaction, drawAmbientTouchPulses } from './habitat-ambient-wildlife.js';
 import { isLightMode } from './01-core-ui.js';
@@ -127,7 +154,13 @@ export function drawHabitatEnvironment(time) {
                 ? getBotanicalWeatherMode()
                 : (hab.sceneProfile === 'rainforest'
                     ? getRainforestWeatherMode()
+<<<<<<< HEAD
                     : (hab.sceneProfile === 'arctic-tundra' ? getArcticWeatherMode() : ''))));
+=======
+                    : (hab.sceneProfile === 'arctic-tundra'
+                        ? getArcticWeatherMode()
+                        : (hab.sceneProfile === 'wetland' ? getWetlandWeatherMode() : '')))));
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     const arcticXmasKey = hab.sceneProfile === 'arctic-tundra' ? (isArcticChristmasEnabled() ? 1 : 0) : 0;
 
     if (!sceneCache.bgCache || sceneCache.bgCache.hab !== hab.id || sceneCache.bgCache.light !== isLightMode || sceneCache.bgCache.wx !== sceneWxMode || sceneCache.bgCache.w !== pw || sceneCache.bgCache.h !== ph) {
@@ -155,6 +188,7 @@ export function drawHabitatEnvironment(time) {
                         ? getRainforestSkyStops(isLightMode, sceneWxMode)
                         : (hab.sceneProfile === 'arctic-tundra'
                             ? getArcticSkyStops(isLightMode, sceneWxMode)
+<<<<<<< HEAD
                             : [
                                 topCol,
                                 lerpHex(topCol, biomeSky[1] || midCol, 0.55),
@@ -162,6 +196,21 @@ export function drawHabitatEnvironment(time) {
                                 lerpHex(midCol, biomeSky[biomeSky.length - 1] || botCol, 0.55),
                                 botCol,
                             ]))));
+=======
+                            : (hab.sceneProfile === 'wetland'
+                                ? getWetlandSkyStops(isLightMode, sceneWxMode)
+                                : (hab.sceneProfile === 'betta-aquarium'
+                                    ? getBettaSkyStops(isLightMode)
+                                    : (hab.sceneProfile === 'reef'
+                                        ? getReefSkyStops(isLightMode)
+                                        : [
+                                            topCol,
+                                            lerpHex(topCol, biomeSky[1] || midCol, 0.55),
+                                            midCol,
+                                            lerpHex(midCol, biomeSky[biomeSky.length - 1] || botCol, 0.55),
+                                            botCol,
+                                        ])))))));
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         paintDitheredGradient(o, 0, 0, pw, ph, skyStops, 0.90);
         sceneCache.bgCache = { img: off, hab: hab.id, light: isLightMode, wx: sceneWxMode, w: pw, h: ph };
         sceneCache.staticEnvCache = null;
@@ -177,9 +226,19 @@ export function drawHabitatEnvironment(time) {
     } else if (hab.sceneProfile === 'arctic-tundra') {
         // Monumental 3-ribbon Aurora Borealis curtains, polar stars & moon/sun behind the alpine fjord peaks!
         drawArcticSkyAurora(time);
+<<<<<<< HEAD
     }
 
     if (!wxFxOn() && (hab.sceneProfile === 'botanical' || hab.sceneProfile === 'meadow' || hab.sceneProfile === 'wetland' || hab.sceneProfile === 'arctic-tundra')) {
+=======
+    } else if (hab.sceneProfile === 'wetland') {
+        drawWetlandCloudscape(time);
+    } else if (hab.sceneProfile === 'koi-pond') {
+        drawKoiCloudscape(time);
+    }
+
+    if (!wxFxOn() && (hab.sceneProfile === 'botanical' || hab.sceneProfile === 'meadow' || hab.sceneProfile === 'wetland' || hab.sceneProfile === 'arctic-tundra' || hab.sceneProfile === 'koi-pond')) {
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         const mx = Math.round(pw * 0.80);
         const my = 32;
         if (isLightMode) {
@@ -195,7 +254,11 @@ export function drawHabitatEnvironment(time) {
                     }
                 }
             }
+<<<<<<< HEAD
             if (hab.sceneProfile !== 'meadow' && hab.sceneProfile !== 'botanical' && hab.sceneProfile !== 'arctic-tundra') {
+=======
+            if (hab.sceneProfile !== 'meadow' && hab.sceneProfile !== 'botanical' && hab.sceneProfile !== 'arctic-tundra' && hab.sceneProfile !== 'wetland' && hab.sceneProfile !== 'koi-pond') {
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                 for (let c = 0; c < 4; c++) {
                     const cx = Math.round(((c * 115 + time * 0.004 * (c + 1)) % (pw + 50)) - 25);
                     const cy = 22 + (c % 2) * 14;
@@ -244,7 +307,11 @@ export function drawHabitatEnvironment(time) {
     }
     ctx.drawImage(sceneCache.staticEnvCache.img, 0, 0);
 
+<<<<<<< HEAD
     if (hab.sceneProfile !== 'meadow' && hab.sceneProfile !== 'koi-pond' && hab.sceneProfile !== 'botanical' && hab.sceneProfile !== 'rainforest' && hab.sceneProfile !== 'arctic-tundra' && (hab.sceneProfile === 'betta-aquarium' || hab.sceneProfile === 'reef' || isLightMode)) {
+=======
+    if (hab.sceneProfile !== 'meadow' && hab.sceneProfile !== 'koi-pond' && hab.sceneProfile !== 'botanical' && hab.sceneProfile !== 'rainforest' && hab.sceneProfile !== 'arctic-tundra' && hab.sceneProfile !== 'wetland' && hab.sceneProfile !== 'betta-aquarium' && hab.sceneProfile !== 'reef' && isLightMode) {
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         paintPixelLightShafts(pRect, time, pw, ph, {
             count: 5,
             maxYRatio: 0.76,
@@ -269,6 +336,7 @@ export function drawHabitatEnvironment(time) {
     }
 
     if (hab.sceneProfile === 'betta-aquarium') {
+<<<<<<< HEAD
         for (let s = 0; s < 12; s++) {
             const sx = Math.round(((s * 79 + Math.sin(time * 0.001 + s) * 14) % (pw - 48)) + 24);
             pRect(sx, 2 + (s % 2), 10 + (s % 3) * 5, 1, isLightMode ? 'rgba(255, 255, 255, 0.48)' : 'rgba(125, 211, 252, 0.22)');
@@ -500,6 +568,15 @@ if (hab.sceneProfile === 'wetland') {
                 }
             }
         });
+=======
+        drawBettaDynamicAtmosphere(time);
+    }
+    
+    if (hab.sceneProfile === 'wetland') {
+        drawWetlandFarAtmosphere(time);
+        drawWetlandWaterReflectionPass(time);
+        drawWetlandForegroundStage(time);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     }
 
     if (hab.sceneProfile === 'botanical') {
@@ -507,69 +584,14 @@ if (hab.sceneProfile === 'wetland') {
     }
     
     if (hab.sceneProfile === 'reef') {
-        for (let c = 0; c < 12; c++) {
-            const cx = Math.round(((c * 61 + Math.sin(time * 0.001 + c) * 18) % (pw * 0.56)) + pw * 0.22);
-            const cy = 2 + (c % 3) * 3;
-            pRect(cx, cy, 10 + (c % 4) * 4, 1, isLightMode ? 'rgba(224, 242, 254, 0.58)' : 'rgba(103, 232, 249, 0.26)');
-        }
-
-        const clamX = Math.floor(pw * 0.72);
-        const clamNx = clamX / Math.max(1, pw);
-        const clamMound = clamNx > 0.74 ? Math.pow((clamNx - 0.74) / 0.26, 1.5) * 34 : 0;
-        const clamY = Math.round(getGroundY(clamX, 'reef', pw, ph) - clamMound) - 1;
-        const openJaw = Math.round(2 + Math.sin(time * 0.0022) * 1.2);
-
-        // Kaya kaide ve temas gölgesi
-        pRect(clamX - 11, clamY + 2, 23, 3, 'rgba(5, 4, 23, 0.55)');
-        pRect(clamX - 10, clamY, 21, 3, '#1e1b4b');
-
-        // Alt kabuk, oluklu kabuk sırtları ve menteşe bağlantısı
-        pRect(clamX - 9, clamY - 3, 19, 4, '#312e81');
-        for (let rx = -7; rx <= 7; rx += 3) {
-            pRect(clamX + rx, clamY - 3, 2, 3, '#4338ca');
-        }
-        pRect(clamX - 9, clamY - openJaw - 4, 3, openJaw + 3, '#1e1b4b');
-
-        // Alt ve üst kabuğu birbirine fiziksel olarak bağlayan biyolüminesan manto dokusu
-        const mantleH = openJaw + 3;
-        pRect(clamX - 7, clamY - 2 - mantleH, 15, mantleH, '#701a75');
-        pRect(clamX - 8, clamY - 2, 17, 2, '#a21caf');
-        pRect(clamX - 6, clamY - 1 - mantleH, 13, 2, '#d946ef');
-        for (let mx = -5; mx <= 5; mx += 2) {
-            pRect(clamX + mx, clamY - 2, 1, 1, '#38bdf8');
-            pRect(clamX + mx, clamY - 1 - mantleH, 1, 1, '#f0abfc');
-        }
-
-        // İnci ve parıltı halesi (manto yatağının içinde oturur)
-        pRect(clamX - 4, clamY - 7, 9, 7, 'rgba(240, 171, 252, 0.24)');
-        pRect(clamX - 2, clamY - 5, 5, 4, '#fef08a');
-        pRect(clamX - 1, clamY - 5, 3, 3, '#fef9c3');
-        pRect(clamX - 1, clamY - 4, 2, 2, '#ffffff');
-
-        // Üst kabuk ve oluklu kenarları
-        pRect(clamX - 8, clamY - openJaw - 5, 16, 3, '#311042');
-        pRect(clamX - 7, clamY - openJaw - 6, 14, 2, '#4c1d95');
-        for (let rx = -6; rx <= 6; rx += 3) {
-            pRect(clamX + rx, clamY - openJaw - 6, 2, 1, '#818cf8');
-        }
-        pRect(clamX - 6, clamY - openJaw - 3, 13, 1, '#e879f9');
-
-        // Resif tabanındaki belirli yarıklardan yükselen mikro kabarcık sütunları
-        const ventPositions = [0.18, 0.34, 0.48, 0.63, 0.82];
-        for (let i = 0; i < 14; i++) {
-            const vPos = ventPositions[i % ventPositions.length];
-            const baseBx = Math.round(pw * vPos + ((i * 7) % 9) - 4);
-            const floorY = getGroundY(baseBx, 'reef', pw, ph);
-            const maxRise = Math.max(40, floorY - 8);
-            const rise = (time * (0.0045 + (i % 3) * 0.0012) + i * 21) % maxRise;
-            const bx = baseBx + Math.sin(time * 0.0015 + i) * 2;
-            const by = floorY - 4 - rise;
-            pRect(bx, by, 2, 2, 'rgba(103, 232, 249, 0.35)');
-            pRect(bx, by, 1, 1, i % 3 === 0 ? '#f0abfc' : '#cffafe');
-        }
+        drawReefDynamicAtmosphere(time);
     }
     
     if (hab.sceneProfile === 'koi-pond') {
+<<<<<<< HEAD
+=======
+        drawKoiWaterReflectionPass(time);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         drawKoiPondDynamicAtmosphere(time, sceneCache.staticEnvCache?.img || null);
     }
     
@@ -601,6 +623,7 @@ if (hab.sceneProfile === 'wetland') {
     }
 
     if (hab.sceneProfile === 'koi-pond') {
+<<<<<<< HEAD
         const count = Math.min(ambientParticles.length, 24);
         for (let idx = 0; idx < count; idx++) {
             const pt = ambientParticles[idx];
@@ -613,6 +636,21 @@ if (hab.sceneProfile === 'wetland') {
             const lx = Math.round(pt.x);
             const ly = Math.round(pt.y);
             if (ly > 34) {
+=======
+        const koiWl = getKoiWaterlineY(ph);
+        const count = Math.min(ambientParticles.length, 20);
+        for (let idx = 0; idx < count; idx++) {
+            const pt = ambientParticles[idx];
+            pt.y += pt.speed * 0.36 * frameScale;
+            pt.x += (0.10 + Math.sin(time * 0.0012 + pt.phase) * 0.20) * frameScale;
+            if (pt.y > ph - 6 || pt.x > pw + 6) {
+                pt.y = 10 + Math.random() * Math.max(24, Math.floor(koiWl * 0.45));
+                pt.x = Math.random() * (pw * 0.65);
+            }
+            const lx = Math.round(pt.x);
+            const ly = Math.round(pt.y);
+            if (ly > koiWl + 4) {
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                 pRect(lx + 1, ly + 2, 2, 1, 'rgba(2, 12, 16, 0.28)');
             }
             if (idx % 3 === 0) {
@@ -671,6 +709,73 @@ if (hab.sceneProfile === 'wetland') {
                 pRect(pt.x, pt.y, 1, 1, `rgba(240, 248, 212, ${(0.14 + pulse * 0.26).toFixed(2)})`);
             }
         }
+<<<<<<< HEAD
+=======
+    } else if (hab.sceneProfile === 'wetland' && ambientParticles.length > 0) {
+        // Warm golden twilight fireflies hovering softly over the marsh reeds (Night) / drifting sunlit cattail fluff (Day)
+        const wl = getWetlandWaterlineY(ph);
+        const topLim = Math.round(ph * 0.30);
+        const botLim = Math.min(ph - 18, wl + 32);
+        const count = Math.min(ambientParticles.length, isLightMode ? 14 : 24);
+        for (let idx = 0; idx < count; idx++) {
+            const pt = ambientParticles[idx];
+            if (pt.y > botLim || pt.y < topLim) {
+                pt.y = topLim + Math.random() * Math.max(16, botLim - topLim);
+            }
+            pt.y -= pt.speed * (isLightMode ? 0.24 : 0.30) * frameScale;
+            pt.x += Math.sin(time * 0.0014 + pt.phase) * 0.22 * frameScale;
+            if (pt.y < topLim) { pt.y = botLim - 2; pt.x = 16 + Math.random() * (pw - 32); }
+            const pulse = 0.48 + 0.52 * Math.sin(time * 0.0036 + pt.phase * 2.2);
+            const gx = Math.round(pt.x);
+            const gy = Math.round(pt.y);
+            if (!isLightMode) {
+                const isMint = (idx % 3 === 0);
+                pRect(gx - 1, gy - 1, 3, 3, isMint ? `rgba(94, 234, 212, ${(pulse * 0.16).toFixed(2)})` : `rgba(250, 214, 96, ${(pulse * 0.20).toFixed(2)})`);
+                pRect(gx, gy, 1, 1, isMint ? `rgba(167, 243, 208, ${(0.28 + pulse * 0.65).toFixed(2)})` : `rgba(254, 243, 168, ${(0.30 + pulse * 0.65).toFixed(2)})`);
+            } else {
+                pRect(gx, gy, 1, 1, `rgba(245, 242, 224, ${(0.18 + pulse * 0.32).toFixed(2)})`);
+            }
+        }
+    } else if (hab.sceneProfile === 'betta-aquarium' && ambientParticles.length > 0) {
+        // Ultra-subtle suspended aquatic micro-motes & sunlit microscopic oxygen dust drifting gently in the tank current!
+        const count = Math.min(ambientParticles.length, isLightMode ? 14 : 18);
+        for (let idx = 0; idx < count; idx++) {
+            const pt = ambientParticles[idx];
+            pt.y -= pt.speed * 0.18 * frameScale;
+            pt.x += (0.05 + Math.sin(time * 0.0012 + pt.phase) * 0.14) * frameScale;
+            if (pt.y < 10) { pt.y = ph - 18; pt.x = 12 + Math.random() * (pw - 24); }
+            if (pt.x > pw - 8) pt.x = 10;
+            const pulse = 0.45 + 0.55 * Math.sin(time * 0.003 + pt.phase * 2);
+            const a = (isLightMode ? (0.14 + pulse * 0.22) : (0.10 + pulse * 0.18)).toFixed(2);
+            pRect(Math.round(pt.x), Math.round(pt.y), 1, 1, `rgba(216, 250, 254, ${a})`);
+        }
+    } else if (hab.sceneProfile === 'reef' && ambientParticles.length > 0) {
+        // Ethereal bioluminescent ocean sea-snow & plankton sparks drifting serenely above the coral lagoon floor!
+        const count = Math.min(ambientParticles.length, isLightMode ? 18 : 26);
+        for (let idx = 0; idx < count; idx++) {
+            const pt = ambientParticles[idx];
+            const floorLim = getGroundY(pt.x, 'reef', pw, ph) - 12;
+            pt.y -= pt.speed * 0.22 * frameScale;
+            pt.x += Math.sin(time * 0.0014 + pt.phase) * 0.16 * frameScale;
+            if (pt.y < 10 || pt.y > floorLim) { pt.y = Math.max(18, floorLim - 2); pt.x = 12 + Math.random() * (pw - 24); }
+            const pulse = 0.42 + 0.58 * Math.sin(time * 0.0035 + pt.phase * 2.1);
+            const gx = Math.round(pt.x);
+            const gy = Math.round(pt.y);
+            if (!isLightMode) {
+                const isOrchid = (idx % 3 === 0);
+                const isGold = (idx % 5 === 0);
+                const a = (0.18 + pulse * 0.56).toFixed(2);
+                const glowA = (pulse * 0.16).toFixed(2);
+                if (idx % 2 === 0) {
+                    pRect(gx - 1, gy - 1, 3, 3, isOrchid ? `rgba(232, 121, 249, ${glowA})` : `rgba(103, 232, 249, ${glowA})`);
+                }
+                pRect(gx, gy, 1, 1, isGold ? `rgba(254, 240, 138, ${a})` : (isOrchid ? `rgba(245, 208, 254, ${a})` : `rgba(165, 243, 252, ${a})`));
+            } else {
+                const a = (0.14 + pulse * 0.26).toFixed(2);
+                pRect(gx, gy, 1, 1, `rgba(220, 252, 255, ${a})`);
+            }
+        }
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     } else if (hab.sceneProfile !== 'arctic-tundra' && ambientParticles.length > 0) {
         setSceneFill(`rgb(${hab.rgb[0]},${hab.rgb[1]},${hab.rgb[2]})`);
         for (let idx = 0; idx < ambientParticles.length; idx++) {

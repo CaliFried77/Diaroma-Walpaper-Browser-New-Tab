@@ -283,6 +283,8 @@ import { refreshWeatherPreviewButtons, refreshDataManagerStats } from './service
             shortcutModal.classList.add('flex');
             shortcutModal.setAttribute('aria-hidden', 'false');
             shortcutModal.inert = false;
+            window.__weGlassRectsDirty = true;
+            if (typeof window.__weTrackGlassTransition === 'function') window.__weTrackGlassTransition(360);
             requestAnimationFrame(() => nameInput.focus());
         }
 
@@ -293,6 +295,8 @@ import { refreshWeatherPreviewButtons, refreshDataManagerStats } from './service
             shortcutModal.setAttribute('aria-hidden', 'true');
             shortcutModal.inert = true;
             editingShortcutIdx = null;
+            window.__weGlassRectsDirty = true;
+            if (typeof window.__weTrackGlassTransition === 'function') window.__weTrackGlassTransition(300);
             const target = shortcutModalOpener;
             shortcutModalOpener = null;
             if (restoreFocus && target && target.isConnected) target.focus();

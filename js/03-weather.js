@@ -864,9 +864,16 @@ import {
             const isKoiScene = HABITATS[currentHabitatIdx]?.sceneProfile === 'koi-pond';
             const isBotanicalScene = HABITATS[currentHabitatIdx]?.sceneProfile === 'botanical';
             const isArcticScene = HABITATS[currentHabitatIdx]?.sceneProfile === 'arctic-tundra';
+<<<<<<< HEAD
             const over = Math.max(WX.rain, WX.snow * .6, WX.thunder ? 1 : 0, WX.fog * .6, dim * .5);
             if (over > .05 && !isMeadowScene && !isKoiScene && !isBotanicalScene && !isArcticScene) { setSceneFill(light ? `rgba(100,116,139,${over * .28})` : `rgba(15,23,42,${over * .24})`); ctx.fillRect(0, 0, pw, ph); }
             if (!skyOk || isKoiScene) return;
+=======
+            const isWetlandScene = HABITATS[currentHabitatIdx]?.sceneProfile === 'wetland';
+            const over = Math.max(WX.rain, WX.snow * .6, WX.thunder ? 1 : 0, WX.fog * .6, dim * .5);
+            if (over > .05 && !isMeadowScene && !isKoiScene && !isBotanicalScene && !isArcticScene && !isWetlandScene) { setSceneFill(light ? `rgba(100,116,139,${over * .28})` : `rgba(15,23,42,${over * .24})`); ctx.fillRect(0, 0, pw, ph); }
+            if (!skyOk) return;
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
             if (!light && dim < .88) {
                 setSceneFill('#e2e8f0');
                 WX.stars.forEach(st => { ctx.globalAlpha = Math.max(0, (.22 + .52 * Math.sin(time * .0025 + st.ph)) * (1 - dim * 0.8)); ctx.fillRect(Math.round(st.x), Math.round(st.y), 1, 1); });
@@ -884,7 +891,11 @@ import {
             if (light) drawSun(bx, by, time); else drawMoon(bx, by, WX.moonPhase);
             ctx.globalAlpha = 1;
             if (!suppressClouds) WX.clouds.forEach((c, cIdx) => {
+<<<<<<< HEAD
                 if (isMeadowScene || isBotanicalScene || isArcticScene) return;
+=======
+                if (isMeadowScene || isKoiScene || isBotanicalScene || isArcticScene || isWetlandScene) return;
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                 c.x += c.v * (c.layer ? .6 : 1) * (1 + WX.wind / 20) * (WX.wx >= 0 ? 1 : -1) * frameScale;
                 if (c.x > pw + 80) c.x = -c.w - 40; if (c.x < -c.w - 80) c.x = pw + 40;
                 const y = Math.round(c.y + c.layer * 11);

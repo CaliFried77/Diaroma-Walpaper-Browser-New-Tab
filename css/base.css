@@ -174,6 +174,7 @@ body.theme-light .pixel-text {
     --ag-blur: 14px;
     --ag-sat: 185%;
     --ag-bright: 1.04;
+<<<<<<< HEAD
     --ag-bg: linear-gradient(156deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 50%, rgba(255, 255, 255, 0.07) 100%), rgba(16, 16, 20, 0.34);
     --ag-pill-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%), rgba(16, 16, 20, 0.30);
     --ag-pill-hover-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 100%), rgba(24, 24, 28, 0.36);
@@ -188,10 +189,25 @@ body.theme-light .pixel-text {
         inset 0 -1px 0.5px rgba(255, 255, 255, 0.12);
     --ag-pocket-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.035) 100%);
     --ag-pocket-border: rgba(255, 255, 255, 0.15);
+=======
+    --ag-bg: linear-gradient(156deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 55%, rgba(255, 255, 255, 0.06) 100%), rgba(16, 18, 22, 0.18);
+    --ag-pill-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 100%), rgba(16, 18, 22, 0.14);
+    --ag-pill-hover-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 100%), rgba(22, 24, 30, 0.20);
+    --ag-pill-active-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.08) 100%), rgba(24, 26, 32, 0.26);
+    --ag-popover-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 52%, rgba(255, 255, 255, 0.05) 100%), rgba(16, 18, 22, 0.34);
+    --ag-rim-border: rgba(255, 255, 255, 0.22);
+    --ag-rim-grad: linear-gradient(148deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.14) 36%, rgba(255, 255, 255, 0.06) 68%, rgba(255, 255, 255, 0.16) 100%);
+    --ag-shadow:
+        0 6px 18px -6px rgba(0, 0, 0, 0.14),
+        inset 0 0.5px 0 rgba(255, 255, 255, 0.28);
+    --ag-pocket-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.025) 100%);
+    --ag-pocket-border: rgba(255, 255, 255, 0.13);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 }
 
 body.theme-light {
     --ag-bright: 1.02;
+<<<<<<< HEAD
     --ag-bg: linear-gradient(156deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.10) 52%, rgba(255, 255, 255, 0.18) 100%), rgba(20, 22, 26, 0.34);
     --ag-pill-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.12) 100%), rgba(20, 22, 26, 0.32);
     --ag-pill-hover-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.18) 100%), rgba(24, 26, 32, 0.38);
@@ -206,6 +222,20 @@ body.theme-light {
         inset 0 -1px 0.5px rgba(255, 255, 255, 0.24);
     --ag-pocket-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.05) 100%);
     --ag-pocket-border: rgba(255, 255, 255, 0.24);
+=======
+    --ag-bg: linear-gradient(156deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 54%, rgba(255, 255, 255, 0.12) 100%), rgba(20, 24, 30, 0.16);
+    --ag-pill-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 100%), rgba(20, 24, 30, 0.14);
+    --ag-pill-hover-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.12) 100%), rgba(24, 28, 34, 0.18);
+    --ag-pill-active-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.14) 100%), rgba(26, 30, 36, 0.24);
+    --ag-popover-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0.09) 100%), rgba(18, 22, 28, 0.34);
+    --ag-rim-border: rgba(255, 255, 255, 0.34);
+    --ag-rim-grad: linear-gradient(148deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.20) 36%, rgba(255, 255, 255, 0.08) 68%, rgba(255, 255, 255, 0.22) 100%);
+    --ag-shadow:
+        0 6px 16px -6px rgba(0, 0, 0, 0.10),
+        inset 0 0.5px 0 rgba(255, 255, 255, 0.42);
+    --ag-pocket-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.035) 100%);
+    --ag-pocket-border: rgba(255, 255, 255, 0.18);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 }
 
 /* Retire software lens copy canvases — GPU compositor + native backdrop-filter render directly! */
@@ -285,6 +315,7 @@ canvas.glass-lens {
     background: var(--ag-pill-bg);
     backdrop-filter: blur(18px) saturate(210%) brightness(var(--ag-bright));
     -webkit-backdrop-filter: blur(18px) saturate(210%) brightness(var(--ag-bright));
+<<<<<<< HEAD
     border: 1px solid rgba(255, 255, 255, 0.16);
     box-shadow:
         0 10px 26px -6px rgba(0, 0, 0, 0.40),
@@ -292,6 +323,14 @@ canvas.glass-lens {
         inset 0 -1px 0.5px rgba(255, 255, 255, 0.12);
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.52);
     transition: transform 0.26s cubic-bezier(0.22, 1.08, 0.36, 1),
+=======
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+        0 4px 12px -4px rgba(0, 0, 0, 0.12),
+        inset 0 0.5px 0 rgba(255, 255, 255, 0.24);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.48);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                 background 0.20s ease,
                 border-color 0.20s ease,
                 box-shadow 0.20s ease;
@@ -302,7 +341,11 @@ canvas.glass-lens {
     position: absolute;
     inset: 0;
     border-radius: inherit;
+<<<<<<< HEAD
     padding: 1.25px;
+=======
+    padding: 1px;
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     background: var(--ag-rim-grad);
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
@@ -314,6 +357,7 @@ canvas.glass-lens {
 
 .optical-pill:hover {
     background: var(--ag-pill-hover-bg);
+<<<<<<< HEAD
     transform: translateY(-1px) scale(1.015);
     box-shadow:
         0 14px 32px -6px rgba(0, 0, 0, 0.46),
@@ -322,11 +366,22 @@ canvas.glass-lens {
 
 .optical-pill:active {
     transform: translateY(0) scale(0.985);
+=======
+    transform: translateY(-0.5px) scale(1.012);
+    box-shadow:
+        0 6px 16px -6px rgba(0, 0, 0, 0.14),
+        inset 0 0.5px 0 rgba(255, 255, 255, 0.34);
+}
+
+.optical-pill:active {
+    transform: scale(0.988);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 }
 
 .optical-pill.is-popover-open,
 .optical-pill[aria-expanded="true"] {
     background: var(--ag-pill-active-bg);
+<<<<<<< HEAD
     border-color: rgba(255, 255, 255, 0.42);
     box-shadow:
         0 12px 28px -6px rgba(0, 0, 0, 0.42),
@@ -346,6 +401,24 @@ canvas.glass-lens {
         inset 0 -1px 0.5px rgba(255, 255, 255, 0.16),
         inset 1px 0 0.5px rgba(255, 255, 255, 0.20);
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.46);
+=======
+    border-color: rgba(255, 255, 255, 0.30);
+    box-shadow:
+        0 6px 16px -6px rgba(0, 0, 0, 0.14),
+        inset 0 0.5px 0 rgba(255, 255, 255, 0.38);
+}
+
+.editorial-modal {
+    border-radius: 26px;
+    background: var(--ag-popover-bg);
+    backdrop-filter: blur(var(--ag-blur)) saturate(var(--ag-sat)) brightness(var(--ag-bright)) contrast(1.02);
+    -webkit-backdrop-filter: blur(var(--ag-blur)) saturate(var(--ag-sat)) brightness(var(--ag-bright)) contrast(1.02);
+    border: 1px solid var(--ag-rim-border);
+    box-shadow:
+        0 14px 36px -12px rgba(0, 0, 0, 0.22),
+        inset 0 0.5px 0 rgba(255, 255, 255, 0.28);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.44);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 }
 
 .popover-panel {
@@ -385,6 +458,7 @@ canvas.glass-lens {
 }
 
 main.main-content {
+<<<<<<< HEAD
     transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1),
                 transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -398,6 +472,27 @@ body.has-open-popover main.main-content {
    WEBGL2 PHYSICAL LIQUID GLASS ACTIVE OVERRIDES
    Floating glass surfaces let WebGL2 render 100% of the curved-rim refraction,
    chromatic dispersion & wet Fresnel catchlights directly underneath with ZERO grey blur veil.
+=======
+    transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+                transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.has-open-popover main.main-content {
+    transform: scale(0.992);
+}
+
+.ag-occluded-by-popover {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* =========================================================
+   THREE.JS WEBGL2 + GLSL ES 3.00 PHOTOREALISTIC LIQUID GLASS OVERRIDES
+   Three.js renders 100% of real-time Snell refraction, curved meniscus depth,
+   HDR environment reflections, Fresnel catchlights & optical scattering;
+   HTML/CSS remains strictly responsible for razor-sharp icons, text & spring motion.
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
    ========================================================= */
 body.ag-webgl-liquid-active :is(
     #searchForm.optical-glass,
@@ -406,7 +501,18 @@ body.ag-webgl-liquid-active :is(
     #weMusicWidget.optical-glass,
     #weSystemWidget.optical-glass,
     .main-header .optical-pill,
+<<<<<<< HEAD
     #pinnedFocusBanner.optical-pill
+=======
+    .main-header .optical-pill:hover,
+    .main-header .optical-pill:active,
+    .main-header .optical-pill.is-popover-open,
+    .main-header .optical-pill[aria-expanded="true"],
+    #pinnedFocusBanner.optical-pill,
+    .focus-stage-shell,
+    .popover-panel.editorial-modal,
+    #shortcutModal .editorial-modal
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 ) {
     background: transparent !important;
     backdrop-filter: none !important;
@@ -422,7 +528,12 @@ body.ag-webgl-liquid-active :is(
     #weMusicWidget.optical-glass,
     #weSystemWidget.optical-glass,
     .main-header .optical-pill,
+<<<<<<< HEAD
     #pinnedFocusBanner.optical-pill
+=======
+    #pinnedFocusBanner.optical-pill,
+    .focus-stage-shell
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 )::before,
 body.ag-webgl-liquid-active :is(
     #searchForm.optical-glass,
@@ -431,7 +542,12 @@ body.ag-webgl-liquid-active :is(
     #weMusicWidget.optical-glass,
     #weSystemWidget.optical-glass,
     .main-header .optical-pill,
+<<<<<<< HEAD
     #pinnedFocusBanner.optical-pill
+=======
+    #pinnedFocusBanner.optical-pill,
+    .focus-stage-shell
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 )::after {
     display: none !important;
 }
@@ -442,6 +558,7 @@ body.ag-webgl-liquid-active :is(
     #headlineBar.optical-glass,
     #weMusicWidget.optical-glass,
     #weSystemWidget.optical-glass,
+<<<<<<< HEAD
     .main-header .optical-pill
 ) {
     text-shadow: 0 1px 2.5px rgba(0, 0, 0, 0.90), 0 0 10px rgba(0, 0, 0, 0.45);
@@ -466,6 +583,45 @@ body.theme-light.ag-webgl-liquid-active .popover-panel.editorial-modal,
 body.theme-light.ag-webgl-liquid-active #shortcutModal .editorial-modal {
     background: linear-gradient(160deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.07) 48%, rgba(255, 255, 255, 0.12) 100%), rgba(18, 19, 23, 0.58) !important;
     border-color: rgba(255, 255, 255, 0.44) !important;
+=======
+    .main-header .optical-pill,
+    #pinnedFocusBanner.optical-pill,
+    .focus-stage-shell,
+    .popover-panel.editorial-modal,
+    #shortcutModal .editorial-modal
+) {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.68);
+}
+
+body.ag-webgl-liquid-active #searchInput::placeholder {
+    color: rgba(255, 255, 255, 0.78);
+}
+
+body.ag-webgl-liquid-active .optical-pill:hover {
+    transform: translateY(-0.5px) scale(1.012);
+}
+
+body.ag-webgl-liquid-active .optical-pill:active {
+    transform: scale(0.985);
+}
+
+body.ag-webgl-liquid-active #shortcutsGrid .shortcut-card.optical-glass:hover {
+    transform: translateY(-1px) scale(1.018);
+}
+
+body.ag-webgl-liquid-active #shortcutsGrid .shortcut-card.optical-glass:active {
+    transform: scale(0.982);
+}
+
+body.ag-webgl-liquid-active #searchForm.optical-glass:focus-within {
+    transform: scale(1.004);
+}
+
+body.ag-webgl-liquid-active .main-header .optical-pill svg,
+body.ag-webgl-liquid-active #searchForm svg,
+body.ag-webgl-liquid-active .focus-stage-shell svg {
+    filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.42));
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 }
 
 .popover-panel[aria-hidden="true"] { visibility: hidden; }

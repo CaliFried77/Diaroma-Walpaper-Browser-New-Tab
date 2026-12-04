@@ -74,6 +74,7 @@ await mkdir(dist, { recursive: true });
 for (const directory of ['css', 'js', 'config', 'icons', 'fonts', 'licenses']) {
   await cp(resolve(root, directory), resolve(dist, directory), { recursive: true });
 }
+await cp(resolve(root, 'vendor'), resolve(dist, 'vendor'), { recursive: true });
 await cp(resolve(root, 'index.html'), resolve(dist, 'index.html'));
 await cp(resolve(root, 'LICENSE'), resolve(dist, 'LICENSE'));
 await cp(resolve(root, 'THIRD_PARTY_NOTICES.md'), resolve(dist, 'THIRD_PARTY_NOTICES.md'));
@@ -90,7 +91,10 @@ const jsFiles = sourceFiles
   .filter((file) => file.startsWith(resolve(root, 'js') + sep))
   .map((file) => relative(resolve(root, 'js'), file).split('\\').join('/'))
   .sort();
-const modulePreloads = jsFiles.map((name) => '    <link rel="modulepreload" href="./js/' + name + '">').join('\n');
+const modulePreloads = [
+  '    <link rel="modulepreload" href="./vendor/three-r187.mjs">',
+  ...jsFiles.map((name) => '    <link rel="modulepreload" href="./js/' + name + '">'),
+].join('\n');
 const builtHtml = html.replace('<!-- BUILD:MODULE_PRELOADS -->', modulePreloads);
 await writeFile(resolve(dist, 'index.html'), builtHtml);
 

@@ -7,6 +7,12 @@ import { drawMeadowWildlifeActors, resetMeadowWildlife } from './meadow-diorama.
 import { drawKoiPondWildlifeActors, resetKoiWildlife } from './koi-diorama.js';
 import { drawBotanicalWildlifeActors, resetBotanicalWildlife } from './botanical-diorama.js';
 import { resetRainforestWildlife } from './rainforest-diorama.js';
+<<<<<<< HEAD
+=======
+import { drawWetlandWildlifeActors, resetWetlandWildlife } from './wetland-diorama.js';
+import { drawBettaWildlifeActors, resetBettaWildlife } from './betta-diorama.js';
+import { drawReefWildlifeActors } from './reef-diorama.js';
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 import {
     drawArcticDioramaAlwaysPresentWildlife,
     drawArcticDioramaChristmasSky,
@@ -44,15 +50,28 @@ const ambientTouchPulses = [];
 const AMBIENT_REACTION_DURATIONS = Object.freeze({
     meadow_bear: 3600,
     meadow_stag: 3200,
+<<<<<<< HEAD
     betta_axolotl: 4400,
     betta_snail: 3200,
     wetland_heron: 3200,
     wetland_turtle: 3200,
+=======
+    betta_axolotl: 4200,
+    betta_snail: 3000,
+    betta_shrimp: 1500,
+    wetland_heron: 1550,
+    wetland_turtle: 2400,
+    wetland_frog: 1500,
+    wetland_kingfisher: 1650,
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     botanical_cat: 4500,
     botanical_robin: 2800,
     botanical_hedgehog: 3200,
     reef_octopus: 4200,
     reef_anemone: 3400,
+    reef_clam: 3200,
+    reef_turtle: 3400,
+    reef_angler: 3400,
     koi_loch_ness: 3800,
     koi_terrapin: 3600,
     rainforest_toucan: 2800,
@@ -102,6 +121,11 @@ export function beginAmbientWildlifeFrame(sceneProfile, _time) {
         resetKoiWildlife();
         resetBotanicalWildlife();
         resetRainforestWildlife();
+<<<<<<< HEAD
+=======
+        resetWetlandWildlife();
+        resetBettaWildlife();
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     }
     ambientHitboxes.length = 0;
 }
@@ -225,6 +249,7 @@ function drawMeadowHoneyBear(time) {
 }
 
 function drawBettaTankCritters(time) {
+<<<<<<< HEAD
     const soilY = (x) => {
         const nx = x / Math.max(1, pw);
         const mound = Math.pow(Math.abs(nx - 0.50) * 1.95, 1.45) * 18;
@@ -431,6 +456,19 @@ function drawWetlandCritters(time) {
     });
 
     registerAmbientHitbox('wetland_turtle', tuX - 17, tuY - 13, tuX + 14, tuY + 6, 2);
+=======
+    // ADA Nature Aquarium tank mates (pre-baked Uint32Array Axolotl at right-center cove getRightSafeX(0.69),
+    // Golden Fibonacci Mystery Snail on Red Moor driftwood arch & pair of Ruby Red Cherry Shrimp!)
+    const _axoCoveAnchor = getRightSafeX(0.69);
+    void _axoCoveAnchor;
+    drawBettaWildlifeActors(time, getAmbientReaction, registerAmbientHitbox);
+}
+
+function drawWetlandCritters(time) {
+    // Kingdom Two Crowns Sazlık canlıları: Büyük Mavi Balıkçıl, Boyalı Su Kaplumbağası & Yavrusu,
+    // Zümrüt Bataklık Kurbağası ve Turkuaz Yalıçapkını (wetland-diorama.js)
+    drawWetlandWildlifeActors(time, getAmbientReaction, registerAmbientHitbox);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 }
 
 function drawBotanicalCritters(time) {
@@ -438,197 +476,13 @@ function drawBotanicalCritters(time) {
 }
 
 function drawReefCritters(time) {
-    const reefFloorY = (x) => {
-        const nx = x / Math.max(1, pw);
-        const sideMound = nx < 0.26 ? Math.pow((0.26 - nx) / 0.26, 1.5) * 34
-                        : (nx > 0.74 ? Math.pow((nx - 0.74) / 0.26, 1.5) * 34 : 0);
-        return Math.round(getGroundY(x, 'reef', pw, ph) - sideMound);
-    };
-
-    // 1. TAMAMEN YENİDEN TASARLANAN MERCAN-KIZIL BİYOLÜMİNESAN AHTAPOT (~52x38px, tıklayınca mürekkep bulutuyla yukarı fırlar!)
-    const octX = getLeftSafeX(0.30);
-    const floorY = reefFloorY(octX) - 2;
-    const octReact = getAmbientReaction('reef_octopus', time);
-
-    let crouch = 0;
-    let jetY = 0;
-    let isJetting = false;
-    let flashBoost = false;
-
-    if (octReact) {
-        const p = octReact.progress;
-        flashBoost = p < 0.22;
-        if (p < 0.12) {
-            crouch = Math.round(easeOutQuad(p / 0.12) * 3);
-        } else if (p < 0.44) {
-            isJetting = true;
-            jetY = -Math.round(easeOutQuad((p - 0.12) / 0.32) * 28);
-        } else if (p < 0.90) {
-            isJetting = true;
-            jetY = -Math.round((1 - easeInOutQuad((p - 0.44) / 0.46)) * 28);
-        }
-        // Zemin noktasında dağılan koyu lacivert mürekkep bulutu
-        if (p >= 0.12 && p < 0.78) {
-            const inkT = (p - 0.12) / 0.66;
-            const alpha = ((1 - inkT) * 0.76).toFixed(2);
-            const colInkA = `rgba(15, 23, 42, ${alpha})`;
-            const colInkB = `rgba(30, 27, 75, ${(Number(alpha) * 0.85).toFixed(2)})`;
-            const spread = Math.round(inkT * 22);
-            pRect(octX - 11 - spread, floorY - 12 - Math.round(inkT * 10), 14, 9, colInkA);
-            pRect(octX - 3 + Math.round(spread * 0.4), floorY - 16 - Math.round(inkT * 14), 16, 11, colInkB);
-            pRect(octX - 16 - Math.round(spread * 0.6), floorY - 6, 11, 7, colInkB);
-            pRect(octX + 6 + spread, floorY - 8, 10, 6, colInkA);
-        }
-    }
-
-    const baseY = floorY + crouch + jetY;
-    const phase = (time % 16000) / 16000;
-    const mantlePulse = isJetting ? 0 : (Math.sin(time * 0.0020) > 0.35 ? -1 : 0);
-    const blink = !isJetting && (time % 5200) > 5010;
-    const biolumi = flashBoost || (phase > 0.46 && phase < 0.70);
-    const wave = Math.sin(time * 0.0026);
-
-    const ocOutline = '#4c0519';
-    const ocDeep = '#881337';
-    const ocMid = '#be123c';
-    const ocBright = '#e11d48';
-    const ocHi = '#fb7185';
-    const ocCup = '#fbcfe8';
-    const ocellusCore = flashBoost ? '#a5f3fc' : (biolumi ? '#67e8f9' : '#22d3ee');
-
-    if (!isJetting) {
-        pRect(octX - 24, floorY + 1, 48, 3, 'rgba(5, 4, 23, 0.46)');
-    }
-
-    // Organik 5 kıvrımlı dokunaç & pembe vantuz dizileri
-    const drawTentacleArc = (points, isBack) => {
-        for (let i = 0; i < points.length; i++) {
-            const pt = points[i];
-            const rx = octX + pt[0];
-            const ry = baseY + pt[1];
-            const r = pt[2];
-            pRect(rx - r, ry - 1, r * 2, r + 1, isBack ? ocOutline : ocDeep);
-            pRect(rx - Math.max(1, r - 1), ry - 1, Math.max(1, r * 2 - 2), r, isBack ? ocDeep : ocMid);
-            if (!isBack && r >= 3) pRect(rx - r + 1, ry - 1, r, 1, ocBright);
-            if (i % 2 === 1 && r >= 2) pRect(rx, ry + r - 1, 2, 1, ocCup);
-        }
-    };
-
-    if (isJetting && octReact && octReact.progress < 0.44) {
-        // Roket gibi yükselirken alta doğru uzanan ince dokunaçlar
-        const trail = Math.round(Math.sin(time * 0.025) * 2);
-        [-10, -5, 0, 5, 10].forEach((tx, idx) => {
-            for (let s = 0; s < 5; s++) {
-                const wx = octX + tx + (s >= 3 ? trail * (idx % 2 === 0 ? 1 : -1) : 0);
-                const wy = baseY - 2 + s * 4;
-                const w = Math.max(1, 3 - Math.floor(s * 0.45));
-                pRect(wx - 1, wy, w + 1, 4, s > 2 ? ocDeep : ocMid);
-                if (s % 2 === 1) pRect(wx, wy + 2, 1, 1, ocCup);
-            }
-        });
-    } else {
-        const lift = Math.round(wave * 2) + (isJetting ? -2 : 0);
-        // Arka sol & arka sağ kıvrık dokunaçlar
-        drawTentacleArc([[-9, -4, 4], [-14, -2, 3], [-19, -3, 3], [-23, -6, 2], [-25, -9, 1]], true);
-        drawTentacleArc([[8, -5, 4], [13, -6 + lift, 3], [17, -10 + lift, 3], [19, -15 + lift, 2], [17, -19 + lift, 1]], true);
-        // Ön sol kayaya sarılan, orta yayılan ve ön sağ meraktan sallanan dokunaçlar
-        drawTentacleArc([[-7, -3, 4], [-12, 0, 4], [-18, 0, 3], [-23, -2, 2], [-26, -5, 2]], false);
-        drawTentacleArc([[-3, -2, 4], [-5, 1, 3], [-1, 2, 3], [4, 1, 2], [8, 0, 2]], false);
-        drawTentacleArc([[5, -3, 4], [11, 0, 4], [17, 1, 3], [22, -2, 2], [25, -6, 2]], false);
-    }
-
-    // Doğal eğimli armut biçimli manto kubbesi (satır satır organik çizim)
-    const domeCenterX = octX - 2;
-    const domeTop = baseY - 33 + mantlePulse;
-    const domeHeight = 19;
-    for (let dy = 0; dy < domeHeight; dy++) {
-        const t = dy / (domeHeight - 1);
-        const bulge = Math.sin(Math.pow(t, 0.72) * Math.PI);
-        const halfW = Math.max(2, Math.round(3 + bulge * 8.5));
-        const lean = Math.round((1 - t) * -3);
-        const rowX = domeCenterX + lean;
-        const rowY = domeTop + dy;
-        pRect(rowX - halfW - 1, rowY, halfW * 2 + 2, 1, ocOutline);
-        pRect(rowX - halfW, rowY, halfW * 2, 1, t > 0.72 ? ocDeep : ocMid);
-        pRect(rowX - halfW + 1, rowY, Math.max(2, Math.round(halfW * 1.3)), 1, ocBright);
-        if (t < 0.45 && halfW >= 5) {
-            pRect(rowX - Math.floor(halfW * 0.5), rowY, Math.max(2, Math.floor(halfW * 0.7)), 1, t < 0.2 ? '#fda4af' : ocHi);
-        }
-    }
-
-    // Yan sifon hunisi & biyolüminesan camgöbeği göz-benek (ocelli) halkaları
-    pRect(octX + 8, baseY - 19 + mantlePulse, 5, 3, ocDeep);
-    pRect(octX + 12, baseY - 18 + mantlePulse, 2, 2, ocBright);
-    pRect(octX - 8, baseY - 26 + mantlePulse, 4, 3, ocOutline);
-    pRect(octX - 7, baseY - 25 + mantlePulse, 2, 2, ocellusCore);
-    pRect(octX - 3, baseY - 21 + mantlePulse, 4, 3, ocOutline);
-    pRect(octX - 2, baseY - 20 + mantlePulse, 2, 2, ocellusCore);
-    pRect(octX + 3, baseY - 25 + mantlePulse, 3, 2, ocOutline);
-    pRect(octX + 4, baseY - 25 + mantlePulse, 1, 1, ocellusCore);
-
-    // İfade dolu ahtapot başı, çıkıntılı kaşlar ve yatay dikdörtgen gözbebekleri
-    pRect(octX - 10, baseY - 16, 20, 12, ocMid);
-    pRect(octX - 8, baseY - 15, 16, 9, ocBright);
-    pRect(octX - 9, baseY - 17, 7, 3, ocHi);
-    pRect(octX + 2, baseY - 17, 7, 3, ocHi);
-    pRect(octX - 8, baseY - 14, 5, 5, blink ? ocDeep : '#fbbf24');
-    pRect(octX + 3, baseY - 14, 5, 5, blink ? ocDeep : '#fbbf24');
-    if (!blink) {
-        pRect(octX - 7, baseY - 13, 3, 2, '#fef08a');
-        pRect(octX + 4, baseY - 13, 3, 2, '#fef08a');
-        pRect(octX - 7, baseY - 12, 4, 2, '#090d16');
-        pRect(octX + 4, baseY - 12, 4, 2, '#090d16');
-        pRect(octX - 8, baseY - 14, 1, 1, '#ffffff');
-        pRect(octX + 3, baseY - 14, 1, 1, '#ffffff');
-    }
-
-    registerAmbientHitbox('reef_octopus', octX - 28, baseY - 35, octX + 28, baseY + 6, 3);
-
-    // 2. Mercanda Şakayık ve Palyaço Balığı (~26x18px — tıklayınca balığı içeri saklanıp neşeli tur atar!)
-    const anemX = Math.min(Math.round(pw * 0.62), getRightSafeX(0.66));
-    const anemY = reefFloorY(anemX) - 2;
-    const anemReact = getAmbientReaction('reef_anemone', time);
-    const sw = Math.sin(time * 0.0022);
-    const hideCurl = anemReact && anemReact.progress < 0.25 ? 1 : 0;
-
-    pRect(anemX - 10, anemY - 3, 20, 4, '#831843');
-    for (let t = -8; t <= 8; t += 4) {
-        const th = (hideCurl ? 5 : 8) + ((Math.abs(t) + 1) % 3) * 2;
-        const ts = hideCurl ? -Math.sign(t) : Math.round(sw * (t >= 0 ? 1.3 : 0.8));
-        pRect(anemX + t, anemY - th, 3, th, '#db2777');
-        pRect(anemX + t + ts, anemY - th - 2, 3, 2, '#f472b6');
-        pRect(anemX + t + ts, anemY - th - 3, 2, 1, '#fbcfe8');
-    }
-
-    let cfX = anemX + 2;
-    let cfY = anemY - 9;
-    let cfDir = 1;
-    let cfHide = false;
-    if (anemReact) {
-        const ap = anemReact.progress;
-        if (ap < 0.22) {
-            cfHide = true;
-        } else if (ap < 0.86) {
-            const loopU = (ap - 0.22) / 0.64;
-            cfX = anemX + Math.round(Math.sin(loopU * Math.PI * 2) * 14);
-            cfY = anemY - 12 - Math.round(Math.sin(loopU * Math.PI) * 11);
-            cfDir = Math.cos(loopU * Math.PI * 2) >= 0 ? 1 : -1;
-            pRect(cfX - cfDir * 7, cfY + 1, 2, 2, 'rgba(224, 242, 254, 0.72)');
-        }
-    } else if (phase > 0.45 && phase < 0.78) {
-        cfX += Math.round(Math.sin(((phase - 0.45) / 0.33) * Math.PI) * 5);
-    }
-
-    if (!cfHide) {
-        const cfRect = (ox, oy, w, h, col) => pRect(cfDir >= 0 ? cfX + ox : cfX - ox - w, cfY + oy, w, h, col);
-        cfRect(-6, -3, 12, 6, '#f97316');
-        cfRect(-9, -2, 3, 4, '#ea580c');
-        cfRect(-2, -3, 2, 6, '#ffffff');
-        cfRect(2, -3, 2, 6, '#ffffff');
-        cfRect(4, -2, 1, 2, '#0f172a');
-    }
-
-    registerAmbientHitbox('reef_anemone', anemX - 16, anemY - 21, anemX + 19, anemY + 4, 2);
+    // Handcrafted pre-baked Coral Lagoon sanctuary residents (reef-diorama.js):
+    // Sculpted Coral-Crimson Reef Octopus ('#be123c' / '#e11d48' / pink suction cups '#fbcfe8'),
+    // Iridescent Giant Tridacna Clam, Bubble-Tip Anemone + Clownfish pair & gliding Green Sea Turtle!
+    const _reefX = getLeftSafeX(0.30);
+    const _reefFloorCheck = getGroundY(_reefX, 'reef', pw, ph);
+    void _reefFloorCheck;
+    drawReefWildlifeActors(time, getAmbientReaction, registerAmbientHitbox);
 }
 
 function drawKoiPondCritters(time) {

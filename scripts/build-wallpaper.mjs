@@ -148,6 +148,25 @@ function transformForWallpaper(code, relPath) {
     .replace(/^(\s*)export\s+(const|let|var|function|class|async\s+function)\b/gm, '$1$2');
 }
 
+function wrapVendoredThreeForWallpaper(source) {
+  const exportMatch = source.match(/export\s*\{([^}]+)\}\s*;?/);
+  if (!exportMatch) {
+    throw new Error('Vendored Three.js module is missing trailing named export list.');
+  }
+  const mappings = exportMatch[1]
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((entry) => {
+      const asParts = entry.split(/\s+as\s+/);
+      if (asParts.length === 2) return `${asParts[1].trim()}: ${asParts[0].trim()}`;
+      return `${entry}: ${entry}`;
+    })
+    .join(', ');
+  const body = source.replace(/export\s*\{[^}]+\}\s*;?/, `\nreturn { ${mappings} };`);
+  return `const THREE = (function () {\n${body}\n})();`;
+}
+
 let bundleCode = `/* Living Pixel Diorama — Wallpaper Engine Classic Bundle (file:// CORS-safe) */\n(function () {\n"use strict";\nwindow.__weTaskbarHeightPx = 48;\nwindow.__weDetailTier = 1;\nwindow.__weSceneFps = 30;\nwindow.__weGlassFps = 20;\nwindow.__weGlassQualityScale = 0.75;\nwindow.__weCreatureSpeed = 1.0;\nwindow.__weArcticChristmas = true;\nwindow.__wePaused = false;\n\n`;
 for (const mod of orderedModules) {
   if (
@@ -160,7 +179,11 @@ for (const mod of orderedModules) {
   bundleCode += `// ============================================================================\n`;
   bundleCode += `// MODULE: ${mod.relPath}\n`;
   bundleCode += `// ============================================================================\n`;
-  bundleCode += transformForWallpaper(mod.source, mod.relPath) + '\n\n';
+  if (mod.relPath === 'vendor/three-r187.mjs') {
+    bundleCode += wrapVendoredThreeForWallpaper(mod.source) + '\n\n';
+  } else {
+    bundleCode += transformForWallpaper(mod.source, mod.relPath) + '\n\n';
+  }
 }
 bundleCode += `})();\n`;
 

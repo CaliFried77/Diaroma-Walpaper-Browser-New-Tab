@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /* PIXEL GPU ENGINE — Zero-Dependency WebGL2 2-Pass Pixel-Art & Physical Liquid Glass Engine.
    - Pass 1: Renders biome shaders (Koi water mirror reflections, animated underwater caustics,
      dynamic lantern point light, concentric ripples, crisp integer pixel-art) into an offscreen FBO.
@@ -10,13 +11,49 @@
 // BÖLÜM BAŞI: WEBGL2 PİKSEL KOMPOZİTÖR + FİZİKSEL SIVI CAM MOTORU
 // ============================================================================
 
+=======
+/* PIXEL GPU ENGINE — Unified Three.js + WebGL 2.0 + GLSL ES 3.00 Compositor & Liquid Glass Engine.
+   - Single shared THREE.WebGLRenderer (WebGL 2.0) + shared THREE.WebGLRenderTarget pipeline:
+     * Pass 0 (cached on biome/theme/weather change): Procedural HDR Equirectangular Environment Map
+       -> hdrEnvTarget (THREE.WebGLRenderTarget, RGBM HDR radiance for realistic sky/sun reflections)
+     * Pass 1: Biome pixel-art & water/caustic/lantern shader -> postTarget (THREE.WebGLRenderTarget)
+     * Pass 1B (half-res, active only when widgets visible): 2-pass separable optical scattering blur
+       -> blurTargetA / blurTargetB (THREE.WebGLRenderTarget)
+     * Pass 2: Photorealistic GLSL ES 3.00 Liquid Glass shader -> Screen
+       (3D convex dome & meniscus SDF, Snell's Law refraction, Cauchy chromatic dispersion,
+        Schlick Fresnel + HDR environment mapping, GGX specular, dynamic mouse/touch light & click ripples)
+   - Graceful zero-noise fallback to Canvas2D in headless/Node/non-WebGL2 runtimes. */
+
+import * as THREE from '../vendor/three-r187.mjs';
+import {
+    MAX_GLASS_RECTS,
+    getBiomeHdrPalette,
+    FULLSCREEN_VERT_SRC,
+    HDR_ENV_FRAG_SRC,
+    OPTICAL_BLUR_FRAG_SRC,
+    LIQUID_GLASS_FRAG_SRC,
+} from './three-liquid-glass.js';
+
+// ============================================================================
+// BÖLÜM BAŞI: THREE.JS WEBGL2 PİKSEL KOMPOZİTÖR + FİZİKSEL SIVI CAM MOTORU
+// ============================================================================
+
+export { MAX_GLASS_RECTS };
+
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 export const BIOME_GPU_PROFILES = Object.freeze({
     none: { id: 0, caustics: 0.0, reflect: 0.0, shimmer: 0.0, warmth: 0.0 },
     'koi-pond': { id: 1, caustics: 1.0, reflect: 1.0, shimmer: 0.55, warmth: 0.14 },
     meadow: { id: 2, caustics: 0.0, reflect: 0.15, shimmer: 0.85, warmth: 0.12 },
+<<<<<<< HEAD
     'betta-aquarium': { id: 3, caustics: 0.72, reflect: 0.0, shimmer: 0.25, warmth: 0.08 },
     reef: { id: 3, caustics: 0.80, reflect: 0.0, shimmer: 0.30, warmth: 0.10 },
     wetland: { id: 4, caustics: 0.20, reflect: 0.30, shimmer: 0.65, warmth: 0.06 },
+=======
+    'betta-aquarium': { id: 8, caustics: 0.78, reflect: 0.0, shimmer: 0.35, warmth: 0.06 },
+    reef: { id: 3, caustics: 0.80, reflect: 0.0, shimmer: 0.30, warmth: 0.10 },
+    wetland: { id: 7, caustics: 0.25, reflect: 0.55, shimmer: 0.65, warmth: 0.14 },
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     botanical: { id: 5, caustics: 0.0, reflect: 0.35, shimmer: 0.45, warmth: 0.14 },
     rainforest: { id: 6, caustics: 0.0, reflect: 0.35, shimmer: 0.55, warmth: 0.14 },
     'arctic-tundra': { id: 4, caustics: 0.0, reflect: 0.10, shimmer: 0.35, warmth: 0.02 },
@@ -35,6 +72,7 @@ const rippleData = new Float32Array(MAX_RIPPLES * 4);
 let rippleCursor = 0;
 let gpuClockMs = 0;
 
+<<<<<<< HEAD
 export const MAX_GLASS_RECTS = 28;
 const glassBoxes = new Float32Array(MAX_GLASS_RECTS * 4);  // (cx, cy, hw, hh)
 const glassStyles = new Float32Array(MAX_GLASS_RECTS * 4); // (radius, bezelW, hover, kind)
@@ -52,10 +90,47 @@ let vao = null;
 let sceneTex = null;
 let postFbo = null;
 let postTex = null;
+=======
+// Shared flat uniform buffers (zero per-frame heap allocations)
+const glassBoxes = new Float32Array(MAX_GLASS_RECTS * 4);  // (cx, cy, hw, hh)
+const glassStyles = new Float32Array(MAX_GLASS_RECTS * 4); // (radius, bezelW, hoverSpring, kind)
+const glassMotion = new Float32Array(MAX_GLASS_RECTS * 4); // (pressSpring, rippleAge, rippleLocalX, rippleLocalY)
+let glassCount = 0;
+let glassPointerX = -1000;
+let glassPointerY = -1000;
+let glassPointerVelX = 0;
+let glassPointerVelY = 0;
+let glassRoughness = 0.22;
+let glassTintAlpha = 0.85;
+
+let sourceCanvasRef = null;
+let gpuCanvas = null;
+let renderer = null;
+let quadCamera = null;
+let quadGeometry = null;
+
+// Shared Three.js passes & RenderTargets
+let sceneTexture = null;
+let postTarget = null;
+let blurTargetA = null;
+let blurTargetB = null;
+let hdrEnvTarget = null;
+
+let biomeScene = null;
+let biomeMaterial = null;
+let hdrEnvScene = null;
+let hdrEnvMaterial = null;
+let blurScene = null;
+let blurMaterial = null;
+let glassScene = null;
+let glassMaterial = null;
+
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 let texW = 0;
 let texH = 0;
 let postW = 0;
 let postH = 0;
+<<<<<<< HEAD
 let gpuReady = false;
 let gpuDisabled = false;
 let gpuLost = false;
@@ -77,6 +152,22 @@ void main() {
 
 const SCENE_FRAG_SRC = `#version 300 es
 precision highp float;
+=======
+let softW = 0;
+let softH = 0;
+let lastCssW = 0;
+let lastCssH = 0;
+let lastDprCap = 1;
+let lastEnvKey = '';
+
+let gpuReady = false;
+let gpuDisabled = false;
+let gpuLost = false;
+let contextListenersAttached = false;
+
+// Pass 1 Biome Fragment Shader (GLSL ES 3.00 — Three.js RawShaderMaterial prepends #version 300 es)
+const SCENE_FRAG_SRC = `precision highp float;
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 
 uniform sampler2D uSceneTex;
 uniform vec2 uLogicalSize;
@@ -117,6 +208,7 @@ void main() {
     vec3 col = sampleLogical(screenUv);
 
     if (uProfileId == 1) {
+<<<<<<< HEAD
         if (px.y >= 33.0 && px.y < 51.0) {
             float depth = px.y - 33.0;
             float toriiX = floor(lw * 0.38 + 0.5);
@@ -142,10 +234,32 @@ void main() {
 
         if (px.y > 32.0) {
             float pondMask = smoothstep(32.0, 42.0, px.y);
+=======
+        float wl = max(24.0, uWaterlineY);
+        if (px.y >= wl) {
+            float d = px.y - wl;
+            float depthNorm = clamp(d / max(1.0, lh - wl), 0.0, 1.0);
+            float pondMask = smoothstep(wl - 1.0, wl + 8.0, px.y);
+
+            // Ultra-subtle strictly horizontal broken mirror-water micro-glints (ZERO diagonal zebra stripes!)
+            float rowBand = floor(d * 0.5);
+            float rowRand = fract(sin(rowBand * 127.1 + 311.7) * 43758.5453);
+            float hWave = sin(px.x * mix(0.06, 0.032, depthNorm) + rowRand * 6.2831 + timeSec * (0.55 + rowRand * 0.45));
+            float hEnv = sin(px.x * 0.019 - timeSec * 0.32 + rowRand * 9.0);
+            float rowGate = smoothstep(0.72, 0.96, fract(sin(rowBand * 41.3 + floor(timeSec * 0.45 + rowRand * 5.0) * 17.7) * 23421.631));
+            if (hWave > 0.88 && hEnv > 0.35 && rowGate > 0.25 && uWeatherId != 3) {
+                vec3 shimCol = lightF > 0.5 ? vec3(0.94, 0.99, 0.97) : vec3(0.56, 0.84, 0.98);
+                float shimA = mix(0.05, 0.11, lightF) * rowGate * (1.0 - depthNorm * 0.45);
+                col = mix(col, shimCol, shimA * pondMask);
+            }
+
+            // Interactive click / koi-bite / Shishi-odoshi ripples foreshortened to 35-deg Kyoto perspective
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
             float rippleGlow = 0.0;
             for (int i = 0; i < ${MAX_RIPPLES}; i++) {
                 vec4 rp = uRipples[i];
                 if (rp.z <= 0.0 || rp.w <= 0.0) continue;
+<<<<<<< HEAD
                 float age = clamp((timeSec - rp.z) / 1.55, 0.0, 1.0);
                 if (age >= 1.0 || age < 0.0) continue;
                 vec2 center = rp.xy * uLogicalSize;
@@ -156,6 +270,19 @@ void main() {
                 float rad2 = max(1.0, rad1 - 4.5);
                 float ring2 = age > 0.18 ? smoothstep(1.15, 0.0, abs(dist - rad2)) * 0.55 : 0.0;
                 rippleGlow += (ring1 + ring2) * (1.0 - age) * 0.48;
+=======
+                float age = clamp((timeSec - rp.z) / 1.60, 0.0, 1.0);
+                if (age >= 1.0 || age < 0.0) continue;
+                vec2 center = rp.xy * uLogicalSize;
+                if (center.y < wl - 2.0) continue;
+                vec2 dv = vec2(px.x - center.x, (px.y - center.y) / 0.52);
+                float dist = length(dv);
+                float rad1 = 2.0 + age * 16.0 * rp.w;
+                float ring1 = smoothstep(1.35, 0.0, abs(dist - rad1));
+                float rad2 = max(1.0, rad1 - 4.5);
+                float ring2 = age > 0.18 ? smoothstep(1.15, 0.0, abs(dist - rad2)) * 0.55 : 0.0;
+                rippleGlow += (ring1 + ring2) * (1.0 - age) * 0.46;
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
             }
             if (uWeatherId == 3) {
                 float dropLim = tierF >= 2.0 ? 8.0 : 5.0;
@@ -164,12 +291,18 @@ void main() {
                     float phs = fract(timeSec * 0.85 + j * 0.137);
                     float ep = floor(timeSec * 0.85 + j * 0.137);
                     float rx = floor(18.0 + fract(sin(ep * 12.9898 + j * 78.233) * 43758.5453) * (lw - 36.0));
+<<<<<<< HEAD
                     float ry = floor(38.0 + fract(sin(ep * 39.346 + j * 11.135) * 24634.6345) * (lh - 50.0));
                     float dist = length(vec2(px.x - rx, (px.y - ry) / 0.58));
+=======
+                    float ry = floor(wl + 6.0 + fract(sin(ep * 39.346 + j * 11.135) * 24634.6345) * max(16.0, lh - wl - 18.0));
+                    float dist = length(vec2(px.x - rx, (px.y - ry) / 0.48));
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                     float ring = smoothstep(1.2, 0.0, abs(dist - (1.5 + phs * 9.5)));
                     rippleGlow += ring * (1.0 - phs) * 0.42;
                 }
             }
+<<<<<<< HEAD
             vec3 ripTint = lightF > 0.5 ? vec3(0.84, 0.97, 0.96) : vec3(0.56, 0.86, 0.96);
             col = mix(col, ripTint, clamp(rippleGlow * pondMask, 0.0, 0.62));
         }
@@ -184,13 +317,60 @@ void main() {
 
         vec2 lanPos = vec2(lw - 42.0, lh - 27.0);
         float flick = 0.86 + 0.14 * sin(timeSec * 5.2) + 0.05 * cos(timeSec * 13.0);
+=======
+            vec3 ripTint = lightF > 0.5 ? vec3(0.86, 0.97, 0.95) : vec3(0.58, 0.86, 0.98);
+            col = mix(col, ripTint, clamp(rippleGlow * pondMask, 0.0, 0.58));
+        }
+
+        // Warm Kyoto Architectural Lantern & Tea Pavilion Shoji Blooms (1:1 with getKoiLandmarks)
+        float flick = 0.88 + 0.12 * sin(timeSec * 4.8) + 0.04 * cos(timeSec * 12.3);
+        float pavW = min(148.0, floor(lw * 0.235 + 0.5));
+        float pavCx = floor(lw * 0.375 + 0.5);
+        vec3 warmAmber = lightF > 0.5 ? vec3(1.0, 0.82, 0.42) : vec3(1.0, 0.72, 0.28);
+
+        // 1. Tea Pavilion glowing shoji hall
+        vec2 shojiPos = vec2(pavCx + floor(pavW * 0.12), wl - 21.0);
+        float shojiR = tierF >= 2.0 ? 54.0 : 42.0;
+        float shojiD = length(px - shojiPos);
+        if (shojiD < shojiR) {
+            float fall = pow(max(0.0, 1.0 - shojiD / shojiR), 2.1);
+            col += warmAmber * (fall * mix(0.26, 0.06, lightF) * flick);
+        }
+
+        // 2. Hanging Chochin veranda lantern
+        vec2 chochinPos = vec2(pavCx + floor(pavW * 0.40), wl - 16.0);
+        float chochinR = tierF >= 2.0 ? 28.0 : 22.0;
+        float chochinD = length(px - chochinPos);
+        if (chochinD < chochinR) {
+            float fall = pow(max(0.0, 1.0 - chochinD / chochinR), 2.0);
+            col += warmAmber * (fall * mix(0.30, 0.08, lightF) * flick);
+        }
+
+        // 3. Distant 5-tier Pagoda beacons on ridge behind flat Hirabashi bridge (Night only)
+        if (lightF < 0.5) {
+            vec2 pagPos = vec2(floor(lw * 0.585 + 0.5), wl - 48.0);
+            float pagD = length(px - pagPos);
+            if (pagD < 22.0) {
+                float fall = pow(max(0.0, 1.0 - pagD / 22.0), 2.1);
+                col += vec3(1.0, 0.74, 0.32) * (fall * 0.18 * flick);
+            }
+        }
+
+        // 4. Foreground Yukimi-doro snow-viewing stone lantern
+        vec2 lanPos = vec2(lw - 44.0, lh - 27.0);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         float lanDist = length(px - lanPos);
         float lanRadius = tierF >= 2.0 ? 48.0 : 38.0;
         if (lanDist < lanRadius) {
             float fall = pow(max(0.0, 1.0 - lanDist / lanRadius), 2.15);
+<<<<<<< HEAD
             vec3 glowRgb = lightF > 0.5 ? vec3(1.0, 0.80, 0.36) : vec3(1.0, 0.72, 0.24);
             float glowStr = mix(0.36, 0.18, lightF) * flick;
             col += glowRgb * (fall * glowStr);
+=======
+            float glowStr = mix(0.36, 0.14, lightF) * flick;
+            col += warmAmber * (fall * glowStr);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         }
     } else if (uProfileId == 2) {
         float wl = max(12.0, uWaterlineY);
@@ -222,6 +402,7 @@ void main() {
             float hBand = exp(-abs(px.y - wl * 0.72) * 0.035);
             col += vec3(1.0, 0.90, 0.66) * (hBand * 0.040);
         }
+<<<<<<< HEAD
     } else if (uProfileId == 3 && px.y > 10.0) {
         float caus = causticPattern(px * 0.85, timeSec * 0.85);
         float cFade = smoothstep(lh, 10.0, px.y) * 0.65;
@@ -229,6 +410,71 @@ void main() {
         col += aqTint * (caus * cFade * 0.085);
     } else if (uProfileId == 4) {
         // Arctic Aurora: half-frozen fjord river shimmer + warm Nordic Cabin bloom + subtle aurora sky breath!
+=======
+    } else if (uProfileId == 3) {
+        float depthNorm = clamp(px.y / max(1.0, lh), 0.0, 1.0);
+        float rRipple = 0.0;
+        for (int i = 0; i < ${MAX_RIPPLES}; i++) {
+            vec4 rp = uRipples[i];
+            if (rp.z <= 0.0 || rp.w <= 0.0) continue;
+            float age = clamp((timeSec - rp.z) / 1.50, 0.0, 1.0);
+            if (age >= 1.0 || age < 0.0) continue;
+            vec2 center = rp.xy * uLogicalSize;
+            float dist = length(px - center);
+            float rad1 = 2.0 + age * 15.0 * rp.w;
+            float ring1 = smoothstep(1.30, 0.0, abs(dist - rad1));
+            float rad2 = max(1.0, rad1 - 4.0);
+            float ring2 = age > 0.16 ? smoothstep(1.10, 0.0, abs(dist - rad2)) * 0.45 : 0.0;
+            rRipple += (ring1 + ring2) * (1.0 - age) * 0.38;
+        }
+        if (rRipple > 0.01) {
+            vec3 ripCol = lightF > 0.5 ? vec3(0.84, 0.99, 1.0) : vec3(0.56, 0.88, 1.0);
+            col = mix(col, ripCol, clamp(rRipple, 0.0, 0.50));
+        }
+
+        float glowMult = lightF > 0.5 ? 0.48 : 1.0;
+        float pA = 0.84 + 0.16 * sin(timeSec * 1.7);
+        float pB = 0.84 + 0.16 * sin(timeSec * 2.1 + 1.5);
+        float pC = 0.84 + 0.16 * sin(timeSec * 1.4 + 3.1);
+
+        float spanM = lw + 90.0;
+        float uM = fract(timeSec * 0.0074 + 0.63);
+        float dirM = uM < 0.5 ? 1.0 : -1.0;
+        float axM = (dirM > 0.0 ? (uM * 2.0 * spanM - 45.0) : ((2.0 - uM * 2.0) * spanM - 45.0)) + dirM * 11.0;
+        float ayM = lh * 0.53 + sin(timeSec * 0.80 + 3.6) * (lh * 0.045) - 1.0;
+
+        float dAngM = length(px - vec2(axM, ayM));
+        if (dAngM < 38.0) col += vec3(0.98, 0.90, 0.48) * (pow(1.0 - dAngM / 38.0, 2.3) * 0.16 * glowMult * pB);
+
+        vec2 bTrid = vec2(floor(lw * 0.252 + 25.0), floor(lh - 153.0));
+        vec2 bDome = vec2(floor(lw * 0.500 + 21.0), floor(lh - 108.0));
+        vec2 bMidR = vec2(floor(lw * 0.630), floor(lh * 0.57));
+        vec2 bFarR = vec2(floor(lw * 0.848), floor(lh * 0.53));
+        float dBT = length(px - bTrid);
+        float dBD = length(px - bDome);
+        float dBR = length(px - bMidR);
+        float dBF = length(px - bFarR);
+        if (dBT < 24.0) col += vec3(0.32, 0.92, 0.86) * (pow(1.0 - dBT / 24.0, 2.4) * 0.12 * glowMult * pA);
+        if (dBD < 32.0) col += vec3(0.98, 0.84, 0.42) * (pow(1.0 - dBD / 32.0, 2.4) * 0.15 * glowMult * pC);
+        if (dBR < 26.0) col += vec3(0.88, 0.46, 0.96) * (pow(1.0 - dBR / 26.0, 2.4) * 0.13 * glowMult * pB);
+        if (dBF < 24.0) col += vec3(0.96, 0.84, 0.44) * (pow(1.0 - dBF / 24.0, 2.4) * 0.12 * glowMult * pA);
+
+        if (lightF < 0.5) {
+            vec2 clamPos = vec2(floor(lw * 0.755), lh - 22.0);
+            vec2 anemPos = vec2(floor(lw * 0.625), lh - 18.0);
+            vec2 octPos = vec2(max(floor(lw * 0.30), 146.0), lh - 24.0);
+            float dClam = length(px - clamPos);
+            float dAnem = length(px - anemPos);
+            float dOct = length(px - octPos);
+            if (dClam < 44.0) col += vec3(0.95, 0.78, 0.98) * (pow(1.0 - dClam / 44.0, 2.2) * 0.22 * pA);
+            if (dAnem < 32.0) col += vec3(0.92, 0.36, 0.72) * (pow(1.0 - dAnem / 32.0, 2.3) * 0.15 * pB);
+            if (dOct < 34.0) col += vec3(0.28, 0.86, 0.96) * (pow(1.0 - dOct / 34.0, 2.3) * 0.13 * pB);
+        } else if (tierF >= 2.0) {
+            float abyssWash = exp(-pow((px.x / lw - 0.50) * 1.75, 2.0)) * exp(-depthNorm * 1.45);
+            col += vec3(0.62, 0.94, 0.96) * (abyssWash * 0.036);
+        }
+    } else if (uProfileId == 4) {
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         float wl = max(12.0, uWaterlineY);
         if (px.y >= wl) {
             float d = px.y - wl;
@@ -326,6 +572,7 @@ void main() {
             float canopyGlow = exp(-abs(px.x - lw * 0.50) * 0.007) * exp(-abs(px.y - lh * 0.28) * 0.012);
             col += vec3(0.98, 0.95, 0.68) * (canopyGlow * 0.055);
         }
+<<<<<<< HEAD
     }
 
     fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
@@ -489,12 +736,92 @@ void main() {
 
             glassCol += vec3(1.0) * (rimLine * rimStrength + specGloss + ptrSpot);
             col = mix(col, clamp(glassCol, 0.0, 1.0), edgeAA);
+=======
+    } else if (uProfileId == 7) {
+        float wl = max(12.0, uWaterlineY);
+        if (px.y >= wl) {
+            float d = px.y - wl;
+            float dNorm = clamp(d / max(1.0, lh - wl), 0.0, 1.0);
+            float perspY = log(1.0 + d * 0.22) * 5.2;
+            float rowBand = sin(perspY - timeSec * 0.85);
+            float horizBreak = sin(px.x * (0.095 - dNorm * 0.045) + timeSec * 0.55) * cos(px.x * 0.042 - timeSec * 0.35);
+            if (rowBand > 0.78 && horizBreak > 0.42) {
+                vec3 wShim = lightF > 0.5 ? vec3(0.86, 0.97, 0.96) : vec3(0.42, 0.84, 0.84);
+                float strength = (uWeatherId == 3 ? 0.04 : 0.09) * (1.0 - dNorm * 0.55);
+                col = mix(col, wShim, strength);
+            }
+            float rippleGlow = 0.0;
+            for (int i = 0; i < ${MAX_RIPPLES}; i++) {
+                vec4 rp = uRipples[i];
+                if (rp.z <= 0.0 || rp.w <= 0.0) continue;
+                float age = clamp((timeSec - rp.z) / 1.50, 0.0, 1.0);
+                if (age >= 1.0 || age < 0.0) continue;
+                vec2 center = rp.xy * uLogicalSize;
+                vec2 diff = vec2(px.x - center.x, (px.y - center.y) / 0.52);
+                float dist = length(diff);
+                float rad1 = 2.0 + age * 15.0 * rp.w;
+                float ring1 = smoothstep(1.30, 0.0, abs(dist - rad1));
+                float rad2 = max(1.0, rad1 - 4.2);
+                float ring2 = age > 0.18 ? smoothstep(1.10, 0.0, abs(dist - rad2)) * 0.50 : 0.0;
+                rippleGlow += (ring1 + ring2) * (1.0 - age) * 0.44;
+            }
+            if (rippleGlow > 0.01) {
+                vec3 ripTint = lightF > 0.5 ? vec3(0.86, 0.98, 0.97) : vec3(0.52, 0.88, 0.92);
+                col = mix(col, ripTint, clamp(rippleGlow, 0.0, 0.55));
+            }
+        }
+        float pierEndX = max(84.0, floor(lw * 0.160 + 0.5));
+        float pierDeckY = min(lh - 34.0, floor(wl + max(24.0, lh - wl) * 0.40 + 0.5));
+        vec2 pierLan = vec2(pierEndX + 4.0, pierDeckY - 5.0);
+        vec2 towLan = vec2(floor(lw * 0.255 + 0.5), wl - 34.0);
+        vec2 boatWin = vec2(floor(lw * 0.778 + 10.5), wl - 12.0);
+        float wGlow = mix(0.30, 0.09, lightF);
+        float fPier = 0.88 + 0.12 * sin(timeSec * 4.7);
+        float fTow = 0.86 + 0.14 * sin(timeSec * 5.6 + 1.1);
+        float dPier = length(px - pierLan);
+        float dTow = length(px - towLan);
+        float dBoat = length(px - boatWin);
+        if (dPier < 48.0) col += vec3(1.0, 0.76, 0.28) * (pow(1.0 - dPier / 48.0, 2.15) * wGlow * fPier);
+        if (dTow < 44.0) col += vec3(1.0, 0.75, 0.26) * (pow(1.0 - dTow / 44.0, 2.15) * wGlow * fTow);
+        if (lightF < 0.5 || uWeatherId == 3 || uWeatherId == 2) {
+            if (dBoat < 40.0) col += vec3(1.0, 0.78, 0.34) * (pow(1.0 - dBoat / 40.0, 2.25) * wGlow * 0.78);
+        } else if (tierF >= 2.0) {
+            float horizonGlow = exp(-abs(px.x - lw * 0.50) * 0.006) * exp(-abs(px.y - wl * 0.86) * 0.025);
+            col += vec3(1.0, 0.93, 0.74) * (horizonGlow * 0.042);
+        }
+    } else if (uProfileId == 8) {
+        float depthNorm = clamp(px.y / max(1.0, lh), 0.0, 1.0);
+        float bRipple = 0.0;
+        for (int i = 0; i < ${MAX_RIPPLES}; i++) {
+            vec4 rp = uRipples[i];
+            if (rp.z <= 0.0 || rp.w <= 0.0) continue;
+            float age = clamp((timeSec - rp.z) / 1.45, 0.0, 1.0);
+            if (age >= 1.0 || age < 0.0) continue;
+            vec2 center = rp.xy * uLogicalSize;
+            float ySquash = center.y < 14.0 ? 0.42 : 0.88;
+            float dist = length(vec2(px.x - center.x, (px.y - center.y) / ySquash));
+            float rad1 = 2.0 + age * 14.0 * rp.w;
+            float ring1 = smoothstep(1.30, 0.0, abs(dist - rad1));
+            float rad2 = max(1.0, rad1 - 3.8);
+            float ring2 = age > 0.16 ? smoothstep(1.10, 0.0, abs(dist - rad2)) * 0.45 : 0.0;
+            bRipple += (ring1 + ring2) * (1.0 - age) * 0.36;
+        }
+        if (bRipple > 0.01) {
+            vec3 ripCol = lightF > 0.5 ? vec3(0.88, 0.99, 1.0) : vec3(0.50, 0.88, 0.96);
+            col = mix(col, ripCol, clamp(bRipple, 0.0, 0.48));
+        }
+
+        if (tierF >= 2.0) {
+            float ledWash = exp(-pow((px.x / lw - 0.50) * 1.9, 2.0)) * exp(-depthNorm * 1.55);
+            col += (lightF > 0.5 ? vec3(0.84, 0.99, 0.96) : vec3(0.32, 0.72, 0.92)) * (ledWash * mix(0.028, 0.048, lightF));
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         }
     }
 
     fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }`;
 
+<<<<<<< HEAD
 function compileShader(type, source) {
     const sh = gl.createShader(type);
     if (!sh) return null;
@@ -533,12 +860,15 @@ function linkProgram(vsSrc, fsSrc) {
     return prog;
 }
 
+=======
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 function setLiquidBodyClass(enabled) {
     if (typeof document !== 'undefined' && document.body && document.body.classList) {
         document.body.classList.toggle('ag-webgl-liquid-active', Boolean(enabled));
     }
 }
 
+<<<<<<< HEAD
 function teardownGlResources() {
     setLiquidBodyClass(false);
     if (!gl) return;
@@ -558,10 +888,70 @@ function teardownGlResources() {
     glassProgram = null;
     sceneUniforms = null;
     glassUniforms = null;
+=======
+function createSceneTexture(sourceCanvas) {
+    const tex = new THREE.CanvasTexture(sourceCanvas);
+    tex.minFilter = THREE.NearestFilter;
+    tex.magFilter = THREE.NearestFilter;
+    tex.wrapS = THREE.ClampToEdgeWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.generateMipmaps = false;
+    tex.flipY = true;
+    tex.needsUpdate = true;
+    return tex;
+}
+
+function createRenderTarget(width, height, repeatS = false) {
+    return new THREE.WebGLRenderTarget(Math.max(1, width), Math.max(1, height), {
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+        wrapS: repeatS ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping,
+        wrapT: THREE.ClampToEdgeWrapping,
+        format: THREE.RGBAFormat,
+        type: THREE.UnsignedByteType,
+        depthBuffer: false,
+        stencilBuffer: false,
+        generateMipmaps: false,
+    });
+}
+
+function teardownThreeResources() {
+    setLiquidBodyClass(false);
+    try {
+        if (sceneTexture) sceneTexture.dispose();
+        if (postTarget) postTarget.dispose();
+        if (blurTargetA) blurTargetA.dispose();
+        if (blurTargetB) blurTargetB.dispose();
+        if (hdrEnvTarget) hdrEnvTarget.dispose();
+        if (biomeMaterial) biomeMaterial.dispose();
+        if (hdrEnvMaterial) hdrEnvMaterial.dispose();
+        if (blurMaterial) blurMaterial.dispose();
+        if (glassMaterial) glassMaterial.dispose();
+        if (quadGeometry) quadGeometry.dispose();
+        if (renderer) renderer.dispose();
+    } catch { /* ignore cleanup on lost context */ }
+    sceneTexture = null;
+    postTarget = null;
+    blurTargetA = null;
+    blurTargetB = null;
+    hdrEnvTarget = null;
+    biomeScene = null;
+    biomeMaterial = null;
+    hdrEnvScene = null;
+    hdrEnvMaterial = null;
+    blurScene = null;
+    blurMaterial = null;
+    glassScene = null;
+    glassMaterial = null;
+    quadGeometry = null;
+    quadCamera = null;
+    renderer = null;
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     texW = 0;
     texH = 0;
     postW = 0;
     postH = 0;
+<<<<<<< HEAD
     gpuReady = false;
 }
 
@@ -570,12 +960,53 @@ function setupGlPipeline(canvasEl) {
     let ctx = null;
     try {
         ctx = canvasEl.getContext('webgl2', {
+=======
+    softW = 0;
+    softH = 0;
+    lastEnvKey = '';
+    gpuReady = false;
+}
+
+function updateHdrEnvMap(profileId, isLight, weatherId) {
+    if (!renderer || !hdrEnvTarget || !hdrEnvMaterial || !hdrEnvScene) return;
+    const key = `${profileId}:${isLight}:${weatherId}`;
+    if (key === lastEnvKey) return;
+    lastEnvKey = key;
+
+    const pal = getBiomeHdrPalette(profileId, Boolean(isLight));
+    const overcast = (weatherId === 2 || weatherId === 3 || weatherId === 4) ? 0.65 : (weatherId === 1 ? 0.25 : 0.0);
+
+    hdrEnvMaterial.uniforms.uZenithCol.value.set(pal.zenith[0], pal.zenith[1], pal.zenith[2]);
+    hdrEnvMaterial.uniforms.uHorizonCol.value.set(pal.horizon[0], pal.horizon[1], pal.horizon[2]);
+    hdrEnvMaterial.uniforms.uGroundCol.value.set(pal.ground[0], pal.ground[1], pal.ground[2]);
+    hdrEnvMaterial.uniforms.uSunCol.value.set(pal.sun[0], pal.sun[1], pal.sun[2]);
+    hdrEnvMaterial.uniforms.uSunDir.value.set(pal.sunDir[0], pal.sunDir[1], pal.sunDir[2]).normalize();
+    hdrEnvMaterial.uniforms.uIsLight.value = isLight ? 1.0 : 0.0;
+    hdrEnvMaterial.uniforms.uOvercast.value = overcast;
+
+    renderer.setRenderTarget(hdrEnvTarget);
+    renderer.render(hdrEnvScene, quadCamera);
+    renderer.setRenderTarget(null);
+
+    if (glassMaterial) {
+        glassMaterial.uniforms.uSunDir.value.copy(hdrEnvMaterial.uniforms.uSunDir.value);
+        glassMaterial.uniforms.uSunCol.value.set(pal.sun[0], pal.sun[1], pal.sun[2]);
+    }
+}
+
+function setupThreePipeline(canvasEl) {
+    teardownThreeResources();
+    let gl2 = null;
+    try {
+        gl2 = canvasEl.getContext('webgl2', {
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
             alpha: false,
             antialias: false,
             depth: false,
             stencil: false,
             desynchronized: true,
             preserveDrawingBuffer: false,
+<<<<<<< HEAD
             powerPreference: 'low-power',
         });
     } catch {
@@ -587,10 +1018,23 @@ function setupGlPipeline(canvasEl) {
         typeof ctx.texSubImage2D !== 'function' ||
         typeof ctx.createFramebuffer !== 'function' ||
         typeof ctx.drawArrays !== 'function'
+=======
+            powerPreference: 'default',
+        });
+    } catch {
+        gl2 = null;
+    }
+    if (
+        !gl2 ||
+        typeof gl2.createShader !== 'function' ||
+        typeof gl2.texSubImage2D !== 'function' ||
+        typeof gl2.createFramebuffer !== 'function'
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     ) {
         return false;
     }
 
+<<<<<<< HEAD
     gl = ctx;
     sceneProgram = linkProgram(VERT_SHADER_SRC, SCENE_FRAG_SRC);
     glassProgram = linkProgram(VERT_SHADER_SRC, GLASS_FRAG_SRC);
@@ -661,6 +1105,156 @@ function setupGlPipeline(canvasEl) {
 
 export function isGpuCompositorActive() {
     return gpuReady && !gpuDisabled && !gpuLost && Boolean(gl);
+=======
+    try {
+        renderer = new THREE.WebGLRenderer({
+            canvas: canvasEl,
+            context: gl2,
+            alpha: false,
+            antialias: false,
+            depth: false,
+            stencil: false,
+            preserveDrawingBuffer: false,
+            powerPreference: 'default',
+        });
+        renderer.autoClear = false;
+        renderer.toneMapping = THREE.NoToneMapping;
+        renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+        renderer.setPixelRatio(1);
+
+        quadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+        quadGeometry = new THREE.PlaneGeometry(2, 2);
+
+        // Shared offscreen RenderTargets
+        postTarget = createRenderTarget(64, 64, false);
+        blurTargetA = createRenderTarget(32, 32, false);
+        blurTargetB = createRenderTarget(32, 32, false);
+        hdrEnvTarget = createRenderTarget(256, 128, true);
+
+        // Pass 0: Procedural HDR Equirectangular Environment Map
+        hdrEnvMaterial = new THREE.RawShaderMaterial({
+            glslVersion: THREE.GLSL3,
+            vertexShader: FULLSCREEN_VERT_SRC,
+            fragmentShader: HDR_ENV_FRAG_SRC,
+            depthTest: false,
+            depthWrite: false,
+            uniforms: {
+                uZenithCol: { value: new THREE.Vector3(0.34, 0.64, 1.05) },
+                uHorizonCol: { value: new THREE.Vector3(1.1, 1.24, 1.38) },
+                uGroundCol: { value: new THREE.Vector3(0.22, 0.30, 0.24) },
+                uSunCol: { value: new THREE.Vector3(4.8, 4.5, 3.9) },
+                uSunDir: { value: new THREE.Vector3(-0.46, 0.56, 0.69).normalize() },
+                uIsLight: { value: 1.0 },
+                uOvercast: { value: 0.0 },
+            },
+        });
+        hdrEnvScene = new THREE.Scene();
+        hdrEnvScene.add(new THREE.Mesh(quadGeometry, hdrEnvMaterial));
+
+        // Pass 1: Biome pixel-art & water/caustic/lantern shader -> postTarget
+        biomeMaterial = new THREE.RawShaderMaterial({
+            glslVersion: THREE.GLSL3,
+            vertexShader: FULLSCREEN_VERT_SRC,
+            fragmentShader: SCENE_FRAG_SRC,
+            depthTest: false,
+            depthWrite: false,
+            uniforms: {
+                uSceneTex: { value: null },
+                uLogicalSize: { value: new THREE.Vector2(1, 1) },
+                uTime: { value: 0 },
+                uProfileId: { value: 0 },
+                uIsLight: { value: 0 },
+                uWeatherId: { value: 0 },
+                uDetailTier: { value: 1 },
+                uWaterlineY: { value: 0 },
+                uRipples: { value: rippleData },
+            },
+        });
+        biomeScene = new THREE.Scene();
+        biomeScene.add(new THREE.Mesh(quadGeometry, biomeMaterial));
+
+        // Pass 1B: Separable Half-Res Optical Scattering Blur
+        blurMaterial = new THREE.RawShaderMaterial({
+            glslVersion: THREE.GLSL3,
+            vertexShader: FULLSCREEN_VERT_SRC,
+            fragmentShader: OPTICAL_BLUR_FRAG_SRC,
+            depthTest: false,
+            depthWrite: false,
+            uniforms: {
+                uSourceTex: { value: postTarget.texture },
+                uTexelStep: { value: new THREE.Vector2(1 / 64, 0) },
+            },
+        });
+        blurScene = new THREE.Scene();
+        blurScene.add(new THREE.Mesh(quadGeometry, blurMaterial));
+
+        // Pass 2: Photorealistic Three.js + GLSL ES 3.00 Liquid Glass Shader
+        glassMaterial = new THREE.RawShaderMaterial({
+            glslVersion: THREE.GLSL3,
+            vertexShader: FULLSCREEN_VERT_SRC,
+            fragmentShader: LIQUID_GLASS_FRAG_SRC,
+            depthTest: false,
+            depthWrite: false,
+            uniforms: {
+                uPostTex: { value: postTarget.texture },
+                uSoftTex: { value: blurTargetA.texture },
+                uHdrEnvTex: { value: hdrEnvTarget.texture },
+                uViewportSize: { value: new THREE.Vector2(1280, 720) },
+                uPointerPos: { value: new THREE.Vector2(-1000, -1000) },
+                uPointerVel: { value: new THREE.Vector2(0, 0) },
+                uGlassTime: { value: 0 },
+                uGlassRoughness: { value: glassRoughness },
+                uGlassTintAlpha: { value: glassTintAlpha },
+                uIsLight: { value: 0 },
+                uSunDir: { value: new THREE.Vector3(-0.46, 0.56, 0.69).normalize() },
+                uSunCol: { value: new THREE.Vector3(4.8, 4.5, 3.9) },
+                uGlassCount: { value: 0 },
+                uGlassBox: { value: glassBoxes },
+                uGlassStyle: { value: glassStyles },
+                uGlassMotion: { value: glassMotion },
+            },
+        });
+        glassScene = new THREE.Scene();
+        glassScene.add(new THREE.Mesh(quadGeometry, glassMaterial));
+
+        // Synthesize initial HDR environment map
+        updateHdrEnvMap(0, 0, 0);
+
+        gpuReady = true;
+        gpuLost = false;
+        setLiquidBodyClass(true);
+        return true;
+    } catch {
+        teardownThreeResources();
+        return false;
+    }
+}
+
+export function isGpuCompositorActive() {
+    return gpuReady && !gpuDisabled && !gpuLost && Boolean(renderer);
+}
+
+export function disposeGpuCompositor() {
+    teardownThreeResources();
+    if (sourceCanvasRef && sourceCanvasRef.style) {
+        sourceCanvasRef.style.opacity = '';
+    }
+}
+
+export function getGpuEngineInfo() {
+    return {
+        engine: 'three-webgl2-glsl3',
+        threeRevision: THREE.REVISION,
+        glslVersion: THREE.GLSL3,
+        active: isGpuCompositorActive(),
+        ready: gpuReady,
+        maxGlassRects: MAX_GLASS_RECTS,
+        glassCount,
+        postSize: [postW, postH],
+        softSize: [softW, softH],
+        envSize: [256, 128],
+    };
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 }
 
 export function pushGpuWaterRipple(normX, normY, strength = 0.85, timeMs = null) {
@@ -677,12 +1271,44 @@ export function pushGpuWaterRipple(normX, normY, strength = 0.85, timeMs = null)
     rippleCursor = (rippleCursor + 1) % MAX_RIPPLES;
 }
 
+<<<<<<< HEAD
 export function setGpuGlassRects(rects, count, pointerX = -1000, pointerY = -1000, softnessPx = 1.3) {
+=======
+export function setGpuGlassRects(
+    rects,
+    count,
+    pointerX = -1000,
+    pointerY = -1000,
+    roughnessOrSoftness = 0.22,
+    tintAlpha = 0.85,
+    pointerVelX = 0,
+    pointerVelY = 0,
+) {
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     const safeCount = Math.max(0, Math.min(MAX_GLASS_RECTS, Math.round(Number(count) || 0)));
     glassCount = safeCount;
     glassPointerX = Number.isFinite(pointerX) ? pointerX : -1000;
     glassPointerY = Number.isFinite(pointerY) ? pointerY : -1000;
+<<<<<<< HEAD
     glassSoftnessPx = Math.max(0.2, Math.min(5.0, Number(softnessPx) || 1.3));
+=======
+    glassPointerVelX = Number.isFinite(pointerVelX) ? pointerVelX : 0;
+    glassPointerVelY = Number.isFinite(pointerVelY) ? pointerVelY : 0;
+
+    // Supports normalized roughness (0..1) or legacy softnessPx (> 1) gracefully
+    const rawRough = Number(roughnessOrSoftness);
+    if (Number.isFinite(rawRough)) {
+        glassRoughness = rawRough > 1.0
+            ? Math.max(0.0, Math.min(1.0, (rawRough - 1.2) / 7.5))
+            : Math.max(0.0, Math.min(1.0, rawRough));
+    } else {
+        glassRoughness = 0.22;
+    }
+    glassTintAlpha = Number.isFinite(Number(tintAlpha))
+        ? Math.max(0.25, Math.min(1.0, Number(tintAlpha)))
+        : 0.85;
+
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     if (!rects || safeCount === 0) return;
 
     for (let i = 0; i < safeCount; i++) {
@@ -693,16 +1319,36 @@ export function setGpuGlassRects(rects, count, pointerX = -1000, pointerY = -100
             glassBoxes[off + 1] = 0;
             glassBoxes[off + 2] = 0;
             glassBoxes[off + 3] = 0;
+<<<<<<< HEAD
+=======
+            glassMotion[off] = 0;
+            glassMotion[off + 1] = -1;
+            glassMotion[off + 2] = 0;
+            glassMotion[off + 3] = 0;
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
             continue;
         }
         glassBoxes[off] = r.cx;
         glassBoxes[off + 1] = r.cy;
         glassBoxes[off + 2] = r.hw;
         glassBoxes[off + 3] = r.hh;
+<<<<<<< HEAD
         glassStyles[off] = r.radius;
         glassStyles[off + 1] = r.bezelW;
         glassStyles[off + 2] = r.hover;
         glassStyles[off + 3] = r.kind;
+=======
+
+        glassStyles[off] = r.radius;
+        glassStyles[off + 1] = r.bezelW;
+        glassStyles[off + 2] = Number.isFinite(r.hover) ? r.hover : 0;
+        glassStyles[off + 3] = r.kind;
+
+        glassMotion[off] = Number.isFinite(r.press) ? r.press : 0;
+        glassMotion[off + 1] = Number.isFinite(r.rippleAge) ? r.rippleAge : -1;
+        glassMotion[off + 2] = Number.isFinite(r.rippleLocalX) ? r.rippleLocalX : 0;
+        glassMotion[off + 3] = Number.isFinite(r.rippleLocalY) ? r.rippleLocalY : 0;
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     }
 }
 
@@ -728,7 +1374,11 @@ export function initGpuCompositor(sourceCanvas) {
         targetCanvas.setAttribute('tabindex', '-1');
     }
 
+<<<<<<< HEAD
     if (!setupGlPipeline(targetCanvas)) {
+=======
+    if (!setupThreePipeline(targetCanvas)) {
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         gpuDisabled = true;
         return false;
     }
@@ -743,7 +1393,12 @@ export function initGpuCompositor(sourceCanvas) {
         }
     }
 
+<<<<<<< HEAD
     if (typeof gpuCanvas.addEventListener === 'function') {
+=======
+    if (!contextListenersAttached && typeof gpuCanvas.addEventListener === 'function') {
+        contextListenersAttached = true;
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         gpuCanvas.addEventListener('webglcontextlost', (ev) => {
             if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
             gpuLost = true;
@@ -751,7 +1406,11 @@ export function initGpuCompositor(sourceCanvas) {
             if (sourceCanvasRef && sourceCanvasRef.style) sourceCanvasRef.style.opacity = '';
         });
         gpuCanvas.addEventListener('webglcontextrestored', () => {
+<<<<<<< HEAD
             if (setupGlPipeline(gpuCanvas)) {
+=======
+            if (setupThreePipeline(gpuCanvas)) {
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                 if (sourceCanvasRef && sourceCanvasRef.style) sourceCanvasRef.style.opacity = '0';
             }
         });
@@ -764,18 +1423,30 @@ export function initGpuCompositor(sourceCanvas) {
 }
 
 export function resizeGpuCompositor(logicalW, logicalH, cssW = 0, cssH = 0, detailTier = 1) {
+<<<<<<< HEAD
     if (!isGpuCompositorActive() || !gpuCanvas) return;
+=======
+    if (!isGpuCompositorActive() || !gpuCanvas || !renderer) return;
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     const rawW = Math.max(1, Math.round(cssW || gpuCanvas.clientWidth || (typeof window !== 'undefined' ? window.innerWidth : logicalW) || 1280));
     const rawH = Math.max(1, Math.round(cssH || gpuCanvas.clientHeight || (typeof window !== 'undefined' ? window.innerHeight : logicalH) || 720));
     const winDpr = typeof window !== 'undefined' ? (Number(window.devicePixelRatio) || 1) : 1;
     const tier = Math.max(1, Math.min(3, Number(detailTier) || 1));
+<<<<<<< HEAD
     const dprCap = tier === 1 ? 1.0 : (tier === 2 ? Math.min(winDpr, 1.5) : Math.min(winDpr, 2.0));
+=======
+    const dprCap = tier === 1 ? Math.min(winDpr, 1.25) : (tier === 2 ? Math.min(winDpr, 1.5) : Math.min(winDpr, 2.0));
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 
     const targetW = Math.max(1, Math.round(rawW * dprCap));
     const targetH = Math.max(1, Math.round(rawH * dprCap));
     if (gpuCanvas.width !== targetW || gpuCanvas.height !== targetH || rawW !== lastCssW || rawH !== lastCssH || dprCap !== lastDprCap) {
+<<<<<<< HEAD
         gpuCanvas.width = targetW;
         gpuCanvas.height = targetH;
+=======
+        renderer.setSize(targetW, targetH, false);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         lastCssW = rawW;
         lastCssH = rawH;
         lastDprCap = dprCap;
@@ -784,8 +1455,17 @@ export function resizeGpuCompositor(logicalW, logicalH, cssW = 0, cssH = 0, deta
     if (postW !== targetW || postH !== targetH) {
         postW = targetW;
         postH = targetH;
+<<<<<<< HEAD
         gl.bindTexture(gl.TEXTURE_2D, postTex);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, postW, postH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+=======
+        postTarget.setSize(postW, postH);
+
+        softW = Math.max(32, Math.round(postW * 0.5));
+        softH = Math.max(32, Math.round(postH * 0.5));
+        blurTargetA.setSize(softW, softH);
+        blurTargetB.setSize(softW, softH);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     }
 
     const lw = Math.max(1, Math.round(logicalW || 1));
@@ -793,8 +1473,15 @@ export function resizeGpuCompositor(logicalW, logicalH, cssW = 0, cssH = 0, deta
     if (lw !== texW || lh !== texH) {
         texW = lw;
         texH = lh;
+<<<<<<< HEAD
         gl.bindTexture(gl.TEXTURE_2D, sceneTex);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, texW, texH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+=======
+        if (sceneTexture) {
+            sceneTexture.dispose();
+            sceneTexture = null;
+        }
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     }
 }
 
@@ -817,11 +1504,23 @@ export function presentGpuFrame(sourceCanvas, frameState = {}) {
         resizeGpuCompositor(lw, lh, cssW, cssH, tier);
     }
 
+<<<<<<< HEAD
+=======
+    if (!sceneTexture || sceneTexture.image !== sourceCanvas) {
+        if (sceneTexture) sceneTexture.dispose();
+        sceneTexture = createSceneTexture(sourceCanvas);
+        biomeMaterial.uniforms.uSceneTex.value = sceneTexture;
+    } else {
+        sceneTexture.needsUpdate = true;
+    }
+
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     const profile = BIOME_GPU_PROFILES[frameState.profile] || BIOME_GPU_PROFILES.none;
     const weatherId = WEATHER_ID_MAP[frameState.weather] ?? 0;
     const isLight = frameState.isLight ? 1 : 0;
     const timeMs = Number(frameState.time) || 0;
 
+<<<<<<< HEAD
     // PASS 1: Scene + Water Mirror Reflections + Underwater Caustics + Ripples -> postFbo
     gl.bindFramebuffer(gl.FRAMEBUFFER, postFbo);
     gl.viewport(0, 0, postW, postH);
@@ -859,9 +1558,59 @@ export function presentGpuFrame(sourceCanvas, frameState = {}) {
         gl.uniform4fv(glassUniforms.glassStyle, glassStyles);
     }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+=======
+    // Pass 0 (zero-cost when cached): Update procedural HDR Environment Map if biome/theme/weather changed
+    updateHdrEnvMap(profile.id, isLight, weatherId);
+
+    // Pass 1: Biome Pixel Art + Water Reflections + Caustics + Ripples -> postTarget (WebGLRenderTarget)
+    biomeMaterial.uniforms.uLogicalSize.value.set(lw, lh);
+    biomeMaterial.uniforms.uTime.value = timeMs;
+    biomeMaterial.uniforms.uProfileId.value = profile.id;
+    biomeMaterial.uniforms.uIsLight.value = isLight;
+    biomeMaterial.uniforms.uWeatherId.value = weatherId;
+    biomeMaterial.uniforms.uDetailTier.value = tier;
+    biomeMaterial.uniforms.uWaterlineY.value = Number(frameState.waterlineY) || (lh * 0.825);
+
+    renderer.setRenderTarget(postTarget);
+    renderer.render(biomeScene, quadCamera);
+
+    // Pass 1B (only when glass widgets are visible): Separable half-res optical scattering blur -> blurTargetA
+    if (glassCount > 0 && softW > 0 && softH > 0) {
+        const blurSpread = 1.0 + glassRoughness * 1.65;
+        blurMaterial.uniforms.uSourceTex.value = postTarget.texture;
+        blurMaterial.uniforms.uTexelStep.value.set(blurSpread / softW, 0);
+        renderer.setRenderTarget(blurTargetB);
+        renderer.render(blurScene, quadCamera);
+
+        blurMaterial.uniforms.uSourceTex.value = blurTargetB.texture;
+        blurMaterial.uniforms.uTexelStep.value.set(0, blurSpread / softH);
+        renderer.setRenderTarget(blurTargetA);
+        renderer.render(blurScene, quadCamera);
+    }
+
+    // Pass 2: Photorealistic Three.js + GLSL ES 3.00 Liquid Glass Compositor -> Screen
+    glassMaterial.uniforms.uPostTex.value = postTarget.texture;
+    glassMaterial.uniforms.uSoftTex.value = blurTargetA.texture;
+    glassMaterial.uniforms.uHdrEnvTex.value = hdrEnvTarget.texture;
+    glassMaterial.uniforms.uViewportSize.value.set(cssW, cssH);
+    glassMaterial.uniforms.uPointerPos.value.set(glassPointerX, glassPointerY);
+    glassMaterial.uniforms.uPointerVel.value.set(glassPointerVelX, glassPointerVelY);
+    glassMaterial.uniforms.uGlassTime.value = timeMs * 0.001;
+    glassMaterial.uniforms.uGlassRoughness.value = glassRoughness;
+    glassMaterial.uniforms.uGlassTintAlpha.value = glassTintAlpha;
+    glassMaterial.uniforms.uIsLight.value = isLight;
+    glassMaterial.uniforms.uGlassCount.value = glassCount;
+
+    renderer.setRenderTarget(null);
+    renderer.render(glassScene, quadCamera);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     return true;
 }
 
 // ============================================================================
+<<<<<<< HEAD
 // BÖLÜM SONU: WEBGL2 PİKSEL KOMPOZİTÖR + FİZİKSEL SIVI CAM MOTORU
+=======
+// BÖLÜM SONU: THREE.JS WEBGL2 PİKSEL KOMPOZİTÖR + FİZİKSEL SIVI CAM MOTORU
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 // ============================================================================

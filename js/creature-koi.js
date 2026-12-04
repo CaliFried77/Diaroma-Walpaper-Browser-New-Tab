@@ -1,22 +1,148 @@
 import { pw, ph, frameScale, frameChance, pRect, frameSmoothing, creatures, flora } from './07-habitat-state.js';
 import { findAvailableStimulus } from './creature-utils.js';
 import { getGroundY } from './habitat-geometry.js';
+<<<<<<< HEAD
+=======
+import { getKoiWaterlineY, getKoiLandmarks } from './koi-diorama.js';
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 import { RasterBuffer } from './pixel-shaders.js';
 import { pushGpuWaterRipple } from './pixel-gpu-engine.js';
 
 /* PIXELKOI — Exhibition-grade Nishikigoi varieties, true biomechanical path +
+<<<<<<< HEAD
    carangiform S-wave swimming physics, proportional Japanese caudal fan & GPU ripples. */
+=======
+   carangiform S-wave swimming physics, perspective depth scaling & GPU ripples. */
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 
 // ============================================================================
 // BÖLÜM BAŞI: KOİ BALIĞI SINIFI, BİYOMEKANİK S-DALGA FİZİĞİ VE HİRENAGA KUYRUK
 // ============================================================================
+<<<<<<< HEAD
+=======
+
+function getKoiTerrapinRockX() {
+    return pw >= 400 ? Math.min(Math.round(pw * 0.75), pw - 152) : Math.round(pw * 0.75);
+}
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 
 function getKoiWaterFloorY(x) {
     const nx = x / Math.max(1, pw);
+    let floorY = ph - 14;
     if (nx <= 0.30 || nx >= 0.68) {
-        return getGroundY(x, 'koi-pond', pw, ph) - 10;
+        floorY = getGroundY(x, 'koi-pond', pw, ph) - 10;
     }
-    return ph - 14;
+    if (x < 56) {
+        floorY = Math.min(floorY, ph - 34);
+    }
+    // Keep Koi smoothly outside the basking Japanese Pond Turtle's mossy granite boulder!
+    const rockX = getKoiTerrapinRockX();
+    const dxRock = Math.abs(x - rockX);
+    if (dxRock < 40) {
+        const rockArch = Math.cos((dxRock / 40) * Math.PI * 0.5);
+        floorY = Math.min(floorY, ph - 14 - Math.round(rockArch * 28));
+    }
+    return floorY;
+}
+
+function getKoiWaterTopY(x, lm) {
+    if (x > lm.islandCx - lm.islandRx - 10 && x < lm.islandCx + lm.islandRx + 14) {
+        return lm.islandWaterY + 12;
+    }
+    return lm.waterlineY + 11;
+}
+
+const KOI_VARIETIES = [
+    {
+        kind: 'kohaku',
+        outline: '#3b1216',
+        base: '#faf6ee',
+        shade: '#cad4de',
+        patch1: '#dc2626',
+        patch2: '#991b1b',
+        fin: 'rgba(254, 234, 234, 0.54)',
+        finRay: 'rgba(255, 252, 248, 0.86)',
+        finTip: 'rgba(255, 255, 255, 0.34)',
+        rgb: [248, 113, 113],
+    },
+    {
+        kind: 'tancho',
+        outline: '#1e293b',
+        base: '#ffffff',
+        shade: '#d8e1eb',
+        patch1: '#dc2626',
+        patch2: '#f8fafc',
+        fin: 'rgba(248, 250, 252, 0.58)',
+        finRay: 'rgba(255, 255, 255, 0.90)',
+        finTip: 'rgba(241, 245, 249, 0.36)',
+        rgb: [239, 68, 68],
+    },
+    {
+        kind: 'showa',
+        outline: '#0f172a',
+        base: '#f4f5f7',
+        shade: '#c7cfd9',
+        patch1: '#e11d48',
+        patch2: '#141b26',
+        fin: 'rgba(241, 245, 249, 0.56)',
+        finRay: 'rgba(254, 212, 218, 0.86)',
+        finTip: 'rgba(255, 241, 242, 0.34)',
+        rgb: [251, 113, 133],
+    },
+    {
+        kind: 'ogon',
+        outline: '#5c3b08',
+        base: '#fde047',
+        shade: '#ca8a04',
+        patch1: '#f59e0b',
+        patch2: '#fef9c3',
+        fin: 'rgba(254, 249, 195, 0.56)',
+        finRay: 'rgba(255, 253, 232, 0.90)',
+        finTip: 'rgba(254, 243, 199, 0.36)',
+        rgb: [250, 204, 21],
+    },
+    {
+        kind: 'asagi',
+        outline: '#172554',
+        base: '#93c5fd',
+        shade: '#2563eb',
+        patch1: '#1d4ed8',
+        patch2: '#e11d48',
+        fin: 'rgba(254, 205, 211, 0.56)',
+        finRay: 'rgba(224, 242, 254, 0.86)',
+        finTip: 'rgba(254, 226, 226, 0.34)',
+        rgb: [96, 165, 250],
+    },
+    {
+        kind: 'shusui',
+        outline: '#0f172a',
+        base: '#e2e8f0',
+        shade: '#64748b',
+        patch1: '#1d4ed8',
+        patch2: '#ea580c',
+        fin: 'rgba(224, 242, 254, 0.56)',
+        finRay: 'rgba(248, 250, 252, 0.88)',
+        finTip: 'rgba(224, 242, 254, 0.34)',
+        rgb: [125, 211, 252],
+    },
+];
+
+// Precomputed zero-GC Canvas2D fallback ripple colors
+const KOI_RIPPLE_WHITE_LUT = Array.from({ length: 16 }, (_, i) => `rgba(255, 255, 255, ${(0.04 + (i / 15) * 0.62).toFixed(2)})`);
+const KOI_RIPPLE_TEAL_LUT = Array.from({ length: 16 }, (_, i) => `rgba(186, 246, 240, ${(0.02 + (i / 15) * 0.34).toFixed(2)})`);
+const KOI_SHADOW_COLOR = 'rgba(2, 12, 18, 0.23)';
+const KOI_SHADOW_PALETTE = [null, KOI_SHADOW_COLOR];
+
+// Refined 15-node Nishikigoi body profile (spine[0..14]): plump muscular shoulders -> sleek caudal peduncle
+const KOI_BODY_RADII = [2.2, 3.3, 4.1, 4.5, 4.5, 4.3, 3.9, 3.5, 3.1, 2.7, 2.3, 1.9, 1.5, 1.1, 0.78];
+
+let koiVarietyCursor = 0;
+
+function normalizeAngleDiff(angle) {
+    let a = angle;
+    while (a > Math.PI) a -= Math.PI * 2;
+    while (a < -Math.PI) a += Math.PI * 2;
+    return a;
 }
 
 const KOI_VARIETIES = [
@@ -114,12 +240,25 @@ function normalizeAngleDiff(angle) {
 
 export class PixelKoi {
     constructor(forcedVarietyIdx = -1) {
+<<<<<<< HEAD
         this.x = Math.round(pw * 0.20 + Math.random() * (pw * 0.60));
         this.y = 38 + Math.random() * Math.max(24, ph - 78);
+=======
+        const wl = getKoiWaterlineY(ph);
+        const lm = getKoiLandmarks(pw, ph);
+        this.x = Math.round(pw * 0.16 + Math.random() * (pw * 0.66));
+        const minSpawnY = getKoiWaterTopY(this.x, lm) + 8;
+        const maxSpawnY = Math.max(minSpawnY + 14, getKoiWaterFloorY(this.x) - 10);
+        this.y = minSpawnY + Math.random() * (maxSpawnY - minSpawnY);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         this.angle = Math.random() * Math.PI * 2;
         this.targetAngle = this.angle;
         this.angVel = 0;
         this.sizeScale = 0.92 + Math.random() * 0.22;
+<<<<<<< HEAD
+=======
+        this.perspScale = this.computePerspScale(wl);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         this.speed = (0.24 + Math.random() * 0.11) * (0.95 + (this.sizeScale - 1) * 0.4);
         this.phase = Math.random() * Math.PI * 2;
         this.eatCooldown = 0;
@@ -138,7 +277,11 @@ export class PixelKoi {
 
         // spine[0..14] = muscular Nishikigoi body + peduncle, spine[14..19] = proportional caudal fan
         this.spineLen = 20;
+<<<<<<< HEAD
         this.segLen = 1.26 * this.sizeScale;
+=======
+        this.segLen = 1.26 * this.sizeScale * this.perspScale;
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         this.path = [];
         this.spine = [];
         for (let i = 0; i < this.spineLen; i++) {
@@ -147,6 +290,11 @@ export class PixelKoi {
             this.path.push({ x: px, y: py });
             this.spine.push({ x: px, y: py });
         }
+    }
+
+    computePerspScale(wl = getKoiWaterlineY(ph)) {
+        const depthNorm = Math.max(0, Math.min(1, (this.y - wl) / Math.max(1, ph - wl)));
+        return 0.66 + depthNorm * 0.48;
     }
 
     shiftSpine(dx, dy) {
@@ -159,6 +307,11 @@ export class PixelKoi {
     }
 
     update() {
+<<<<<<< HEAD
+=======
+        const wl = getKoiWaterlineY(ph);
+        const lm = getKoiLandmarks(pw, ph);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         const pellet = findAvailableStimulus(this, 'koi_pellet', Math.max(380, pw * 0.88));
         const swimBeat = pellet ? 0.145 : 0.092;
         this.phase += swimBeat * frameScale;
@@ -204,17 +357,37 @@ export class PixelKoi {
             }
         }
 
+        const topWaterY = getKoiWaterTopY(this.x, lm);
         const maxFloorY = getKoiWaterFloorY(this.x);
+<<<<<<< HEAD
         if (this.y < 37) {
             this.targetAngle = Math.cos(this.angle) >= 0 ? 0.42 : Math.PI - 0.42;
+=======
+        if (this.y < topWaterY + 5) {
+            this.targetAngle = Math.cos(this.angle) >= 0 ? 0.42 : Math.PI - 0.42;
+        }
+        if (this.y < lm.islandWaterY + 16 && this.x > lm.islandCx - lm.islandRx - 22 && this.x < lm.islandCx - lm.islandRx + 6) {
+            this.targetAngle = Math.PI * 0.68;
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         }
         if (this.y > maxFloorY) {
             this.targetAngle = this.x < pw * 0.5 ? -0.45 : -Math.PI + 0.45;
         }
+<<<<<<< HEAD
         if (this.x > pw - 74 && this.y > ph - 48) {
             this.targetAngle = Math.PI + (Math.random() - 0.5) * 0.40;
         }
         if (this.x < 72 && this.y > ph - 38) {
+=======
+        const rockX = getKoiTerrapinRockX();
+        if (Math.abs(this.x - rockX) < 46 && this.y > ph - 46) {
+            this.targetAngle = this.x < rockX ? -Math.PI * 0.72 : -Math.PI * 0.28;
+        }
+        if (this.x > pw - 86 && this.y > ph - 54) {
+            this.targetAngle = Math.PI + (Math.random() - 0.5) * 0.40;
+        }
+        if (this.x < 88 && this.y > ph - 48) {
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
             this.targetAngle = (Math.random() - 0.5) * 0.40;
         }
 
@@ -227,12 +400,27 @@ export class PixelKoi {
         else if (this.angVel < -maxTurn) this.angVel = -maxTurn;
         this.angle += this.angVel;
 
+<<<<<<< HEAD
         const kickPulse = Math.pow(Math.abs(Math.sin(this.phase)), 1.5);
         const surge = pellet ? 1.56 : (0.80 + 0.34 * kickPulse);
         const spd = this.speed * surge;
         this.x += Math.cos(this.angle) * spd * frameScale;
         this.y += Math.sin(this.angle) * spd * frameScale;
         this.y = Math.max(33, Math.min(getKoiWaterFloorY(this.x) + 4, this.y));
+=======
+        this.perspScale = this.computePerspScale(wl);
+        const effScale = this.sizeScale * this.perspScale;
+        this.segLen = 1.26 * effScale;
+
+        const kickPulse = Math.pow(Math.abs(Math.sin(this.phase)), 1.5);
+        const surge = pellet ? 1.56 : (0.80 + 0.34 * kickPulse);
+        const depthSpd = 0.76 + 0.32 * ((this.perspScale - 0.66) / 0.48);
+        const spd = this.speed * surge * depthSpd;
+        this.x += Math.cos(this.angle) * spd * frameScale;
+        this.y += Math.sin(this.angle) * spd * frameScale;
+        const clampedTopY = getKoiWaterTopY(this.x, lm) - 2;
+        this.y = Math.max(clampedTopY, Math.min(getKoiWaterFloorY(this.x) + 2, this.y));
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 
         if (this.x < -42) {
             const d = pw + 84;
@@ -298,7 +486,11 @@ export class PixelKoi {
                 perpY = Math.cos(this.angle);
             }
             const u = i / denom;
+<<<<<<< HEAD
             const waveOffset = Math.sin(this.phase - u * 5.2) * (0.12 + 3.6 * Math.pow(u, 2.35)) * this.sizeScale * ampScale;
+=======
+            const waveOffset = Math.sin(this.phase - u * 5.2) * (0.12 + 3.6 * Math.pow(u, 2.35)) * effScale * ampScale;
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
             this.spine[i].x = pCur.x + perpX * waveOffset;
             this.spine[i].y = pCur.y + perpY * waveOffset;
         }
@@ -306,7 +498,11 @@ export class PixelKoi {
 
     /** Plot all translucent fins & proportional forked Japanese caudal tail once into RasterBuffer. */
     plotFinsAndTail(offX = 0, offY = 0, shadowOnly = false) {
+<<<<<<< HEAD
         const sc = this.sizeScale;
+=======
+        const sc = this.sizeScale * (this.perspScale || 1);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         const memIdx = 1;
         const rayIdx = shadowOnly ? 1 : 2;
         const tipIdx = shadowOnly ? 1 : 3;
@@ -410,7 +606,11 @@ export class PixelKoi {
 
     /** Plot crisp opaque Nishikigoi torso + markings into active RasterBuffer (spine[0..14]). */
     plotBodyTorso(offX = 0, offY = 0, shadowOnly = false) {
+<<<<<<< HEAD
         const sc = this.sizeScale;
+=======
+        const sc = this.sizeScale * (this.perspScale || 1);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         const cos = Math.cos(this.angle);
         const sin = Math.sin(this.angle);
 
@@ -486,9 +686,16 @@ export class PixelKoi {
         const sin = Math.sin(this.angle);
         const perpX = -sin;
         const perpY = cos;
+<<<<<<< HEAD
         const sc = this.sizeScale;
         const shadowX = Math.round(2.5 + (1 - this.depthBlend * 0.45) * 1.8);
         const shadowY = Math.round(4.0 + (1 - this.depthBlend * 0.40) * 2.2);
+=======
+        const ps = this.perspScale || 1;
+        const sc = this.sizeScale * ps;
+        const shadowX = Math.round((2.4 + (1 - this.depthBlend * 0.45) * 1.6) * ps);
+        const shadowY = Math.round((3.8 + (1 - this.depthBlend * 0.40) * 2.0) * ps);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 
         // 1. Unified Soft Underwater Pond-Bed Shadow (single-pass RasterBuffer)
         RasterBuffer.begin(this.x - 42 + shadowX, this.y - 42 + shadowY, 88, 88);
@@ -538,6 +745,7 @@ export class PixelKoi {
 
         const barbCol = this.pal.kind === 'tancho' ? '#fda4af' : this.pal.patch1;
         const barbBend = Math.sin(this.phase) * 0.35;
+<<<<<<< HEAD
         pRect(snoutX + cos * 1.1 + perpX * (1.8 + barbBend), snoutY + sin * 1.1 + perpY * (1.8 + barbBend), 1, 1, barbCol);
         pRect(snoutX + cos * 1.1 - perpX * (1.8 - barbBend), snoutY + sin * 1.1 - perpY * (1.8 - barbBend), 1, 1, barbCol);
 
@@ -546,13 +754,29 @@ export class PixelKoi {
             const prog = (12 - this.biteRipple) / 12;
             const r1 = 2 + prog * 14;
             const r2 = Math.max(1, r1 - 4);
+=======
+        pRect(snoutX + cos * 1.1 * ps + perpX * (1.8 * ps + barbBend), snoutY + sin * 1.1 * ps + perpY * (1.8 * ps + barbBend), 1, 1, barbCol);
+        pRect(snoutX + cos * 1.1 * ps - perpX * (1.8 * ps - barbBend), snoutY + sin * 1.1 * ps - perpY * (1.8 * ps - barbBend), 1, 1, barbCol);
+
+        // 6. Expanding Concentric Feeding Gulp Ripple (foreshortened to 35-deg Kyoto perspective)
+        if (this.biteRipple > 0) {
+            const prog = (12 - this.biteRipple) / 12;
+            const r1 = (2 + prog * 14) * ps;
+            const r2 = Math.max(1, r1 - 4 * ps);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
             const cIdx = Math.max(0, Math.min(15, Math.round((1 - prog) * 15)));
             const col1 = KOI_RIPPLE_WHITE_LUT[cIdx];
             const col2 = KOI_RIPPLE_TEAL_LUT[cIdx];
             for (let a = 0; a < Math.PI * 2; a += 0.45) {
+<<<<<<< HEAD
                 pRect(this.biteX + Math.cos(a) * r1, this.biteY + Math.sin(a) * r1 * 0.68, 1, 1, col1);
                 if (prog > 0.2) {
                     pRect(this.biteX + Math.cos(a) * r2, this.biteY + Math.sin(a) * r2 * 0.68, 1, 1, col2);
+=======
+                pRect(this.biteX + Math.cos(a) * r1, this.biteY + Math.sin(a) * r1 * 0.52, 1, 1, col1);
+                if (prog > 0.2) {
+                    pRect(this.biteX + Math.cos(a) * r2, this.biteY + Math.sin(a) * r2 * 0.52, 1, 1, col2);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                 }
             }
         }

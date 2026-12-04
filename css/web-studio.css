@@ -57,6 +57,7 @@
 }
 
 :root {
+<<<<<<< HEAD
   /* Unified Hybrid Smoked-Crystal Liquid Glass System */
   --we-glass-border: rgba(255, 255, 255, 0.24);
   --we-glass-border-hover: rgba(255, 255, 255, 0.42);
@@ -93,6 +94,38 @@ body.theme-light {
   --we-glass-plate-scrim: linear-gradient(158deg, rgba(255, 255, 255, 0.14) 0%, rgba(16, 18, 22, 0.38) 100%);
   --we-glass-pocket-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.045) 100%);
   --we-glass-pocket-border: rgba(255, 255, 255, 0.24);
+=======
+  /* Unified Weightless Dielectric Liquid Glass System */
+  --we-glass-border: rgba(255, 255, 255, 0.20);
+  --we-glass-border-hover: rgba(255, 255, 255, 0.34);
+  --we-glass-bevel: inset 0 0.5px 0 0 rgba(255, 255, 255, 0.28);
+  --we-glass-shadow: 0 8px 22px -8px rgba(0, 0, 0, 0.16);
+  --we-glass-float-bg: rgba(16, 18, 22, 0.16);
+  --we-glass-float-scrim: linear-gradient(158deg, rgba(255, 255, 255, 0.06) 0%, rgba(16, 18, 22, 0.12) 100%);
+  --we-glass-pill-bg: rgba(16, 18, 22, 0.14);
+  --we-glass-pill-scrim: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(16, 18, 22, 0.10) 100%);
+  --we-glass-pill-scrim-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(20, 22, 28, 0.14) 100%);
+  --we-glass-plate-bg: rgba(16, 18, 22, 0.32);
+  --we-glass-plate-scrim: linear-gradient(158deg, rgba(255, 255, 255, 0.06) 0%, rgba(14, 16, 20, 0.20) 100%);
+  --we-glass-pocket-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+  --we-glass-pocket-border: rgba(255, 255, 255, 0.12);
+}
+
+body.theme-light {
+  --we-glass-border: rgba(255, 255, 255, 0.32);
+  --we-glass-border-hover: rgba(255, 255, 255, 0.48);
+  --we-glass-bevel: inset 0 0.5px 0 0 rgba(255, 255, 255, 0.40);
+  --we-glass-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.12);
+  --we-glass-float-bg: rgba(20, 24, 30, 0.16);
+  --we-glass-float-scrim: linear-gradient(158deg, rgba(255, 255, 255, 0.12) 0%, rgba(18, 22, 28, 0.14) 100%);
+  --we-glass-pill-bg: rgba(20, 24, 30, 0.14);
+  --we-glass-pill-scrim: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(18, 22, 28, 0.14) 100%);
+  --we-glass-pill-scrim-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(22, 26, 32, 0.18) 100%);
+  --we-glass-plate-bg: rgba(18, 22, 28, 0.34);
+  --we-glass-plate-scrim: linear-gradient(158deg, rgba(255, 255, 255, 0.10) 0%, rgba(16, 20, 26, 0.22) 100%);
+  --we-glass-pocket-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+  --we-glass-pocket-border: rgba(255, 255, 255, 0.16);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 }
 
 /* Optional Pixel Font Switcher (default 'classic' leaves Silkscreen & Pixelify Sans untouched) */
@@ -186,6 +219,7 @@ body.we-hide-headline #headlineBar { display: none !important; }
   white-space: nowrap;
   flex-shrink: 0;
   background: var(--ag-pill-bg);
+<<<<<<< HEAD
   backdrop-filter: blur(18px) saturate(210%) brightness(var(--ag-bright));
   -webkit-backdrop-filter: blur(18px) saturate(210%) brightness(var(--ag-bright));
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -197,6 +231,16 @@ body.we-hide-headline #headlineBar { display: none !important; }
 .main-header .optical-pill.we-liquid-pill:hover {
   background: var(--ag-pill-hover-bg);
   transform: translateY(-1px) scale(1.015);
+=======
+  backdrop-filter: blur(14px) saturate(170%) brightness(var(--ag-bright));
+  -webkit-backdrop-filter: blur(14px) saturate(170%) brightness(var(--ag-bright));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.12);
+}
+.main-header .optical-pill.we-liquid-pill:hover {
+  background: var(--ag-pill-hover-bg);
+  transform: translateY(-0.5px) scale(1.012);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 }
 .main-header .optical-pill.we-liquid-pill > :where(*:not(canvas.glass-lens)) {
   position: relative;
@@ -225,10 +269,17 @@ body.we-plate-ready .popover-panel.editorial-modal :is(
   .we-cal-free-box,
   .we-cal-holiday-banner
 ) {
+<<<<<<< HEAD
   background: linear-gradient(170deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.04)) !important;
   border-color: rgba(255, 255, 255, 0.20) !important;
   border-radius: 18px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 20px -6px rgba(0, 0, 0, 0.18) !important;
+=======
+  background: rgba(255, 255, 255, 0.055) !important;
+  border-color: rgba(255, 255, 255, 0.13) !important;
+  border-radius: 16px;
+  box-shadow: none !important;
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 }
 
 /* 16x16 Pixel-Art Habitat Icons */
@@ -1433,4 +1484,32 @@ body.we-plate-ready .popover-panel.editorial-modal :is(
   .we-web-toast {
     transition: none;
   }
+}
+
+/* Three.js WebGL2 Liquid Glass Sync for Web Studio pills & sheets */
+body.ag-webgl-liquid-active :is(
+  .main-header .optical-pill.we-liquid-pill,
+  .main-header .optical-pill.we-liquid-pill:hover,
+  .main-header .optical-pill.we-liquid-pill:active,
+  .main-header .optical-pill.we-liquid-pill.is-popover-open,
+  .main-header .optical-pill.we-liquid-pill[aria-expanded="true"],
+  #searchForm.optical-glass,
+  #shortcutsGrid .shortcut-card.optical-glass,
+  #shortcutsGrid .shortcut-card.optical-glass:hover,
+  #headlineBar.optical-glass,
+  #pinnedFocusBanner.optical-pill,
+  .focus-stage-shell,
+  .popover-panel.editorial-modal,
+  #shortcutModal .editorial-modal
+) {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+body.ag-webgl-liquid-active .main-header .optical-pill.we-liquid-pill::before,
+body.ag-webgl-liquid-active .main-header .optical-pill.we-liquid-pill::after {
+  display: none !important;
 }

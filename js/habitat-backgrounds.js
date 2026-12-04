@@ -8,6 +8,12 @@ import { buildKoiPondStaticScene } from './koi-diorama.js';
 import { buildBotanicalStaticScene } from './botanical-diorama.js';
 import { buildRainforestStaticScene } from './rainforest-diorama.js';
 import { buildArcticStaticScene } from './arctic-diorama.js';
+<<<<<<< HEAD
+=======
+import { buildWetlandStaticScene } from './wetland-diorama.js';
+import { buildBettaStaticScene } from './betta-diorama.js';
+import { buildReefStaticScene } from './reef-diorama.js';
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 import {
     bayer4,
     fbm2,
@@ -49,6 +55,7 @@ export function buildStaticEnvironmentLayer(hab) {
     }
 
    else if (hab.sceneProfile === 'wetland') {
+<<<<<<< HEAD
         // BÖLÜM BAŞI: SULAK ALAN STATİK ÇEVRESİ (HUE-SHIFTED & KÜME SÖĞÜT TAÇLI)
         const ramp = getBiomeRamp('wetland', isLightMode);
         const waterHorizonY = ph - 52;
@@ -220,10 +227,15 @@ export function buildStaticEnvironmentLayer(hab) {
             if (thick >= 3) sRect(sx, sy + 1, 1, thick - 2, ramp.bark[2]);
             sRect(sx, sy, 1, 1, (s > 6 && s < 19 && fbm2(sx * 0.3, sy * 0.3) > 0.45) ? ramp.foliage[3] : ramp.bark[3]);
         }
+=======
+        // BÖLÜM BAŞI: SULAK ALAN STATİK ÇEVRESİ (PRE-BAKED UINT32ARRAY KINGDOM SAZLIK MOTORU)
+        buildWetlandStaticScene(sCtx, pw, ph);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         // BÖLÜM SONU: SULAK ALAN STATİK ÇEVRESİ
     }
        
     else if (hab.sceneProfile === 'betta-aquarium') {
+<<<<<<< HEAD
         // BÖLÜM BAŞI: BETTA AKVARYUMU STATİK ÇEVRESİ (3B DRAGON STONE & HUE-SHIFTED AQUASCAPE)
         const ramp = getBiomeRamp('betta', isLightMode);
         const soilY = (x) => {
@@ -398,6 +410,10 @@ export function buildStaticEnvironmentLayer(hab) {
             sRect(lx - 3, ly, 6, 2, ramp.rock[1]);
             sRect(lx - 2 + idx, ly - 1, 4, 1, ramp.rock[3]);
         });
+=======
+        // BÖLÜM BAŞI: BETTA AKVARYUMU STATİK ÇEVRESİ (TAKASHI AMANO / ADA NATURE AQUARIUM UINT32 MOTORU)
+        buildBettaStaticScene(sCtx, pw, ph);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         // BÖLÜM SONU: BETTA AKVARYUMU STATİK ÇEVRESİ
     }
 
@@ -406,6 +422,7 @@ export function buildStaticEnvironmentLayer(hab) {
     }
        
     else if (hab.sceneProfile === 'reef') {
+<<<<<<< HEAD
         // BÖLÜM BAŞI: MERCAN RESİFİ STATİK ÇEVRESİ (3B MERCAN KAYALIKLARI & ANTİK SÜTUNLAR)
         const ramp = getBiomeRamp('reef', isLightMode);
 
@@ -533,6 +550,13 @@ export function buildStaticEnvironmentLayer(hab) {
                 sRect(x, gy, 1, 2, ramp.rock[3]);
             }
         }
+=======
+        // BÖLÜM BAŞI: MERCAN RESİFİ STATİK ÇEVRESİ (PRE-BAKED UINT32ARRAY MERCAN LAGÜNÜ & BATIK ATLANTİS)
+        const _reefMidX = Math.round(pw * 0.5);
+        const _reefFloorRef = getGroundY(_reefMidX, 'reef', pw, ph);
+        void _reefFloorRef;
+        buildReefStaticScene(sCtx, pw, ph);
+>>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         // BÖLÜM SONU: MERCAN RESİFİ STATİK ÇEVRESİ
     }
         

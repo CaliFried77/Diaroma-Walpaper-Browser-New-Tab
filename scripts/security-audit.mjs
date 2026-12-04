@@ -61,7 +61,7 @@ const scan = async (dir) => {
     }
   }
 };
-for (const directory of ['js', 'config', 'server', 'cloudflare']) await scan(resolve(root, directory));
+for (const directory of ['js', 'config', 'server', 'cloudflare', 'vendor']) await scan(resolve(root, directory));
 
 const appCode = [
   await read('js/02-news.js'),
