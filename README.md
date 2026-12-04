@@ -5,7 +5,7 @@
 > **Live Web Preview (No Install Required):** [https://diorama-site.kerem-eserr.workers.dev/](https://diorama-site.kerem-eserr.workers.dev/)  
 > Curious what it looks and feels like? Open the link above directly in your browser to explore the habitats, click-reactive wildlife, liquid-glass widgets, news reader, smart calendar, and settings before installing anything in Wallpaper Engine.
 
-**Version:** `2.1.0`<br>
+**Version:** `2.0.0`  
 **Targets:** Windows Desktop Wallpaper Engine + Local Desktop Bridge **and** Browser New Tab (Cloudflare Workers Static Assets)  
 **License:** MIT (`LICENSE`). Self-hosted fonts retain their original SIL Open Font License 1.1 notices (`THIRD_PARTY_NOTICES.md`).
 

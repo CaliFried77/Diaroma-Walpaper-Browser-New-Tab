@@ -107,21 +107,12 @@ export const HABITATS = [
     name: 'Kyoto Zen Bahçesi & Koi Göleti',
     hint: 'Tıkla: Yüzen Koi Peleti',
     dotColor: '#e05252',
-<<<<<<< HEAD
-    skyTop: '#06131c',
-    skyMid: '#091d2b',
-    skyBot: '#05131e',
-    lightTop: '#1d4f52',
-    lightMid: '#154448',
-    lightBot: '#0c3338',
-=======
     skyTop: '#060d1f',
     skyMid: '#102242',
     skyBot: '#1f3d63',
     lightTop: '#4984a1',
     lightMid: '#a2cacb',
     lightBot: '#eee6cc',
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     rgb: [240, 118, 118],
   },
   {

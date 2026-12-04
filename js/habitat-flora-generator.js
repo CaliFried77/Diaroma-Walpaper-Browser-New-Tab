@@ -2,13 +2,10 @@ import { flora, pw, ph } from './07-habitat-state.js';
 import { getArcticLedges } from './arctic-geometry.js';
 import { getGroundY } from './habitat-geometry.js';
 import { getBotanicalLandmarks, getBotanicalWisteriaAnchors } from './botanical-diorama.js';
-<<<<<<< HEAD
-=======
 import { getWetlandLandmarks, getWetlandWillowAnchors, getWetlandSpanishMossAnchors } from './wetland-diorama.js';
 import { getBettaSubstrateY, getBettaLandmarks } from './betta-diorama.js';
 import { getReefFloorY, getReefLandmarks } from './reef-diorama.js';
 import { getKoiWaterlineY, getKoiLandmarks } from './koi-diorama.js';
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 
 /* HABITAT FLORA GENERATOR — creates habitat-specific plant and scenery data. */
 
@@ -96,39 +93,6 @@ if (hab.sceneProfile === 'meadow') {
                 const x = Math.round(pw * nx);
                 const baseY = getGroundY(x, 'meadow', pw, ph) + 1;
                 const roll = Math.random();
-<<<<<<< HEAD
-
-                if (roll < 0.14 && (pIdx === 1 || pIdx === 4)) {
-                    flora.push({
-                        type: 'sunflower',
-                        x,
-                        baseY,
-                        h: 18 + Math.floor(Math.random() * 7),
-                        headR: 3,
-                        phase: Math.random() * Math.PI * 2
-                    });
-                } else if (roll < 0.34) {
-                    flora.push({
-                        type: 'foxglove',
-                        x,
-                        baseY,
-                        h: 15 + Math.floor(Math.random() * 8),
-                        hue: Math.random() < 0.55 ? '#9684ad' : '#b8828c',
-                        phase: Math.random() * Math.PI * 2
-                    });
-                } else {
-                    const kind = patch.palette[Math.floor(Math.random() * patch.palette.length)];
-                    flora.push({
-                        type: 'meadow',
-                        x,
-                        baseY,
-                        h: 9 + Math.floor(Math.random() * 9),
-                        hasBloom: Math.random() < 0.88,
-                        kind,
-                        phase: Math.random() * Math.PI * 2
-                    });
-                }
-=======
 
                 if (roll < 0.14 && (pIdx === 1 || pIdx === 4)) {
                     flora.push({
@@ -217,9 +181,8 @@ if (hab.sceneProfile === 'meadow') {
                     glowCol: Math.random() < 0.5 ? '#5eead4' : '#82d977',
                     phase: Math.random() * Math.PI * 2
                 });
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
             }
-        });
+        }
 
         // 2. MIDGROUND SCULPTED ROSETTES (Broad-leaf Amazon Swords & Bronze-Crimson Cryptocoryne wendtii!)
         const rosetteSlots = [
@@ -923,27 +886,6 @@ if (hab.sceneProfile === 'meadow') {
         // BÖLÜM SONU: MERCAN RESİFİ BAŞLANGIÇ FLORASI
         
     } else if (hab.sceneProfile === 'koi-pond') {
-<<<<<<< HEAD
-        // BÖLÜM BAŞI: KOİ GÖLETİ BAŞLANGIÇ FLORASI
-        const mapleReach = Math.min(118, Math.round(pw * 0.26));
-        for (let x = 8; x <= mapleReach - 4; x += 7 + Math.floor(Math.random() * 4)) {
-            const t = x / mapleReach;
-            const branchY = Math.round(6 + Math.pow(t, 1.2) * 14 + Math.sin(x * 0.09) * 1.5);
-            const len = Math.round((1 - t * 0.55) * 22 + 8 + Math.random() * 8);
-            flora.push({
-                type: 'maple_bough',
-                x: Math.round(x),
-                branchY,
-                len,
-                col: ['#ef4444', '#dc2626', '#f97316', '#fb7185'][Math.floor(Math.random() * 4)],
-                phase: Math.random() * Math.PI * 2
-            });
-        }
-
-        const bambooStart = Math.max(pw - 54, Math.round(pw * 0.86));
-        for (let x = bambooStart; x < pw - 6; x += 8 + Math.floor(Math.random() * 4)) {
-            const baseY = getGroundY(x, 'koi-pond', pw, ph) - 2;
-=======
         // BÖLÜM BAŞI: KYOTO ZEN BAHÇESİ & KOİ GÖLETİ BAŞLANGIÇ FLORASI (35° PERSPEKTİF + KIYIYA KÖKLÜ)
         const wl = getKoiWaterlineY(ph);
         const lm = getKoiLandmarks(pw, ph);
@@ -957,7 +899,6 @@ if (hab.sceneProfile === 'meadow') {
         rightCulms.forEach((rc, idx) => {
             const bx = Math.max(8, pw - rc.ox);
             const baseY = getGroundY(bx, 'koi-pond', pw, ph) - 1;
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
             flora.push({
                 type: 'bamboo_stalk',
                 x: bx,
@@ -977,63 +918,14 @@ if (hab.sceneProfile === 'meadow') {
                 type: 'iris',
                 x,
                 baseY,
-<<<<<<< HEAD
-                h: Math.round(ph * 0.28 + Math.random() * (ph * 0.18)),
-                lean: (Math.random() - 0.55) * 0.06,
-=======
                 h: 15 + Math.random() * 11,
                 col: irisCols[irisIdx % irisCols.length],
                 lean: ((irisIdx % 2 === 0 ? 1 : -1) * (0.04 + Math.random() * 0.05)),
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                 phase: Math.random() * Math.PI * 2
             });
             irisIdx++;
         }
 
-<<<<<<< HEAD
-        for (let x = 10; x < pw * 0.28; x += 8 + Math.floor(Math.random() * 6)) {
-            const baseY = getGroundY(x, 'koi-pond', pw, ph) - 1;
-            if (Math.random() < 0.55) {
-                flora.push({
-                    type: 'iris',
-                    x,
-                    baseY,
-                    h: 20 + Math.random() * 20,
-                    col: Math.random() < 0.65 ? '#c084fc' : '#facc15',
-                    phase: Math.random() * Math.PI * 2
-                });
-            } else {
-                flora.push({
-                    type: 'papyrus',
-                    x,
-                    baseY,
-                    h: 22 + Math.random() * 24,
-                    phase: Math.random() * Math.PI * 2
-                });
-            }
-        }
-
-        for (let i = 0; i < 8; i++) {
-            flora.push({
-                type: 'pebble',
-                x: 24 + Math.random() * (pw - 48),
-                y: 38 + Math.random() * (ph - 50),
-                w: 4 + Math.floor(Math.random() * 4),
-                h: 2 + Math.floor(Math.random() * 3),
-                shade: ['#0f2d38', '#153a47', '#1d4854', '#0b222b'][i % 4]
-            });
-        }
-
-        const placedKoiLilies = [];
-        for (let i = 0; i < 12; i++) {
-            for (let attempt = 0; attempt < 30; attempt++) {
-                const r = 7 + Math.floor(Math.random() * 5);
-                const ry = Math.ceil(r * 0.55);
-                const minX = 32 + r;
-                const maxX = Math.max(minX + 4, pw - 82 - r);
-                const minY = 36 + ry;
-                const maxY = Math.max(minY + 4, ph - 14 - ry);
-=======
         // 4. Perspective-scaled Sacred Kyoto Lotus & Lily Pads (strictly in open pond water, preserving the Tea Pavilion mirror reflection lane!)
         const placedKoiLilies = [];
         for (let i = 0; i < 12; i++) {
@@ -1042,7 +934,6 @@ if (hab.sceneProfile === 'meadow') {
                 const maxX = Math.max(minX + 16, pw - 90);
                 const minY = wl + 16;
                 const maxY = Math.max(minY + 12, ph - 18);
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                 const lx = Math.round(minX + Math.random() * (maxX - minX));
                 const ly = Math.round(minY + Math.random() * (maxY - minY));
 

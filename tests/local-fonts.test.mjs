@@ -20,7 +20,7 @@ const fontFiles = [
 ];
 
  test('release version and software license are explicit', () => {
-  assert.equal(packageJson.version, '2.1.0');
+  assert.equal(packageJson.version, '2.0.0');
   assert.match(mit, /^MIT License/);
   assert.match(mit, /Copyright \(c\) 2026 Living Pixel Diorama contributors/);
   assert.match(notices, /not\*\* replace the separate licenses/i);

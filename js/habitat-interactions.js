@@ -3,13 +3,10 @@ import { getArcticLandingY } from './arctic-geometry.js';
 import { getGroundY } from './habitat-geometry.js';
 import { tryInteractAmbientWildlife, hasAmbientWildlifeAt } from './habitat-ambient-wildlife.js';
 import { pushGpuWaterRipple } from './pixel-gpu-engine.js';
-<<<<<<< HEAD
-=======
 import { getWetlandWaterlineY } from './wetland-diorama.js';
 import { getBettaSubstrateY } from './betta-diorama.js';
 import { getReefFloorY } from './reef-diorama.js';
 import { getKoiWaterlineY, getKoiLandmarks } from './koi-diorama.js';
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 
 /* HABITAT INTERACTIONS — user input that spawns food/stimuli or triggers direct ambient wildlife reactions. */
 
@@ -172,14 +169,10 @@ function handleCanvasPress(e) {
             });
         }
     } else if (interactionProfile === 'pellet') {
-<<<<<<< HEAD
-        pushGpuWaterRipple(px / Math.max(1, pw), py / Math.max(1, ph), 0.92);
-=======
         const wl = getKoiWaterlineY(ph);
         const lm = getKoiLandmarks(pw, ph);
         const ripY = Math.max(wl + 6, Math.min(ph - 12, py));
         pushGpuWaterRipple(px / Math.max(1, pw), ripY / Math.max(1, ph), 0.92);
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         for (let i = 0; i < 3; i++) {
             const rawX = Math.max(20, Math.min(pw - 24, px + (i - 1) * 6 + (Math.random() - 0.5) * 4));
             const nx = rawX / Math.max(1, pw);

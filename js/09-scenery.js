@@ -10,14 +10,10 @@ import {
     getMeadowSkyStops,
 } from './meadow-diorama.js';
 import {
-<<<<<<< HEAD
-    drawKoiPondDynamicAtmosphere,
-=======
     drawKoiCloudscape,
     drawKoiWaterReflectionPass,
     drawKoiPondDynamicAtmosphere,
     getKoiWaterlineY,
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     getKoiWeatherMode,
     getKoiSkyStops,
 } from './koi-diorama.js';
@@ -41,8 +37,6 @@ import {
     drawArcticSkyAurora,
     drawArcticDynamicAtmosphere,
 } from './arctic-diorama.js';
-<<<<<<< HEAD
-=======
 import {
     getWetlandWeatherMode,
     getWetlandSkyStops,
@@ -60,7 +54,6 @@ import {
     getReefSkyStops,
     drawReefDynamicAtmosphere,
 } from './reef-diorama.js';
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 import { drawHabitatFlora } from './habitat-flora-renderer.js';
 import { beginAmbientWildlifeFrame, drawHabitatAmbientWildlife, drawArcticChristmasSky, drawArcticChristmasGround, registerAmbientHitbox, getAmbientReaction, drawAmbientTouchPulses } from './habitat-ambient-wildlife.js';
 import { isLightMode } from './01-core-ui.js';
@@ -154,13 +147,9 @@ export function drawHabitatEnvironment(time) {
                 ? getBotanicalWeatherMode()
                 : (hab.sceneProfile === 'rainforest'
                     ? getRainforestWeatherMode()
-<<<<<<< HEAD
-                    : (hab.sceneProfile === 'arctic-tundra' ? getArcticWeatherMode() : ''))));
-=======
                     : (hab.sceneProfile === 'arctic-tundra'
                         ? getArcticWeatherMode()
                         : (hab.sceneProfile === 'wetland' ? getWetlandWeatherMode() : '')))));
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     const arcticXmasKey = hab.sceneProfile === 'arctic-tundra' ? (isArcticChristmasEnabled() ? 1 : 0) : 0;
 
     if (!sceneCache.bgCache || sceneCache.bgCache.hab !== hab.id || sceneCache.bgCache.light !== isLightMode || sceneCache.bgCache.wx !== sceneWxMode || sceneCache.bgCache.w !== pw || sceneCache.bgCache.h !== ph) {
@@ -188,15 +177,6 @@ export function drawHabitatEnvironment(time) {
                         ? getRainforestSkyStops(isLightMode, sceneWxMode)
                         : (hab.sceneProfile === 'arctic-tundra'
                             ? getArcticSkyStops(isLightMode, sceneWxMode)
-<<<<<<< HEAD
-                            : [
-                                topCol,
-                                lerpHex(topCol, biomeSky[1] || midCol, 0.55),
-                                midCol,
-                                lerpHex(midCol, biomeSky[biomeSky.length - 1] || botCol, 0.55),
-                                botCol,
-                            ]))));
-=======
                             : (hab.sceneProfile === 'wetland'
                                 ? getWetlandSkyStops(isLightMode, sceneWxMode)
                                 : (hab.sceneProfile === 'betta-aquarium'
@@ -210,7 +190,6 @@ export function drawHabitatEnvironment(time) {
                                             lerpHex(midCol, biomeSky[biomeSky.length - 1] || botCol, 0.55),
                                             botCol,
                                         ])))))));
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         paintDitheredGradient(o, 0, 0, pw, ph, skyStops, 0.90);
         sceneCache.bgCache = { img: off, hab: hab.id, light: isLightMode, wx: sceneWxMode, w: pw, h: ph };
         sceneCache.staticEnvCache = null;
@@ -226,11 +205,6 @@ export function drawHabitatEnvironment(time) {
     } else if (hab.sceneProfile === 'arctic-tundra') {
         // Monumental 3-ribbon Aurora Borealis curtains, polar stars & moon/sun behind the alpine fjord peaks!
         drawArcticSkyAurora(time);
-<<<<<<< HEAD
-    }
-
-    if (!wxFxOn() && (hab.sceneProfile === 'botanical' || hab.sceneProfile === 'meadow' || hab.sceneProfile === 'wetland' || hab.sceneProfile === 'arctic-tundra')) {
-=======
     } else if (hab.sceneProfile === 'wetland') {
         drawWetlandCloudscape(time);
     } else if (hab.sceneProfile === 'koi-pond') {
@@ -238,7 +212,6 @@ export function drawHabitatEnvironment(time) {
     }
 
     if (!wxFxOn() && (hab.sceneProfile === 'botanical' || hab.sceneProfile === 'meadow' || hab.sceneProfile === 'wetland' || hab.sceneProfile === 'arctic-tundra' || hab.sceneProfile === 'koi-pond')) {
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         const mx = Math.round(pw * 0.80);
         const my = 32;
         if (isLightMode) {
@@ -254,11 +227,7 @@ export function drawHabitatEnvironment(time) {
                     }
                 }
             }
-<<<<<<< HEAD
-            if (hab.sceneProfile !== 'meadow' && hab.sceneProfile !== 'botanical' && hab.sceneProfile !== 'arctic-tundra') {
-=======
             if (hab.sceneProfile !== 'meadow' && hab.sceneProfile !== 'botanical' && hab.sceneProfile !== 'arctic-tundra' && hab.sceneProfile !== 'wetland' && hab.sceneProfile !== 'koi-pond') {
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                 for (let c = 0; c < 4; c++) {
                     const cx = Math.round(((c * 115 + time * 0.004 * (c + 1)) % (pw + 50)) - 25);
                     const cy = 22 + (c % 2) * 14;
@@ -307,11 +276,7 @@ export function drawHabitatEnvironment(time) {
     }
     ctx.drawImage(sceneCache.staticEnvCache.img, 0, 0);
 
-<<<<<<< HEAD
-    if (hab.sceneProfile !== 'meadow' && hab.sceneProfile !== 'koi-pond' && hab.sceneProfile !== 'botanical' && hab.sceneProfile !== 'rainforest' && hab.sceneProfile !== 'arctic-tundra' && (hab.sceneProfile === 'betta-aquarium' || hab.sceneProfile === 'reef' || isLightMode)) {
-=======
     if (hab.sceneProfile !== 'meadow' && hab.sceneProfile !== 'koi-pond' && hab.sceneProfile !== 'botanical' && hab.sceneProfile !== 'rainforest' && hab.sceneProfile !== 'arctic-tundra' && hab.sceneProfile !== 'wetland' && hab.sceneProfile !== 'betta-aquarium' && hab.sceneProfile !== 'reef' && isLightMode) {
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         paintPixelLightShafts(pRect, time, pw, ph, {
             count: 5,
             maxYRatio: 0.76,
@@ -336,239 +301,6 @@ export function drawHabitatEnvironment(time) {
     }
 
     if (hab.sceneProfile === 'betta-aquarium') {
-<<<<<<< HEAD
-        for (let s = 0; s < 12; s++) {
-            const sx = Math.round(((s * 79 + Math.sin(time * 0.001 + s) * 14) % (pw - 48)) + 24);
-            pRect(sx, 2 + (s % 2), 10 + (s % 3) * 5, 1, isLightMode ? 'rgba(255, 255, 255, 0.48)' : 'rgba(125, 211, 252, 0.22)');
-        }
-
-        const maxTrunkX = Math.min(190, Math.floor(pw * 0.46));
-        for (let x = 22; x < maxTrunkX - 16; x += 22) {
-            const t = x / maxTrunkX;
-            const archY = Math.round(ph - 18 - Math.sin(t * Math.PI * 0.88) * 54 + Math.cos(t * 4) * 3);
-            const rhizomeY = archY - 1;
-            const isBuce = (x % 44 === 0);
-
-            pRect(x - 4, rhizomeY, 9, 2, '#064e3b');
-            pRect(x - 3, rhizomeY, 7, 1, '#047857');
-            [-3, 0, 3].forEach(rx => {
-                pRect(x + rx, rhizomeY + 2, 1, 3, '#14532d');
-            });
-
-            [-6, -3, 0, 3, 6].forEach((lx, lIdx) => {
-                const sway = Math.sin(time * 0.002 + x + lIdx) * 1.1;
-                const leafX = Math.round(x + lx + sway);
-                const leafY = rhizomeY - 4 - (lIdx % 2) * 2;
-                const stemBaseX = x + Math.round(lx * 0.5);
-
-                const stemSteps = Math.max(1, rhizomeY - leafY);
-                for (let st = 0; st <= stemSteps; st++) {
-                    const prog = st / stemSteps;
-                    const sx = Math.round(stemBaseX + (leafX - stemBaseX) * prog);
-                    const sy = rhizomeY - st;
-                    pRect(sx, sy, 1, 1, '#14532d');
-                }
-
-                if (isBuce) {
-                    pRect(leafX - 2, leafY - 2, 4, 4, isLightMode ? '#0f766e' : '#115e59');
-                    pRect(leafX - 1, leafY - 3, 3, 4, isLightMode ? '#14b8a6' : '#0d9488');
-                    pRect(leafX, leafY - 2, 1, 1, '#c084fc');
-                    pRect(leafX - 1, leafY - 3, 1, 1, '#67e8f9');
-                } else {
-                    pRect(leafX - 2, leafY - 2, 5, 4, isLightMode ? '#15803d' : '#065f46');
-                    pRect(leafX - 1, leafY - 3, 3, 5, isLightMode ? '#22c55e' : '#10b981');
-                    pRect(leafX, leafY - 2, 1, 2, '#86efac');
-                }
-            });
-
-            if (isBuce) {
-                const flX = x + Math.round(Math.sin(time * 0.0025 + x) * 1.4);
-                const flY = rhizomeY - 11;
-                for (let sy = rhizomeY - 1; sy >= flY + 2; sy--) {
-                    const prog = (rhizomeY - sy) / 10;
-                    pRect(Math.round(x + (flX - x) * prog), sy, 1, 1, '#10b981');
-                }
-                pRect(flX - 1, flY + 2, 3, 1, '#047857');
-                pRect(flX - 2, flY, 5, 2, '#f8fafc');
-                pRect(flX - 1, flY - 1, 3, 3, '#ffffff');
-                pRect(flX, flY - 2, 1, 2, '#fef08a');
-                pRect(flX - 3, flY - 2, 7, 5, 'rgba(224, 242, 254, 0.18)');
-            }
-        }
-
-        [Math.round(pw * 0.31), Math.round(pw * 0.67)].forEach((cx, cIdx) => {
-            const nx = cx / Math.max(1, pw);
-            const baseY = Math.round(ph - 4 - Math.pow(Math.abs(nx - 0.50) * 1.95, 1.45) * 18 - Math.sin(cx * 0.04) * 2);
-            pRect(cx - 2, baseY - 1, 5, 2, '#4c0519');
-            for (let blade = -2; blade <= 2; blade++) {
-                const sway = Math.sin(time * 0.0018 + blade + cIdx) * 1.5;
-                const bh = 10 + (2 - Math.abs(blade)) * 4;
-                const tipX = Math.round(cx + blade * 3.5 + sway);
-                const tipY = baseY - bh;
-                for (let st = 0; st < bh - 2; st++) {
-                    const prog = st / Math.max(1, bh - 2);
-                    pRect(Math.round(cx + (tipX - cx) * prog), baseY - st, 1, 1, '#881337');
-                }
-                pRect(tipX - 2, tipY, 5, 4, blade % 2 === 0 ? '#881337' : '#9f1239');
-                pRect(tipX - 1, tipY - 1, 3, 4, '#e11d48');
-                pRect(tipX, tipY, 1, 2, '#fda4af');
-            }
-        });
-
-        // Sağ bitki yatağı içinde kompakt seramik hava taşı (sağ ekran kenarında çizgi oluşturmaz!)
-        const diffX = pw - 26;
-        const diffFloorY = Math.round(ph - 4 - Math.pow(Math.abs((diffX / Math.max(1, pw)) - 0.50) * 1.95, 1.45) * 18);
-        const diffY = diffFloorY - 6;
-        pRect(diffX - 2, diffY + 1, 5, 3, isLightMode ? '#475569' : '#1e293b');
-        pRect(diffX - 1, diffY, 3, 2, '#cbd5e1');
-        for (let m = 0; m < 10; m++) {
-            const mRise = ((time * 0.014 + m * 7.5) % Math.max(12, diffY - 18));
-            const mx = diffX + Math.sin(time * 0.004 + m * 1.3) * 1.5;
-            const my = diffY - 2 - mRise;
-            pRect(mx, my, 1, 1, 'rgba(186, 230, 253, 0.62)');
-        }
-
-        for (let i = 0; i < 12; i++) {
-            const cycle = (time * (0.006 + (i % 3) * 0.001) + i * 23) % Math.max(36, ph * 0.72);
-            const bx = 18 + ((i * 41) % Math.max(24, pw - 36)) + Math.sin(time * 0.0008 + i) * 2;
-            const by = ph - 18 - cycle;
-            pRect(bx, by, 2, 2, 'rgba(186, 230, 253, 0.28)');
-            pRect(bx, by, 1, 1, 'rgba(224, 242, 254, 0.58)');
-        }
-    }
-    
-if (hab.sceneProfile === 'wetland') {
-        const waterHorizonY = ph - 52;
-        if (sceneCache.staticEnvCache && sceneCache.staticEnvCache.img) {
-            renderWaterReflection(ctx, sceneCache.staticEnvCache.img, {
-                horizonY: waterHorizonY + 1,
-                waterEndY: ph - 24,
-                xStart: Math.round(pw * 0.28),
-                xEnd: Math.round(pw * 0.72),
-                sceneW: pw,
-                sceneH: ph,
-                rectFn: pRect,
-                time,
-                tintColor: isLightMode ? 'rgba(14, 98, 118, 0.56)' : 'rgba(6, 30, 46, 0.64)',
-                shimmerColor: isLightMode ? 'rgba(224, 242, 254, 0.36)' : 'rgba(94, 234, 212, 0.18)',
-                waveAmp: 1.4,
-                verticalCompress: 1.45,
-            });
-        }
-
-        // Uzak Kingdom ahşap gözetleme kulesi meşalesi & suya düşen altın yansıması
-        const towX = Math.round(pw * 0.31);
-        const towFlameY = waterHorizonY - 36;
-        const towPulse = (0.68 + 0.25 * Math.sin(time * 0.009)).toFixed(2);
-        pRect(towX - 5, towFlameY - 4, 11, 9, `rgba(251, 191, 36, ${(Number(towPulse) * 0.26).toFixed(2)})`);
-        pRect(towX - 1, towFlameY - 2, 3, 4, '#f59e0b');
-        pRect(towX, towFlameY - 2, 1, 3, '#fef9c3');
-        for (let ry = 0; ry < 7; ry++) {
-            const drift = Math.round(Math.sin(time * 0.004 + ry * 1.4) * 2.0);
-            pRect(towX - 3 + drift, waterHorizonY + 3 + ry * 3, Math.max(2, 7 - ry), 1, `rgba(253, 224, 71, ${(0.34 - ry * 0.042).toFixed(2)})`);
-        }
-
-        for (let s = 0; s < 14; s++) {
-            const wy = waterHorizonY + 4 + (s * 3.3);
-            const sx = Math.round(((s * 67 + Math.sin(time * 0.0012 + s) * 14) % (pw * 0.56)) + pw * 0.22);
-            const sw = 8 + (s % 4) * 5;
-            pRect(sx, wy, sw, 1, isLightMode ? 'rgba(224, 242, 254, 0.38)' : 'rgba(94, 234, 212, 0.16)');
-        }
-
-        for (let r = 0; r < 3; r++) {
-            const cycle = ((time * 0.014 + r * 33) % 100) / 100;
-            const rx = Math.round(pw * (0.35 + r * 0.14) + Math.sin(r * 2.1) * 14);
-            const ry = Math.round(ph - 34 + (r % 2) * 14);
-            const radX = Math.round(2 + cycle * 14);
-            const alpha = ((1 - cycle) * 0.35).toFixed(2);
-            pRect(rx - radX, ry, 2, 1, `rgba(186, 230, 253, ${alpha})`);
-            pRect(rx + radX - 1, ry, 2, 1, `rgba(186, 230, 253, ${alpha})`);
-            pRect(rx - Math.round(radX * 0.6), ry - 1, Math.round(radX * 1.2), 1, `rgba(186, 230, 253, ${(alpha * 0.5).toFixed(2)})`);
-        }
-
-        setSceneFill(isLightMode ? 'rgba(255, 255, 255, 0.11)' : 'rgba(167, 243, 208, 0.04)');
-        for (let m = 0; m < 5; m++) {
-            const mx = Math.round(((m * 95 + time * 0.005 * (m + 1)) % (pw + 90)) - 45);
-            const my = waterHorizonY - 4 + m * 5;
-            ctx.fillRect(mx, my, 48 + (m % 3) * 14, 1);
-        }
-
-        const stoneX = pw - 74;
-        const stoneY = ph - 18;
-        pRect(stoneX - 13, stoneY + 7, 28, 4, 'rgba(2, 10, 16, 0.48)');
-        pRect(stoneX - 12, stoneY + 8, 26, 1, isLightMode ? 'rgba(186, 230, 253, 0.35)' : 'rgba(45, 212, 191, 0.18)');
-        pRect(stoneX - 11, stoneY, 24, 8, isLightMode ? '#23364f' : '#0c1629');
-        pRect(stoneX - 9, stoneY - 3, 19, 4, isLightMode ? '#395470' : '#162742');
-        pRect(stoneX - 8, stoneY - 3, 12, 1, isLightMode ? '#8fb0c9' : '#43668c');
-        pRect(stoneX - 7, stoneY - 4, 14, 2, isLightMode ? '#1c634d' : '#0d2d3d');
-
-        // Sağ kaya üzerinde yaşayan sulak alan kurbağası (SPRITE_TREE_FROG su kurbağası paletiyle)
-        const pondFrogCroak = Math.sin(time * 0.006) > 0.45;
-        drawPixelSprite(ctx, pRect, SPRITE_TREE_FROG, pondFrogCroak ? 'croak' : 'idle', stoneX + 1, stoneY - 3, {
-            flipX: true,
-            palette: {
-                o: '#071321', 0: '#123a3f', 1: '#1c634d', 2: '#38995a', 3: '#7ecf63', 4: '#d4f285',
-                b: '#0d9488', y: '#fde047', w: '#ecfccb', s: '#bbf7d0', f: '#65a30d',
-                r: '#facc15', h: '#fef9c3', p: '#020617', k: '#ffffff',
-            },
-            cacheKey: `wetland_frog|${isLightMode ? 'd' : 'n'}`,
-        });
-
-        const pierShadow = isLightMode ? '#3b2313' : '#0f0d0c';
-        const pierCol = isLightMode ? '#5c3a21' : '#1c1917';
-        const pierHi = isLightMode ? '#854d0e' : '#332924';
-        const py = ph - 40;
-
-        pRect(0, py + 3, 64, 2, pierShadow);
-        pRect(0, py, 64, 3, pierCol);
-        pRect(0, py, 64, 1, pierHi);
-        for (let px = 2; px < 62; px += 5) {
-            pRect(px, py - 1, 4, 1, pierHi);
-            pRect(px + 3, py, 1, 2, pierShadow);
-        }
-
-        for (let b = 0; b < 18; b++) {
-            const bx = 16 + b;
-            const by = py + 3 + Math.round(b * 0.42);
-            pRect(bx, by, 2, 1, pierShadow);
-            const bx2 = 38 + b;
-            const by2 = py + 3 + Math.round(b * 0.45);
-            pRect(bx2, by2, 2, 1, pierShadow);
-        }
-
-        [14, 36, 58].forEach((px, pIdx) => {
-            const bankSurfaceY = getGroundY(px, 'wetland', pw, ph);
-            const waterLineY = Math.min(ph - 10, bankSurfaceY + 4 + pIdx * 3);
-            const postH = Math.max(18, waterLineY - (py - 9));
-
-            pRect(px, py - 9, 3, postH, pierCol);
-            pRect(px, py - 9, 1, postH, pierHi);
-            pRect(px + 2, py - 9, 1, postH, pierShadow);
-            pRect(px, py - 10, 3, 1, '#a16207');
-
-            pRect(px - 2, waterLineY - 1, 7, 2, 'rgba(2, 10, 16, 0.48)');
-            pRect(px - 3, waterLineY, 9, 1, isLightMode ? 'rgba(186, 230, 253, 0.38)' : 'rgba(45, 212, 191, 0.20)');
-            for (let ry = 1; ry <= 4; ry++) {
-                pRect(px, waterLineY + ry * 2, 3, 1, 'rgba(15, 23, 42, 0.30)');
-            }
-
-            if (px === 58) {
-                const sway = Math.round(Math.sin(time * 0.0025) * 1);
-                pRect(px + 2, py - 9, 6, 1, pierCol);
-                pRect(px + 2, py - 8, 2, 1, pierShadow);
-                pRect(px + 6 + sway, py - 8, 1, 2, '#475569');
-                pRect(px + 4 + sway, py - 6, 5, 1, '#451a03');
-                pRect(px + 5 + sway, py - 5, 3, 4, '#fef08a');
-                pRect(px + 6 + sway, py - 4, 1, 2, '#ffffff');
-                pRect(px + 4 + sway, py - 1, 5, 1, '#451a03');
-                pRect(px + 3 + sway, py - 7, 7, 7, 'rgba(253, 224, 71, 0.22)');
-                for (let ry = 0; ry < 5; ry++) {
-                    const rShift = Math.sin(time * 0.004 + ry * 1.3) * 2;
-                    pRect(px + 4 + rShift, waterLineY + 1 + ry * 2, 4 - Math.floor(ry * 0.5), 1, `rgba(253, 224, 71, ${(0.38 - ry * 0.06).toFixed(2)})`);
-                }
-            }
-        });
-=======
         drawBettaDynamicAtmosphere(time);
     }
     
@@ -576,7 +308,6 @@ if (hab.sceneProfile === 'wetland') {
         drawWetlandFarAtmosphere(time);
         drawWetlandWaterReflectionPass(time);
         drawWetlandForegroundStage(time);
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     }
 
     if (hab.sceneProfile === 'botanical') {
@@ -588,10 +319,7 @@ if (hab.sceneProfile === 'wetland') {
     }
     
     if (hab.sceneProfile === 'koi-pond') {
-<<<<<<< HEAD
-=======
         drawKoiWaterReflectionPass(time);
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         drawKoiPondDynamicAtmosphere(time, sceneCache.staticEnvCache?.img || null);
     }
     
@@ -623,20 +351,6 @@ if (hab.sceneProfile === 'wetland') {
     }
 
     if (hab.sceneProfile === 'koi-pond') {
-<<<<<<< HEAD
-        const count = Math.min(ambientParticles.length, 24);
-        for (let idx = 0; idx < count; idx++) {
-            const pt = ambientParticles[idx];
-            pt.y += pt.speed * 0.42 * frameScale;
-            pt.x += (0.06 + Math.sin(time * 0.0012 + pt.phase) * 0.22) * frameScale;
-            if (pt.y > ph - 6 || pt.x > pw + 6) {
-                pt.y = 8 + Math.random() * 24;
-                pt.x = Math.random() * (pw * 0.85);
-            }
-            const lx = Math.round(pt.x);
-            const ly = Math.round(pt.y);
-            if (ly > 34) {
-=======
         const koiWl = getKoiWaterlineY(ph);
         const count = Math.min(ambientParticles.length, 20);
         for (let idx = 0; idx < count; idx++) {
@@ -650,7 +364,6 @@ if (hab.sceneProfile === 'wetland') {
             const lx = Math.round(pt.x);
             const ly = Math.round(pt.y);
             if (ly > koiWl + 4) {
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                 pRect(lx + 1, ly + 2, 2, 1, 'rgba(2, 12, 16, 0.28)');
             }
             if (idx % 3 === 0) {
@@ -709,8 +422,6 @@ if (hab.sceneProfile === 'wetland') {
                 pRect(pt.x, pt.y, 1, 1, `rgba(240, 248, 212, ${(0.14 + pulse * 0.26).toFixed(2)})`);
             }
         }
-<<<<<<< HEAD
-=======
     } else if (hab.sceneProfile === 'wetland' && ambientParticles.length > 0) {
         // Warm golden twilight fireflies hovering softly over the marsh reeds (Night) / drifting sunlit cattail fluff (Day)
         const wl = getWetlandWaterlineY(ph);
@@ -775,7 +486,6 @@ if (hab.sceneProfile === 'wetland') {
                 pRect(gx, gy, 1, 1, `rgba(220, 252, 255, ${a})`);
             }
         }
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     } else if (hab.sceneProfile !== 'arctic-tundra' && ambientParticles.length > 0) {
         setSceneFill(`rgb(${hab.rgb[0]},${hab.rgb[1]},${hab.rgb[2]})`);
         for (let idx = 0; idx < ambientParticles.length; idx++) {

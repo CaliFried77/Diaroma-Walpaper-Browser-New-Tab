@@ -1,12 +1,8 @@
 import { pw, ph, frameScale, creatures, pRect, ctx, frameSmoothing } from './07-habitat-state.js';
 import { isLightMode } from './01-core-ui.js';
 import { findAvailableStimulus } from './creature-utils.js';
-<<<<<<< HEAD
-import { RasterBuffer } from './pixel-shaders.js';
-=======
 import { getBettaSubstrateY, getBettaLandmarks, getBettaCurrent } from './betta-diorama.js';
 import { pushGpuWaterRipple } from './pixel-gpu-engine.js';
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 
 /* PIXELBETTA — Show-Grade Halfmoon & Dumbo Betta Splendens Silk-Fin Engine
    - Zero-gap native-1px Uint32Array per-fish rasterizer with alpha-blended translucent silk fins
@@ -767,44 +763,6 @@ export class PixelBetta {
 
         this.surfaceRipple = 0;
         this.rippleX = this.x;
-<<<<<<< HEAD
-
-        const themes = [
-            {
-                kind: 'butterfly', bodyDark: '#172554', bodyMid: '#2563eb', bodyHi: '#60a5fa',
-                finBase: '#1d4ed8', finMid: '#3b82f6', finRay: '#7dd3fc', finRim: 'rgba(186, 230, 253, 0.72)',
-                pec: 'rgba(147, 197, 253, 0.65)', rgb: [56, 189, 248]
-            },
-            {
-                kind: 'dragon', bodyDark: '#7f1d1d', bodyMid: '#cbd5e1', bodyHi: '#f1f5f9',
-                finBase: '#991b1b', finMid: '#e11d48', finRay: '#fb7185', finRim: 'rgba(253, 164, 175, 0.72)',
-                pec: 'rgba(253, 164, 175, 0.65)', rgb: [251, 113, 133]
-            },
-            {
-                kind: 'mustard', bodyDark: '#134e4a', bodyMid: '#0d9488', bodyHi: '#5eead4',
-                finBase: '#0f766e', finMid: '#ca8a04', finRay: '#eab308', finRim: 'rgba(253, 224, 71, 0.72)',
-                pec: 'rgba(253, 224, 71, 0.62)', rgb: [45, 212, 191]
-            },
-            {
-                kind: 'koi', bodyDark: '#9a3412', bodyMid: '#fed7aa', bodyHi: '#f97316',
-                finBase: '#be123c', finMid: '#ea580c', finRay: '#38bdf8', finRim: 'rgba(125, 211, 252, 0.70)',
-                pec: 'rgba(253, 186, 116, 0.65)', rgb: [251, 146, 60]
-            },
-            {
-                kind: 'orchid', bodyDark: '#1e1b4b', bodyMid: '#4338ca', bodyHi: '#818cf8',
-                finBase: '#4c1d95', finMid: '#7e22ce', finRay: '#c084fc', finRim: 'rgba(232, 121, 249, 0.72)',
-                pec: 'rgba(216, 180, 254, 0.65)', rgb: [192, 132, 252]
-            }
-        ];
-        this.pal = themes[Math.floor(Math.random() * themes.length)];
-        this.rgb = this.pal.rgb;
-        this.seed = Math.floor(Math.random() * 100);
-
-        this.history = [];
-        for (let i = 0; i < 20; i++) {
-            this.history.push({ x: this.x - this.dir * i * 0.85, y: this.y });
-        }
-=======
         this._surf = null;
         this._surfInit = false;
         this._lastDrawPhase = -999;
@@ -812,7 +770,6 @@ export class PixelBetta {
         this._lastDrawPitch = -999;
         this._lastDrawFlare = -999;
         this._lastDrawLight = null;
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     }
 
     /** Preserved resize-collection hook */
@@ -1126,76 +1083,6 @@ export class PixelBetta {
             pRect(Math.round(b.x), Math.round(b.y), 2, 2, `rgba(186, 238, 252, ${(Number(ba) * 0.45).toFixed(2)})`);
             pRect(Math.round(b.x), Math.round(b.y), 1, 1, `rgba(255, 255, 255, ${ba})`);
         }
-<<<<<<< HEAD
-
-        const venBaseX = this.x + cos * 1.4 + perpX * 2.0 * upSign;
-        const venBaseY = this.y + sin * 1.4 + perpY * 2.0 * upSign;
-        for (let v = 0; v < 7; v++) {
-            const vSway = Math.sin(this.phase - v * 0.38) * 0.65;
-            const vx = venBaseX - cos * v * 0.48 + perpX * (v * 0.85 * upSign + vSway);
-            const vy = venBaseY - sin * v * 0.48 + perpY * (v * 0.85 * upSign + vSway);
-            pRect(vx - cos * 1.3, vy - sin * 1.3, 1, 1, v >= 5 ? this.pal.finRim : this.pal.finBase);
-            pRect(vx, vy, 1, 2, v >= 5 ? this.pal.finRim : (v >= 3 ? this.pal.finRay : this.pal.finMid));
-        }
-
-        const bettaPal = [null, '#060c1a', this.pal.bodyMid, this.pal.bodyHi, this.pal.bodyDark, '#1e293b'];
-        RasterBuffer.begin(this.x - 12, this.y - 12, 24, 24);
-        for (let b = -5; b <= 6; b++) {
-            const dorsalArch = b >= -2 && b <= 3 ? 0.45 : 0;
-            const halfThick = (b > 3 ? (6.4 - b) * 0.74 : (b < -2 ? (6.2 + b) * 0.72 : 2.5)) + dorsalArch;
-            for (let w = -Math.floor(halfThick); w <= Math.floor(halfThick); w++) {
-                const bx = this.x + cos * b + perpX * w;
-                const by = this.y + sin * b + perpY * w;
-                let cIdx = 2;
-
-                if (this.pal.kind === 'koi') {
-                    if ((b + w + this.seed) % 4 === 0) cIdx = 5;
-                    else if ((b * w + this.seed) % 3 === 0) cIdx = 3;
-                    else if (b < -1) cIdx = 4;
-                } else if (this.pal.kind === 'dragon') {
-                    cIdx = ((b + w) % 2 === 0 && Math.abs(w) <= 1 && b <= 3) ? 3 : (w * upSign > 1 ? 4 : 2);
-                } else {
-                    if (w * upSign < 0) cIdx = ((b + w) % 2 === 0 && b <= 3) ? 3 : 2;
-                    else if (w * upSign > 0) cIdx = 4;
-                }
-                RasterBuffer.plotWorld(bx, by, cIdx);
-            }
-        }
-        // Seal rotation pinholes without drawing a dark ring that severs the body from its silk fins
-        RasterBuffer.finalizeAndFlush(pRect, bettaPal, 0, true);
-
-        const lipX = this.x + cos * 6.3 - perpX * 0.5 * upSign;
-        const lipY = this.y + sin * 6.3 - perpY * 0.5 * upSign;
-        pRect(lipX, lipY, 1, 1, this.pal.bodyHi);
-
-        const gillCurveX = this.x + cos * 2.6 + perpX * 0.8 * upSign;
-        const gillCurveY = this.y + sin * 2.6 + perpY * 0.8 * upSign;
-        pRect(gillCurveX, gillCurveY, 1, 2, this.pal.bodyDark);
-
-        if (this.flareTimer > 0) {
-            const gillX = this.x + cos * 2.2 + perpX * 2.1 * upSign;
-            const gillY = this.y + sin * 2.2 + perpY * 2.1 * upSign;
-            pRect(gillX, gillY, 2, 2, '#991b1b');
-            pRect(gillX - cos * 0.8, gillY - sin * 0.8, 1, 2, '#ef4444');
-        }
-
-        const pecFlutter = Math.sin(this.phase * (this.state === 'hover' ? 3.2 : 2.2));
-        const pecReach = 2.2 + pecFlutter * 0.8;
-        const pecAnchorX = this.x + cos * 1.8 + perpX * 0.8 * upSign;
-        const pecAnchorY = this.y + sin * 1.8 + perpY * 0.8 * upSign;
-        for (let pr = -1; pr <= 1; pr++) {
-            const px = pecAnchorX - cos * pecReach * 0.5 + perpX * (pr + 0.8 * upSign);
-            const py = pecAnchorY - sin * pecReach * 0.5 + perpY * (pr + 0.8 * upSign);
-            pRect(px, py, 2, 2, this.pal.pec);
-            pRect(px - cos * 0.8, py - sin * 0.8, 1, 1, this.pal.finRay);
-        }
-
-        const eyeX = this.x + cos * 4.5 - perpX * 0.6 * upSign;
-        const eyeY = this.y + sin * 4.5 - perpY * 0.6 * upSign;
-        pRect(eyeX, eyeY, 2, 2, '#090d16');
-        pRect(eyeX, eyeY, 1, 1, '#e0f2fe');
-=======
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     }
 }
 

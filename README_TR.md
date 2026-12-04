@@ -5,7 +5,7 @@
 > **Canlı Web Önizlemesi (Wallpaper Engine Kurmadan Dene):** [https://diorama-site.kerem-eserr.workers.dev/](https://diorama-site.kerem-eserr.workers.dev/)  
 > Duvar kâğıdını kurmadan önce projenin nasıl göründüğünü merak ediyorsan yukarıdaki bağlantıyı tarayıcında açarak 8 yaşayan piksel habitatını, tıklamaya tepki veren ev sahibi canlıları, Liquid Glass widget'ları, haber okuyucuyu ve akıllı takvimi anında deneyimleyebilirsin.
 
-**Sürüm:** `2.1.0`<br>
+**Sürüm:** `2.0.0`  
 **Çalışma Ortamları:** Windows Masaüstü Wallpaper Engine + Yerel Masaüstü Köprüsü **ve** Tarayıcı Yeni Sekme (Cloudflare Workers Static Assets)  
 **Lisans:** MIT (`LICENSE`). Yerel fontlar kendi SIL Open Font License 1.1 lisanslarını korur (`THIRD_PARTY_NOTICES.md`).
 

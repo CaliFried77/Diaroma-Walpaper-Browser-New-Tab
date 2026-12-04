@@ -71,7 +71,7 @@ export async function fetchAndParseFeedCloudflare(value, {
           headers: {
             Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.5',
             'Accept-Encoding': 'identity',
-            'User-Agent': 'DioramaRSS/2.1.0 (+https feed reader)',
+            'User-Agent': 'DioramaRSS/2.0.0 (+https feed reader)',
           },
         });
       } catch {

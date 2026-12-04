@@ -4,20 +4,12 @@ import { pw, ph, canvas, HABITATS, currentHabitatIdx, creatures, pinnedHabitatId
 import { initHabitat } from './habitat-initializer.js';
 import { drawHabitatEnvironment } from './09-scenery.js';
 import { drawMeadowWaterReflectionPass, getMeadowWaterlineY, getMeadowWeatherMode } from './meadow-diorama.js';
-<<<<<<< HEAD
-import { getKoiWeatherMode } from './koi-diorama.js';
-import { drawBotanicalWaterReflectionPass, getBotanicalWaterlineY, getBotanicalWeatherMode } from './botanical-diorama.js';
-import { drawRainforestWaterReflectionPass, getRainforestWaterlineY, getRainforestWeatherMode } from './rainforest-diorama.js';
-import { drawArcticWaterReflectionPass, getArcticWaterlineY, getArcticWeatherMode } from './arctic-diorama.js';
-import { initGpuCompositor, presentGpuFrame, setGpuGlassRects, isGpuCompositorActive, MAX_GLASS_RECTS } from './pixel-gpu-engine.js';
-=======
 import { getKoiWeatherMode, getKoiWaterlineY, drawKoiForegroundMaplePass } from './koi-diorama.js';
 import { drawBotanicalWaterReflectionPass, getBotanicalWaterlineY, getBotanicalWeatherMode } from './botanical-diorama.js';
 import { drawRainforestWaterReflectionPass, getRainforestWaterlineY, getRainforestWeatherMode } from './rainforest-diorama.js';
 import { drawArcticWaterReflectionPass, getArcticWaterlineY, getArcticWeatherMode } from './arctic-diorama.js';
 import { getWetlandWaterlineY, getWetlandWeatherMode } from './wetland-diorama.js';
 import { initGpuCompositor, presentGpuFrame, setGpuGlassRects, isGpuCompositorActive, getGpuEngineInfo, MAX_GLASS_RECTS } from './pixel-gpu-engine.js';
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 import { drawWxFront } from './03-weather.js';
 import { lsPut, esc } from './storage.js';
 
@@ -39,24 +31,6 @@ import { lsPut, esc } from './storage.js';
 
         const bloomSpriteCache = new Map();
         const gpuGlassPool = Array.from({ length: MAX_GLASS_RECTS }, () => ({
-<<<<<<< HEAD
-            cx: 0, cy: 0, hw: 0, hh: 0, radius: 18, bezelW: 12, hover: 0, kind: 0,
-        }));
-        const gpuVisitedNodes = new Set();
-        let gpuRectCount = 0;
-        let gpuLastMeasureAt = 0;
-        let livePointerX = -1000;
-        let livePointerY = -1000;
-
-        if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
-            document.addEventListener('pointermove', (e) => {
-                livePointerX = e.clientX;
-                livePointerY = e.clientY;
-            }, { passive: true });
-            document.addEventListener('pointerleave', () => {
-                livePointerX = -1000;
-                livePointerY = -1000;
-=======
             el: null,
             cx: 0, cy: 0, hw: 0, hh: 0,
             radius: 18, bezelW: 12,
@@ -152,7 +126,6 @@ import { lsPut, esc } from './storage.js';
             document.addEventListener('touchcancel', () => {
                 pressedGlassEl = null;
                 pointerActive = false;
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
             }, { passive: true });
         }
 
@@ -160,28 +133,16 @@ import { lsPut, esc } from './storage.js';
             if (!isGpuCompositorActive()) return;
             const docBody = typeof document !== 'undefined' ? document.body : null;
             if (!docBody || !docBody.classList) {
-<<<<<<< HEAD
-                setGpuGlassRects(gpuGlassPool, 0, -1000, -1000, 1.3);
-=======
                 setGpuGlassRects(gpuGlassPool, 0, -1000, -1000, 0.08, 0.85, 0, 0);
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                 return;
             }
             const zenHidden = docBody.classList.contains('zen-active') && !docBody.classList.contains('zen-revealed');
             if (zenHidden) {
-<<<<<<< HEAD
-                setGpuGlassRects(gpuGlassPool, 0, -1000, -1000, 1.3);
-=======
                 setGpuGlassRects(gpuGlassPool, 0, -1000, -1000, 0.08, 0.85, 0, 0);
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                 return;
             }
 
             const nowTs = performance.now();
-<<<<<<< HEAD
-            const isTracking = forceMeasure || nowTs < glassTrackUntil;
-            const needMeasure = isTracking || Boolean(window.__weGlassRectsDirty) || gpuRectCount === 0 || (nowTs - gpuLastMeasureAt > 420);
-=======
             const dtSec = gpuLastPhysicsTs > 0 ? Math.min(0.06, Math.max(0.004, (nowTs - gpuLastPhysicsTs) * 0.001)) : (1 / 60);
             gpuLastPhysicsTs = nowTs;
 
@@ -210,7 +171,6 @@ import { lsPut, esc } from './storage.js';
 
             const isTracking = forceMeasure || nowTs < glassTrackUntil || gpuAnySpringActive;
             const needMeasure = isTracking || Boolean(window.__weGlassRectsDirty) || gpuRectCount === 0 || (nowTs - gpuLastMeasureAt > 360);
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 
             if (needMeasure && typeof document.querySelectorAll === 'function') {
                 const winW = window.innerWidth || 1280;
@@ -222,45 +182,29 @@ import { lsPut, esc } from './storage.js';
                     && !hasOpenPopover;
 
                 gpuVisitedNodes.clear();
-<<<<<<< HEAD
-                let count = 0;
-                const nodes = document.querySelectorAll('.optical-pill, .optical-glass, .popover-panel.open, #desktopLauncherDrawer');
-                for (let i = 0; i < nodes.length && count < MAX_GLASS_RECTS; i++) {
-=======
                 const openSheets = [];
                 const measured = [];
                 const nodes = document.querySelectorAll(GLASS_WIDGET_SELECTOR);
                 for (let i = 0; i < nodes.length; i++) {
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                     const el = nodes[i];
                     if (!el || gpuVisitedNodes.has(el)) continue;
                     gpuVisitedNodes.add(el);
                     if (el.id === 'wePopoverGlassPlate' || el.hidden) continue;
                     if (typeof el.closest === 'function') {
-<<<<<<< HEAD
-                        const hiddenAnc = el.closest('[hidden], .popover-panel:not(.open)');
-=======
                         const hiddenAnc = el.closest('[hidden], .popover-panel:not(.open), #shortcutModal.hidden');
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                         if (hiddenAnc && hiddenAnc !== el) continue;
                     }
                     if (el.classList?.contains('we-liquid-pill') && el.id !== 'weSettingsBtn' && (topbarHidden || topbarAutoIdle)) continue;
                     if (el.classList?.contains('popover-panel') && !el.classList?.contains('open')) continue;
-<<<<<<< HEAD
-=======
                     if (el.id === 'desktopLauncherDrawer' && !el.classList?.contains('open') && !el.classList?.contains('is-open')) {
                         const stComp = typeof window.getComputedStyle === 'function' ? window.getComputedStyle(el) : null;
                         if (stComp && (stComp.display === 'none' || stComp.visibility === 'hidden' || Number(stComp.opacity) < 0.05)) continue;
                     }
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                     if (typeof el.getBoundingClientRect !== 'function') continue;
 
                     const rect = el.getBoundingClientRect();
                     if (!rect || rect.width < 4 || rect.height < 4 || rect.right <= 0 || rect.bottom <= 0 || rect.left >= winW || rect.top >= winH) continue;
 
-<<<<<<< HEAD
-                    const slot = gpuGlassPool[count++];
-=======
                     const isModalOrPopover = el.classList?.contains('popover-panel')
                         || el.classList?.contains('editorial-modal')
                         || el.id === 'desktopLauncherDrawer';
@@ -309,26 +253,11 @@ import { lsPut, esc } from './storage.js';
 
                     const slot = gpuGlassPool[count++];
                     slot.el = el;
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                     slot.cx = rect.left + rect.width * 0.5;
                     slot.cy = rect.top + rect.height * 0.5;
                     slot.hw = rect.width * 0.5;
                     slot.hh = rect.height * 0.5;
 
-<<<<<<< HEAD
-                    if (el.classList?.contains('popover-panel') || el.id === 'desktopLauncherDrawer') {
-                        slot.kind = 2;
-                        slot.radius = 28;
-                        slot.bezelW = 10.0;
-                    } else if (el.id === 'searchForm' || el.id === 'weMusicWidget' || el.id === 'weSystemWidget') {
-                        slot.kind = 1;
-                        slot.radius = 26;
-                        slot.bezelW = 8.5;
-                    } else {
-                        slot.kind = 0;
-                        slot.radius = Math.min(rect.height * 0.5, 40);
-                        slot.bezelW = 6.5;
-=======
                     const minDim = Math.min(rect.width, rect.height);
                     const isCardWidget = el.id === 'searchForm'
                         || el.id === 'weMusicWidget'
@@ -350,22 +279,12 @@ import { lsPut, esc } from './storage.js';
                         slot.bezelW = isRoundBtn
                             ? Math.max(6.5, Math.min(9.0, minDim * 0.24))
                             : Math.max(5.5, Math.min(7.5, minDim * 0.20));
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                     }
                 }
                 gpuRectCount = count;
                 gpuLastMeasureAt = nowTs;
             }
 
-<<<<<<< HEAD
-            for (let i = 0; i < gpuRectCount; i++) {
-                const s = gpuGlassPool[i];
-                s.hover = (livePointerX >= s.cx - s.hw && livePointerX <= s.cx + s.hw && livePointerY >= s.cy - s.hh && livePointerY <= s.cy + s.hh) ? 1.0 : 0.0;
-            }
-            const blurSetting = Number.isFinite(Number(window.__weGlassBlurPx)) ? Number(window.__weGlassBlurPx) : 2.2;
-            const softnessPx = Math.max(1.2, Math.min(9.5, 2.6 + blurSetting * 1.15));
-            setGpuGlassRects(gpuGlassPool, gpuRectCount, livePointerX, livePointerY, softnessPx);
-=======
             // Update per-widget spring hover, tactile press & propagating liquid ripple
             const hoverRate = 1 - Math.exp(-dtSec * (prefersReducedMotion ? 24 : 13));
             const pressRate = 1 - Math.exp(-dtSec * (prefersReducedMotion ? 28 : 18));
@@ -430,7 +349,6 @@ import { lsPut, esc } from './storage.js';
                 pointerVelX,
                 pointerVelY,
             );
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         }
 
         let lastRectMeasureTime = 0;
@@ -685,10 +603,7 @@ import { lsPut, esc } from './storage.js';
 
         initHabitat(currentHabitatIdx);
         initGpuCompositor(canvas);
-<<<<<<< HEAD
-=======
         if (typeof window !== 'undefined') window.__weGpuEngineInfo = getGpuEngineInfo;
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         renderHabitatMenu();
 
         let animationFrameId = null;
@@ -738,11 +653,8 @@ import { lsPut, esc } from './storage.js';
                     drawRainforestWaterReflectionPass(sceneTime);
                 } else if (curProf === 'arctic-tundra') {
                     drawArcticWaterReflectionPass(sceneTime);
-<<<<<<< HEAD
-=======
                 } else if (curProf === 'koi-pond') {
                     drawKoiForegroundMaplePass();
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                 }
 
                 drawWxFront(sceneTime);
@@ -759,13 +671,9 @@ import { lsPut, esc } from './storage.js';
                             ? getBotanicalWeatherMode()
                             : (gpuFrameState.profile === 'rainforest'
                                 ? getRainforestWeatherMode()
-<<<<<<< HEAD
-                                : (gpuFrameState.profile === 'arctic-tundra' ? getArcticWeatherMode() : 'clear'))));
-=======
                                 : (gpuFrameState.profile === 'arctic-tundra'
                                     ? getArcticWeatherMode()
                                     : (gpuFrameState.profile === 'wetland' ? getWetlandWeatherMode() : 'clear')))));
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                 gpuFrameState.detailTier = Number(window.__weDetailTier) || 1;
                 gpuFrameState.pw = pw;
                 gpuFrameState.ph = ph;
@@ -775,15 +683,11 @@ import { lsPut, esc } from './storage.js';
                         ? getBotanicalWaterlineY(ph)
                         : (gpuFrameState.profile === 'rainforest'
                             ? getRainforestWaterlineY(ph)
-<<<<<<< HEAD
-                            : (gpuFrameState.profile === 'arctic-tundra' ? getArcticWaterlineY(ph) : 33)));
-=======
                             : (gpuFrameState.profile === 'arctic-tundra'
                                 ? getArcticWaterlineY(ph)
                                 : (gpuFrameState.profile === 'wetland'
                                     ? getWetlandWaterlineY(ph)
                                     : (gpuFrameState.profile === 'koi-pond' ? getKoiWaterlineY(ph) : 33)))));
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                 syncGpuGlassGeometry(performance.now() < glassTrackUntil);
                 presentGpuFrame(canvas, gpuFrameState);
 

@@ -4,8 +4,6 @@ import { getGroundY } from './habitat-geometry.js';
 import { getMeadowPalette, getMeadowWind } from './meadow-diorama.js';
 import { getBotanicalPalette, getBotanicalWind } from './botanical-diorama.js';
 import { getRainforestPalette, getRainforestWind } from './rainforest-diorama.js';
-<<<<<<< HEAD
-=======
 import { getWetlandPalette, getWetlandWind } from './wetland-diorama.js';
 import { getBettaPalette, getBettaCurrent } from './betta-diorama.js';
 import { getReefCurrent } from './reef-diorama.js';
@@ -35,7 +33,6 @@ function floraReefCoralRamp(f, light) {
     const idx = typeof f.paletteIdx === 'number' ? Math.abs(f.paletteIdx) % set.length : Math.abs(Math.round(f.x || 0)) % set.length;
     return set[idx];
 }
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 
 function createOffscreenSprite(w, h) {
     try {
@@ -198,40 +195,6 @@ export function drawHabitatFlora(time, hab) {
             }
 
         } else if (f.type === 'bamboo_stalk') {
-<<<<<<< HEAD
-            const culmShadow = isLightMode ? '#082421' : '#031114';
-            const culmMid = isLightMode ? '#1a6e47' : '#0d3f3b';
-            const culmHi = isLightMode ? '#3ba154' : '#186354';
-            const nodeCol = isLightMode ? '#9ae067' : '#2e9676';
-            const leafMid = isLightMode ? '#3ba154' : '#186354';
-            const leafTip = isLightMode ? '#84d962' : '#6ee7b7';
-            const segStep = 11 + ((f.x * 3) % 6);
-            const segPhase = (f.x * 7) % segStep;
-
-            pRect(f.x - 1, baseGroundY - 1, 5, 2, culmShadow);
-            for (let y = 0; y < f.h; y += 2) {
-                const prog = y / f.h;
-                const sway = Math.sin(time * 0.0012 + f.phase) * Math.pow(prog, 1.3) * 3.4 + f.lean * y;
-                const px = Math.round(f.x + sway);
-                const py = baseGroundY - y;
-                // 3B silindirik bambu gövdesi (sol aydınlık, orta yeşil, sağ koyu çivit gölge)
-                pRect(px, py, 3, 2, culmMid);
-                pRect(px, py, 1, 2, culmHi);
-                pRect(px + 2, py, 1, 2, culmShadow);
-
-                if (y > 8 && ((y + segPhase) % segStep) < 2) {
-                    pRect(px - 1, py, 5, 1, nodeCol);
-                    pRect(px - 1, py + 1, 5, 1, culmShadow);
-                    if (((y + f.x) % 3) !== 0) {
-                        const side = (((y >> 1) + f.x) & 1) === 0 ? -1 : 1;
-                        const bx = side > 0 ? px + 3 : px - 1;
-                        // Zarif sarkan 3 yapraklı Japon bambu demeti
-                        for (let b = 0; b < 3; b++) {
-                            const reach = (5 - b) * side;
-                            const droop = b === 0 ? -1 : (b === 1 ? 1 : 3);
-                            pRect(bx, py + (b - 1), Math.round(reach * 0.6), 1, leafMid);
-                            pRect(bx + Math.round(reach * 0.5), py + droop, Math.round(reach * 0.6), 1, b === 0 ? leafTip : leafMid);
-=======
             const isKoi = hab.sceneProfile === 'koi-pond';
             const culmShadow = isLightMode ? '#0b2b26' : '#05141c';
             const culmMid = isLightMode ? (isKoi ? '#246646' : '#1a6e47') : '#0c3034';
@@ -270,7 +233,6 @@ export function drawHabitatFlora(time, hab) {
                             const droop = b === 0 ? -2 : (b === 1 ? 0 : (b === 2 ? 2 : 4));
                             pRect(bx, py + (b - 1), Math.round(reach * 0.65), 1, b >= 2 ? culmShadow : leafMid);
                             pRect(bx + Math.round(reach * 0.55), py + droop, Math.round(reach * 0.65), 1, b === 0 ? leafTip : leafMid);
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                         }
                     }
                 }
@@ -726,57 +688,6 @@ export function drawHabitatFlora(time, hab) {
         } else if (f.type === 'foxglove' || f.type === 'loosestrife') {
             const isMeadow = hab.sceneProfile === 'meadow';
             const isBot = hab.sceneProfile === 'botanical';
-<<<<<<< HEAD
-            const mPal = isMeadow ? getMeadowPalette(isLightMode) : (isBot ? getBotanicalPalette(isLightMode) : null);
-            const weight = (f.beeWeight || f.bflyWeight) ? 1.3 : 0;
-            f._bend = (f._bend || 0) * 0.84 + weight * 0.16;
-            f.beeWeight = 0;
-            f.bflyWeight = 0;
-            const stemShade = isMeadow
-                ? mPal.grass[1]
-                : (isBot ? mPal.foliage[2] : (isLightMode ? '#15803d' : '#115e59'));
-            const rosetteCol = isMeadow
-                ? mPal.grass[2]
-                : (isBot ? mPal.foliage[3] : (isLightMode ? '#16a34a' : '#0f5138'));
-            const bellCol = isMeadow
-                ? (isLightMode ? f.hue : '#6d698c')
-                : f.hue;
-            const bellRim = isMeadow
-                ? (isLightMode ? '#dfd8cc' : '#9ea4bd')
-                : (isBot ? mPal.wisteria[5] : '#fdf4ff');
-            const wind = isMeadow
-                ? (getMeadowWind(f.x, time) * 1.8 + f._bend * 0.6)
-                : (isBot ? (getBotanicalWind(f.x, time) * 1.5 + f._bend * 0.6) : Math.sin(time * 0.0017 + f.phase) * 2.4);
-            const effH = Math.max(7, Math.round(f.h - f._bend));
-            let topX = f.x;
-
-            pRect(f.x - 2, baseGroundY, 5, 2, 'rgba(6, 10, 8, 0.34)');
-            pRect(f.x - 3, baseGroundY - 1, 7, 2, stemShade);
-            pRect(f.x - 4, baseGroundY - 2, 3, 1, rosetteCol);
-            pRect(f.x + 2, baseGroundY - 2, 3, 1, rosetteCol);
-
-            for (let y = 0; y < effH; y++) {
-                const prog = y / Math.max(1, effH);
-                const px = Math.round(f.x + wind * Math.pow(prog, 1.3));
-                const py = baseGroundY - y;
-                topX = px;
-                pRect(px, py, 1, 1, stemShade);
-
-                if (y === Math.floor(effH * 0.25)) {
-                    const lSide = y % 2 === 0 ? -2 : 1;
-                    pRect(px + lSide, py, 2, 1, rosetteCol);
-                }
-
-                if (prog > 0.40 && y % 3 === 0) {
-                    const side = (y % 6 === 0) ? -1 : 1;
-                    pRect(px + side, py, 1, 1, stemShade);
-                    if (prog > 0.85) {
-                        pRect(px + side, py, 2, 1, bellCol);
-                    } else {
-                        const bellX = px + (side < 0 ? -2 : 1);
-                        pRect(bellX, py, 2, 2, bellCol);
-                        pRect(bellX + (side < 0 ? 0 : 1), py, 1, 1, bellRim);
-=======
             const isWet = hab.sceneProfile === 'wetland';
             if (isWet && f.type === 'loosestrife') {
                 // Arching Purple Marsh Loosestrife (Lythrum salicaria) — depth-scaled curved leafy stem + tapered magenta spire!
@@ -830,7 +741,6 @@ export function drawHabitatFlora(time, hab) {
                         } else {
                             pRect(px - Math.max(0, rad - 1), py, Math.max(1, rad), 1, bellRim);
                         }
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                     }
                 }
                 pRect(topX, baseGroundY - effH - 1, 1, 2, bellRim);
@@ -893,12 +803,6 @@ export function drawHabitatFlora(time, hab) {
                 f.tipX = topX;
                 f.tipY = baseGroundY - effH;
             }
-<<<<<<< HEAD
-            pRect(topX, baseGroundY - effH - 1, 1, 2, bellCol);
-            f.tipX = topX;
-            f.tipY = baseGroundY - effH;
-=======
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 
        } else if (f.type === 'buddleia') {
             const bPal = getBotanicalPalette(isLightMode);
@@ -1130,25 +1034,6 @@ export function drawHabitatFlora(time, hab) {
             });
 
         } else if (f.type === 'amazon_sword') {
-<<<<<<< HEAD
-            const crownCol = isLightMode ? '#082830' : '#081d2e';
-            const bladeShadow = isLightMode ? '#0f4a47' : '#0f3647';
-            const bladeMid = isLightMode ? '#18755c' : '#185761';
-            const bladeSun = isLightMode ? '#30ab6b' : '#25807d';
-            const bladeRim = isLightMode ? '#72de7e' : '#7ef5df';
-            pRect(f.x - 4, baseGroundY - 2, 9, 3, crownCol);
-            [-2, -1, 0, 1, 2].forEach((b) => {
-                const bh = Math.round(f.h * (b === 0 ? 1 : (Math.abs(b) === 1 ? 0.88 : 0.72)));
-                const spread = b * 5.2;
-                for (let y = 0; y < bh; y++) {
-                    const prog = y / Math.max(1, bh);
-                    const sway = Math.sin(time * 0.0014 + f.phase + b * 0.45) * Math.pow(prog, 1.3) * 2.8;
-                    const arch = spread * Math.pow(prog, 1.25);
-                    const droop = prog > 0.72 ? Math.round((prog - 0.72) * 8) : 0;
-                    const cx = Math.round(f.x + arch + sway);
-                    const cy = baseGroundY - y + droop;
-                    const halfW = Math.max(1, Math.round(Math.sin(prog * Math.PI * 0.94) * 3.8));
-=======
             const bPal = getBettaPalette(isLightMode);
             const sc = f.scale || 1;
             const flow = getBettaCurrent(f.x, baseGroundY, time) * 1.1;
@@ -1170,7 +1055,6 @@ export function drawHabitatFlora(time, hab) {
                     const cx = Math.round(f.x + arch + sway);
                     const cy = baseGroundY - y + droop;
                     const halfW = Math.max(1, Math.round(Math.sin(prog * Math.PI * 0.94) * (3.5 * sc)));
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                     const fillCol = b < 0 ? bladeSun : (b === 0 ? bladeMid : bladeShadow);
                     pRect(cx - halfW, cy, halfW * 2 + 1, 1, fillCol);
                     if (halfW >= 2 && b <= 0 && prog > 0.30 && prog < 0.88) {
@@ -1181,30 +1065,6 @@ export function drawHabitatFlora(time, hab) {
             });
 
         } else if (f.type === 'hornwort') {
-<<<<<<< HEAD
-            const stemDark = isLightMode ? '#0f4a47' : '#0f3647';
-            const plumeMid = isLightMode ? '#18755c' : '#185761';
-            const plumeHi = isLightMode ? '#30ab6b' : '#3eb3a1';
-            const plumeTip = !isLightMode ? f.glowCol : '#cbf79c';
-            pRect(f.x - 2, baseGroundY - 1, 5, 2, stemDark);
-            for (let y = 0; y < f.h; y++) {
-                const prog = y / Math.max(1, f.h);
-                const sway = Math.sin(time * 0.0016 + f.phase + y * 0.05) * Math.pow(prog, 1.25) * 4.5;
-                const px = Math.round(f.x + sway);
-                const py = baseGroundY - y;
-                if (py < 6) break;
-                pRect(px, py, 1, 1, stemDark);
-                // Natural staggered broadleaf fern-like fronds instead of ladder rungs
-                if (y > 4 && y % 6 === 0) {
-                    const side = (((y / 6) | 0) & 1) === 0 ? -1 : 1;
-                    const leafLen = Math.max(3, Math.round((f.whorlSpan + 1) * (1.0 - prog * 0.30)));
-                    for (let d = 1; d <= leafLen; d++) {
-                        const lx = px + side * d;
-                        const ly = py - Math.round(Math.sin((d / leafLen) * Math.PI) * 2.2);
-                        pRect(lx, ly, 1, d < leafLen ? 2 : 1, d <= 2 ? plumeMid : (d === leafLen ? plumeTip : plumeHi));
-                    }
-                    // Smaller counter-leaf on opposite side
-=======
             const bPal = getBettaPalette(isLightMode);
             const flow = getBettaCurrent(f.x, baseGroundY - f.h * 0.5, time) * 1.6;
             const stemDark = bPal.stemGreen[0];
@@ -1227,20 +1087,14 @@ export function drawHabitatFlora(time, hab) {
                         const ly = py - Math.round(Math.sin((d / leafLen) * Math.PI) * 2.0);
                         pRect(lx, ly, 1, d < leafLen ? 2 : 1, d <= 2 ? plumeMid : (d === leafLen ? plumeTip : plumeHi));
                     }
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                     const oppLen = Math.max(2, leafLen - 2);
                     for (let d = 1; d <= oppLen; d++) {
                         pRect(px - side * d, py + 1 - Math.floor(d * 0.5), 1, 1, d === oppLen ? plumeHi : plumeMid);
                     }
                 }
             }
-<<<<<<< HEAD
-            const crownSway = Math.round(f.x + Math.sin(time * 0.0016 + f.phase + f.h * 0.05) * 4.5);
-            const crownY = Math.max(6, Math.round(baseGroundY - f.h));
-=======
             const crownSway = Math.round(f.x + Math.sin(time * 0.0015 + f.phase + f.h * 0.045) * 2.4 + flow);
             const crownY = Math.max(8, Math.round(baseGroundY - f.h));
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
             pRect(crownSway - 2, crownY, 5, 2, plumeHi);
             pRect(crownSway - 1, crownY - 1, 3, 1, plumeTip);
 
@@ -1585,10 +1439,6 @@ export function drawHabitatFlora(time, hab) {
             }
 
         } else if (f.type === 'val' || f.type === 'ludwigia') {
-<<<<<<< HEAD
-            pRect(f.x - 2, baseGroundY - 1, 5, 2, f.type === 'ludwigia' ? '#29091d' : '#081d2e');
-            if (f.type === 'val') {
-=======
             const bPal = getBettaPalette(isLightMode);
             const flow = getBettaCurrent(f.x, baseGroundY - f.h * 0.5, time) * 1.65;
             pRect(f.x - 2, baseGroundY - 1, 5, 2, f.type === 'ludwigia' ? bPal.stemRed[0] : bPal.stemGreen[0]);
@@ -1596,44 +1446,10 @@ export function drawHabitatFlora(time, hab) {
                 const vColL = f.depth === 'far' ? bPal.farPlant[3] : bPal.stemGreen[4];
                 const vColM = f.depth === 'far' ? bPal.farPlant[2] : bPal.stemGreen[3];
                 const vColR = f.depth === 'far' ? bPal.farPlant[1] : bPal.stemGreen[1];
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                 [-1, 0, 1].forEach((ribbon) => {
                     const rh = f.h * (ribbon === 0 ? 1 : 0.84);
                     for (let y = 0; y < rh; y++) {
                         const prog = y / Math.max(1, rh);
-<<<<<<< HEAD
-                        const sway = Math.sin(time * 0.0015 + f.phase + y * 0.055 + ribbon * 0.5) * Math.pow(prog, 1.3) * 5.0 + ribbon * prog * 2.8;
-                        const px = Math.round(f.x + ribbon + sway);
-                        const py = baseGroundY - y;
-                        if (py < 6) break;
-                        const w = prog < 0.72 ? 2 : 1;
-                        const col = ribbon < 0
-                            ? (isLightMode ? '#72de7e' : '#3eb3a1')
-                            : ribbon === 0
-                                ? (isLightMode ? '#30ab6b' : '#25807d')
-                                : (isLightMode ? '#18755c' : '#185761');
-                        pRect(px, py, w, 1, col);
-                    }
-                });
-            } else {
-                // Organic alternating broadleaf Rotala/Ludwigia clusters (replaces stacked Christmas-tree triangles!)
-                for (let y = 0; y < f.h; y++) {
-                    const prog = y / Math.max(1, f.h);
-                    const sway = Math.sin(time * 0.0015 + f.phase + y * 0.06) * Math.pow(prog, 1.2) * 3.8;
-                    const px = Math.round(f.x + sway);
-                    const py = baseGroundY - y;
-                    if (py < 6) break;
-                    pRect(px, py, 1, 1, '#4d1030');
-                    if (y > 4 && y % 5 === 0) {
-                        const alt = ((y / 5) & 1) === 0 ? 1 : -1;
-                        const deepCol = isLightMode ? '#691233' : '#4d1030';
-                        const midCol = prog > 0.55 ? '#e3405c' : '#a62145';
-                        const rimCol = prog > 0.65 ? '#fecdd3' : '#fc798d';
-                        // Left rounded oval leaf
-                        pRect(px - 4, py - (alt > 0 ? 1 : 0), 4, 2, midCol);
-                        pRect(px - 3, py - 1 - (alt > 0 ? 1 : 0), 2, 1, rimCol);
-                        // Right shaded oval leaf
-=======
                         const sway = (Math.sin(time * 0.0014 + f.phase + y * 0.048 + ribbon * 0.5) * 3.0 + flow) * Math.pow(prog, 1.32) + ribbon * prog * 2.8;
                         const px = Math.round(f.x + ribbon + sway);
                         const py = baseGroundY - y;
@@ -1658,55 +1474,10 @@ export function drawHabitatFlora(time, hab) {
                         const rimCol = prog > 0.64 ? bPal.stemRed[4] : bPal.stemRed[3];
                         pRect(px - 4, py - (alt > 0 ? 1 : 0), 4, 2, midCol);
                         pRect(px - 3, py - 1 - (alt > 0 ? 1 : 0), 2, 1, rimCol);
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                         pRect(px + 1, py - (alt < 0 ? 1 : 0), 4, 2, deepCol);
                         pRect(px + 1, py - 1 - (alt < 0 ? 1 : 0), 3, 1, midCol);
                     }
                 }
-<<<<<<< HEAD
-                const topPx = Math.round(f.x + Math.sin(time * 0.0015 + f.phase + f.h * 0.06) * 3.8);
-                const topPy = Math.max(6, Math.round(baseGroundY - f.h));
-                pRect(topPx - 2, topPy - 1, 5, 2, '#fc798d');
-                pRect(topPx - 1, topPy - 2, 3, 1, '#fecdd3');
-            }
-
-        } else if (f.type === 'reed') {
-            const stemCol = isLightMode ? '#154045' : '#122e45';
-            const bladeCol = isLightMode ? '#206b52' : '#1b4a5e';
-            const bladeHi = isLightMode ? '#3e9e5e' : '#28707d';
-            let tipX = f.x;
-            pRect(f.x - 2, baseGroundY - 1, 5, 2, stemCol);
-
-            // Kökten doğal yay çizerek yükselen bağlı saz yaprakları (kopuk nokta bırakmaz!)
-            [-1, 1].forEach((side) => {
-                const bh = Math.round(f.h * (side < 0 ? 0.58 : 0.46));
-                for (let y = 0; y < bh; y++) {
-                    const bProg = y / Math.max(1, bh);
-                    const bSway = Math.sin(time * 0.0015 + f.phase + y * 0.05) * bProg * 2.2;
-                    const bx = Math.round(f.x + side * Math.pow(bProg, 1.35) * 6.5 + bSway);
-                    pRect(bx, baseGroundY - y, 1, 1, side < 0 ? bladeHi : bladeCol);
-                }
-            });
-
-            for (let y = 0; y < f.h; y++) {
-                const prog = y / Math.max(1, f.h);
-                const sway = Math.sin(time * 0.0015 + f.phase + y * 0.045) * prog * 3.5 + (f.tilt || 0) * y;
-                const px = f.x + sway;
-                const py = baseGroundY - y;
-                tipX = px;
-                pRect(px, py, 1, 1, stemCol);
-
-                if (f.hasCat && y > f.h - 17 && y < f.h - 5) {
-                    pRect(px - 1, py, 3, 1, '#3b1806');
-                    pRect(px - 1, py, 2, 1, '#5c2d16');
-                    pRect(px, py, 1, 1, '#78350f');
-                    if (y === Math.floor(f.h - 6)) {
-                        pRect(px - 1, py - 1, 2, 1, '#fef3c7');
-                    }
-                }
-                if (f.hasCat && y >= f.h - 5) {
-                    pRect(px, py, 1, 1, '#d97706');
-=======
                 const topPx = Math.round(f.x + Math.sin(time * 0.0014 + f.phase + f.h * 0.052) * 2.2 + flow);
                 const topPy = Math.max(8, Math.round(baseGroundY - f.h));
                 pRect(topPx - 2, topPy - 1, 5, 2, bPal.stemRed[3]);
@@ -1743,7 +1514,6 @@ export function drawHabitatFlora(time, hab) {
                     const droop = p > 0.68 ? Math.round(Math.pow((p - 0.68) / 0.32, 1.6) * 4.5 * sc) : 0;
                     const bw = (sc >= 1.12 && p < 0.52) ? 2 : 1;
                     pRect(Math.round(f.x + arch), baseGroundY - y + droop, bw, 1, p > 0.78 ? wp.tip : (bl.s < 0 ? wp.hi : wp.mid));
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                 }
             }
 
@@ -1964,12 +1734,6 @@ export function drawHabitatFlora(time, hab) {
             const botPad = Math.max(ry, 4);
 
             const drawLilyPixels = (rectFn, ox, oy) => {
-<<<<<<< HEAD
-                const padDeep = isLightMode ? '#144528' : '#062620';
-                const padMid = isLightMode ? '#1f6338' : '#0c4034';
-                const padLight = isLightMode ? '#33854c' : '#155c4a';
-                const padRim = isLightMode ? '#6cb070' : '#2c8a72';
-=======
                 const padDeep = isFarPad
                     ? (isLightMode ? '#244f42' : '#082026')
                     : (isLightMode ? '#144528' : '#062620');
@@ -1982,7 +1746,6 @@ export function drawHabitatFlora(time, hab) {
                 const padRim = isFarPad
                     ? (isLightMode ? '#7db08c' : '#2f7069')
                     : (isLightMode ? '#6cb070' : '#2c8a72');
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 
                 rectFn(ox - f.r + 1, oy + 2, f.r * 2 - 2, Math.max(2, Math.ceil(ry * 0.85)), 'rgba(2, 10, 16, 0.42)');
                 for (let dy = -ry; dy <= ry; dy++) {
@@ -2005,28 +1768,13 @@ export function drawHabitatFlora(time, hab) {
                         }
                     }
                 }
-<<<<<<< HEAD
-                // Crisp glistening dewdrop bead resting on pad lobe
-=======
                 // Crisp glistening dewdrop bead resting on near/mid pad lobe
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                 if (f.r >= 8) {
                     rectFn(ox - notchDir * 3, oy - 1, 1, 1, '#d8f3f8');
                 }
                 if (f.flower) {
                     const flCol = f.flowerCol || '#f472b6';
                     const flHi = flCol === '#fde68a' ? '#fefce8' : '#ffffff';
-<<<<<<< HEAD
-                    rectFn(ox - 4, oy, 9, 1, padDeep);
-                    rectFn(ox - 4, oy - 1, 9, 1, flCol);
-                    rectFn(ox - 3, oy - 2, 7, 1, flCol);
-                    rectFn(ox - 2, oy - 3, 5, 2, flHi);
-                    rectFn(ox - 3, oy - 3, 1, 1, flHi);
-                    rectFn(ox + 2, oy - 3, 1, 1, flHi);
-                    rectFn(ox - 1, oy - 4, 3, 1, flHi);
-                    rectFn(ox, oy - 2, 1, 1, '#f59e0b');
-                    rectFn(ox, oy - 3, 1, 1, '#fde047');
-=======
                     if (isFarPad) {
                         // Delicate tiny distant lotus bud proportional to small far pad!
                         rectFn(ox - 1, oy, 3, 1, padDeep);
@@ -2055,7 +1803,6 @@ export function drawHabitatFlora(time, hab) {
                         rectFn(ox, oy - 2, 1, 1, '#f59e0b');
                         rectFn(ox, oy - 3, 1, 1, '#fde047');
                     }
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                 }
             };
 
@@ -2187,14 +1934,6 @@ export function drawHabitatFlora(time, hab) {
             }
 
         } else if (f.type === 'kelp') {
-<<<<<<< HEAD
-            const holdfastCol = '#0d2b36';
-            const stipeCol = '#134e4a';
-            const bladeDark = '#0f766e';
-            const bladeMid = '#14b8a6';
-            const bladeLight = '#5eead4';
-            const bulbCol = '#fde047';
-=======
             const surge = getReefCurrent(f.x, baseGroundY, time) * 2.2;
             const holdfastCol = isLightMode ? '#0a333b' : '#051a26';
             const stipeCol = isLightMode ? '#115452' : '#0b3640';
@@ -2202,33 +1941,20 @@ export function drawHabitatFlora(time, hab) {
             const bladeMid = isLightMode ? '#29a385' : '#1d827d';
             const bladeLight = isLightMode ? '#6dd9ad' : '#4ec4b8';
             const bulbCol = isLightMode ? '#f0c96c' : '#5eead4';
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 
             pRect(f.x - 3, baseGroundY - 2, 7, 3, holdfastCol);
             for (let y = 0; y < f.h; y++) {
                 const prog = y / Math.max(1, f.h);
-<<<<<<< HEAD
-                const sway = Math.sin(time * 0.0014 + f.phase + y * 0.065) * Math.pow(prog, 1.2) * 5.2;
-=======
                 const sway = (surge + Math.sin(time * 0.0014 + f.phase + y * 0.06) * 2.4) * Math.pow(prog, 1.25);
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                 const px = Math.round(f.x + sway);
                 const py = baseGroundY - y;
                 pRect(px, py, 1, 1, stipeCol);
 
-<<<<<<< HEAD
-                const leafStep = 7 + ((f.x * 3) % 3);
-                if (y > 6 && (y % leafStep) === 0) {
-                    const side = (((y / leafStep) | 0) & 1) === 0 ? -1 : 1;
-                    const bladeLen = Math.max(3, Math.round((1 - prog * 0.30) * 6));
-                    // Gaz keseciği (pneumatocyst) & süzülen dalgalı kelp yaprağı
-=======
                 const leafStep = 6 + ((f.x * 3) % 3);
                 if (y > 5 && (y % leafStep) === 0) {
                     const side = (((y / leafStep) | 0) & 1) === 0 ? -1 : 1;
                     const bladeLen = Math.max(3, Math.round((1 - prog * 0.28) * 6.5));
                     // Natural gas bladder (pneumatocyst) & undulating kelp frond blade
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                     pRect(px + side, py, 1, 1, bulbCol);
                     for (let b = 2; b <= bladeLen; b++) {
                         const bx = px + side * b;

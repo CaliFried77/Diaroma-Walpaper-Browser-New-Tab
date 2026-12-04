@@ -1,17 +1,3 @@
-<<<<<<< HEAD
-/* PIXEL GPU ENGINE — Zero-Dependency WebGL2 2-Pass Pixel-Art & Physical Liquid Glass Engine.
-   - Pass 1: Renders biome shaders (Koi water mirror reflections, animated underwater caustics,
-     dynamic lantern point light, concentric ripples, crisp integer pixel-art) into an offscreen FBO.
-   - Pass 2: Composites up to 28 true optical Liquid Glass droplets/pills/widgets via exact
-     Rounded-Box SDF 3D meniscus normals, Snell's Law curved edge refraction, RGB chromatic
-     dispersion, Fresnel mercury catchlights, and live cursor liquid waves — ~0.15ms GPU!
-   - Graceful zero-noise fallback to Canvas2D in headless/Node/non-WebGL2 runtimes. */
-
-// ============================================================================
-// BÖLÜM BAŞI: WEBGL2 PİKSEL KOMPOZİTÖR + FİZİKSEL SIVI CAM MOTORU
-// ============================================================================
-
-=======
 /* PIXEL GPU ENGINE — Unified Three.js + WebGL 2.0 + GLSL ES 3.00 Compositor & Liquid Glass Engine.
    - Single shared THREE.WebGLRenderer (WebGL 2.0) + shared THREE.WebGLRenderTarget pipeline:
      * Pass 0 (cached on biome/theme/weather change): Procedural HDR Equirectangular Environment Map
@@ -40,20 +26,13 @@ import {
 
 export { MAX_GLASS_RECTS };
 
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 export const BIOME_GPU_PROFILES = Object.freeze({
     none: { id: 0, caustics: 0.0, reflect: 0.0, shimmer: 0.0, warmth: 0.0 },
     'koi-pond': { id: 1, caustics: 1.0, reflect: 1.0, shimmer: 0.55, warmth: 0.14 },
     meadow: { id: 2, caustics: 0.0, reflect: 0.15, shimmer: 0.85, warmth: 0.12 },
-<<<<<<< HEAD
-    'betta-aquarium': { id: 3, caustics: 0.72, reflect: 0.0, shimmer: 0.25, warmth: 0.08 },
-    reef: { id: 3, caustics: 0.80, reflect: 0.0, shimmer: 0.30, warmth: 0.10 },
-    wetland: { id: 4, caustics: 0.20, reflect: 0.30, shimmer: 0.65, warmth: 0.06 },
-=======
     'betta-aquarium': { id: 8, caustics: 0.78, reflect: 0.0, shimmer: 0.35, warmth: 0.06 },
     reef: { id: 3, caustics: 0.80, reflect: 0.0, shimmer: 0.30, warmth: 0.10 },
     wetland: { id: 7, caustics: 0.25, reflect: 0.55, shimmer: 0.65, warmth: 0.14 },
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     botanical: { id: 5, caustics: 0.0, reflect: 0.35, shimmer: 0.45, warmth: 0.14 },
     rainforest: { id: 6, caustics: 0.0, reflect: 0.35, shimmer: 0.55, warmth: 0.14 },
     'arctic-tundra': { id: 4, caustics: 0.0, reflect: 0.10, shimmer: 0.35, warmth: 0.02 },
@@ -72,25 +51,6 @@ const rippleData = new Float32Array(MAX_RIPPLES * 4);
 let rippleCursor = 0;
 let gpuClockMs = 0;
 
-<<<<<<< HEAD
-export const MAX_GLASS_RECTS = 28;
-const glassBoxes = new Float32Array(MAX_GLASS_RECTS * 4);  // (cx, cy, hw, hh)
-const glassStyles = new Float32Array(MAX_GLASS_RECTS * 4); // (radius, bezelW, hover, kind)
-let glassCount = 0;
-let glassPointerX = -1000;
-let glassPointerY = -1000;
-let glassSoftnessPx = 1.3;
-
-let sourceCanvasRef = null;
-let gpuCanvas = null;
-let gl = null;
-let sceneProgram = null;
-let glassProgram = null;
-let vao = null;
-let sceneTex = null;
-let postFbo = null;
-let postTex = null;
-=======
 // Shared flat uniform buffers (zero per-frame heap allocations)
 const glassBoxes = new Float32Array(MAX_GLASS_RECTS * 4);  // (cx, cy, hw, hh)
 const glassStyles = new Float32Array(MAX_GLASS_RECTS * 4); // (radius, bezelW, hoverSpring, kind)
@@ -125,34 +85,10 @@ let blurMaterial = null;
 let glassScene = null;
 let glassMaterial = null;
 
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 let texW = 0;
 let texH = 0;
 let postW = 0;
 let postH = 0;
-<<<<<<< HEAD
-let gpuReady = false;
-let gpuDisabled = false;
-let gpuLost = false;
-let sceneUniforms = null;
-let glassUniforms = null;
-let lastCssW = 0;
-let lastCssH = 0;
-let lastDprCap = 1;
-
-const VERT_SHADER_SRC = `#version 300 es
-precision highp float;
-out vec2 vUv;
-void main() {
-    float x = float((gl_VertexID & 1) << 2) - 1.0;
-    float y = float((gl_VertexID & 2) << 1) - 1.0;
-    vUv = vec2(x * 0.5 + 0.5, y * 0.5 + 0.5);
-    gl_Position = vec4(x, y, 0.0, 1.0);
-}`;
-
-const SCENE_FRAG_SRC = `#version 300 es
-precision highp float;
-=======
 let softW = 0;
 let softH = 0;
 let lastCssW = 0;
@@ -167,7 +103,6 @@ let contextListenersAttached = false;
 
 // Pass 1 Biome Fragment Shader (GLSL ES 3.00 — Three.js RawShaderMaterial prepends #version 300 es)
 const SCENE_FRAG_SRC = `precision highp float;
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 
 uniform sampler2D uSceneTex;
 uniform vec2 uLogicalSize;
@@ -208,33 +143,6 @@ void main() {
     vec3 col = sampleLogical(screenUv);
 
     if (uProfileId == 1) {
-<<<<<<< HEAD
-        if (px.y >= 33.0 && px.y < 51.0) {
-            float depth = px.y - 33.0;
-            float toriiX = floor(lw * 0.38 + 0.5);
-            float pagX = floor(lw * 0.50 + 0.5);
-            float brStart = floor(lw * 0.58 + 0.5);
-            float brEnd = min(lw - 6.0, brStart + min(96.0, floor(lw * 0.22 + 0.5)));
-
-            float inTorii = step(max(4.0, toriiX - 22.0), px.x) * step(px.x, min(lw - 4.0, toriiX + 22.0));
-            float inPag = step(max(4.0, pagX - 12.0), px.x) * step(px.x, min(lw - 4.0, pagX + 12.0)) * step(depth, 15.9);
-            float inBridge = step(brStart, px.x) * step(px.x, brEnd);
-            float refMask = clamp(inTorii + inPag + inBridge, 0.0, 1.0);
-
-            if (refMask > 0.5) {
-                float srcY = max(0.0, 31.0 - floor(depth * 1.15));
-                float rip = floor(sin(uTime * 0.0024 + depth * 0.55) * (0.8 + depth * 0.12) + 0.5);
-                vec2 refUv = vec2(clamp(px.x - rip, 0.0, lw - 1.0) / lw, srcY / lh);
-                vec3 refCol = sampleLogical(refUv);
-                float refAlpha = mix(0.42, 0.34, lightF) * (1.0 - depth / 22.0);
-                vec3 tintCol = lightF > 0.5 ? vec3(0.07, 0.28, 0.29) : vec3(0.02, 0.08, 0.13);
-                col = mix(col, mix(refCol, tintCol, 0.32), refAlpha);
-            }
-        }
-
-        if (px.y > 32.0) {
-            float pondMask = smoothstep(32.0, 42.0, px.y);
-=======
         float wl = max(24.0, uWaterlineY);
         if (px.y >= wl) {
             float d = px.y - wl;
@@ -254,23 +162,10 @@ void main() {
             }
 
             // Interactive click / koi-bite / Shishi-odoshi ripples foreshortened to 35-deg Kyoto perspective
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
             float rippleGlow = 0.0;
             for (int i = 0; i < ${MAX_RIPPLES}; i++) {
                 vec4 rp = uRipples[i];
                 if (rp.z <= 0.0 || rp.w <= 0.0) continue;
-<<<<<<< HEAD
-                float age = clamp((timeSec - rp.z) / 1.55, 0.0, 1.0);
-                if (age >= 1.0 || age < 0.0) continue;
-                vec2 center = rp.xy * uLogicalSize;
-                vec2 d = vec2(px.x - center.x, (px.y - center.y) / 0.68);
-                float dist = length(d);
-                float rad1 = 2.0 + age * 15.0 * rp.w;
-                float ring1 = smoothstep(1.35, 0.0, abs(dist - rad1));
-                float rad2 = max(1.0, rad1 - 4.5);
-                float ring2 = age > 0.18 ? smoothstep(1.15, 0.0, abs(dist - rad2)) * 0.55 : 0.0;
-                rippleGlow += (ring1 + ring2) * (1.0 - age) * 0.48;
-=======
                 float age = clamp((timeSec - rp.z) / 1.60, 0.0, 1.0);
                 if (age >= 1.0 || age < 0.0) continue;
                 vec2 center = rp.xy * uLogicalSize;
@@ -282,7 +177,6 @@ void main() {
                 float rad2 = max(1.0, rad1 - 4.5);
                 float ring2 = age > 0.18 ? smoothstep(1.15, 0.0, abs(dist - rad2)) * 0.55 : 0.0;
                 rippleGlow += (ring1 + ring2) * (1.0 - age) * 0.46;
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
             }
             if (uWeatherId == 3) {
                 float dropLim = tierF >= 2.0 ? 8.0 : 5.0;
@@ -291,33 +185,12 @@ void main() {
                     float phs = fract(timeSec * 0.85 + j * 0.137);
                     float ep = floor(timeSec * 0.85 + j * 0.137);
                     float rx = floor(18.0 + fract(sin(ep * 12.9898 + j * 78.233) * 43758.5453) * (lw - 36.0));
-<<<<<<< HEAD
-                    float ry = floor(38.0 + fract(sin(ep * 39.346 + j * 11.135) * 24634.6345) * (lh - 50.0));
-                    float dist = length(vec2(px.x - rx, (px.y - ry) / 0.58));
-=======
                     float ry = floor(wl + 6.0 + fract(sin(ep * 39.346 + j * 11.135) * 24634.6345) * max(16.0, lh - wl - 18.0));
                     float dist = length(vec2(px.x - rx, (px.y - ry) / 0.48));
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                     float ring = smoothstep(1.2, 0.0, abs(dist - (1.5 + phs * 9.5)));
                     rippleGlow += ring * (1.0 - phs) * 0.42;
                 }
             }
-<<<<<<< HEAD
-            vec3 ripTint = lightF > 0.5 ? vec3(0.84, 0.97, 0.96) : vec3(0.56, 0.86, 0.96);
-            col = mix(col, ripTint, clamp(rippleGlow * pondMask, 0.0, 0.62));
-        }
-
-        if (uWeatherId != 3 && px.y > 35.0) {
-            float cStrength = (uWeatherId == 2 ? 0.35 : 1.0) * mix(0.055, 0.115, lightF) * (0.85 + 0.15 * tierF);
-            float caus = causticPattern(px, timeSec);
-            float edgeFade = smoothstep(35.0, 48.0, px.y);
-            vec3 cCol = lightF > 0.5 ? vec3(0.72, 0.96, 0.90) : vec3(0.42, 0.80, 0.92);
-            col += cCol * (caus * cStrength * edgeFade);
-        }
-
-        vec2 lanPos = vec2(lw - 42.0, lh - 27.0);
-        float flick = 0.86 + 0.14 * sin(timeSec * 5.2) + 0.05 * cos(timeSec * 13.0);
-=======
             vec3 ripTint = lightF > 0.5 ? vec3(0.86, 0.97, 0.95) : vec3(0.58, 0.86, 0.98);
             col = mix(col, ripTint, clamp(rippleGlow * pondMask, 0.0, 0.58));
         }
@@ -358,19 +231,12 @@ void main() {
 
         // 4. Foreground Yukimi-doro snow-viewing stone lantern
         vec2 lanPos = vec2(lw - 44.0, lh - 27.0);
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         float lanDist = length(px - lanPos);
         float lanRadius = tierF >= 2.0 ? 48.0 : 38.0;
         if (lanDist < lanRadius) {
             float fall = pow(max(0.0, 1.0 - lanDist / lanRadius), 2.15);
-<<<<<<< HEAD
-            vec3 glowRgb = lightF > 0.5 ? vec3(1.0, 0.80, 0.36) : vec3(1.0, 0.72, 0.24);
-            float glowStr = mix(0.36, 0.18, lightF) * flick;
-            col += glowRgb * (fall * glowStr);
-=======
             float glowStr = mix(0.36, 0.14, lightF) * flick;
             col += warmAmber * (fall * glowStr);
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         }
     } else if (uProfileId == 2) {
         float wl = max(12.0, uWaterlineY);
@@ -402,15 +268,6 @@ void main() {
             float hBand = exp(-abs(px.y - wl * 0.72) * 0.035);
             col += vec3(1.0, 0.90, 0.66) * (hBand * 0.040);
         }
-<<<<<<< HEAD
-    } else if (uProfileId == 3 && px.y > 10.0) {
-        float caus = causticPattern(px * 0.85, timeSec * 0.85);
-        float cFade = smoothstep(lh, 10.0, px.y) * 0.65;
-        vec3 aqTint = lightF > 0.5 ? vec3(0.66, 0.94, 0.96) : vec3(0.32, 0.72, 0.88);
-        col += aqTint * (caus * cFade * 0.085);
-    } else if (uProfileId == 4) {
-        // Arctic Aurora: half-frozen fjord river shimmer + warm Nordic Cabin bloom + subtle aurora sky breath!
-=======
     } else if (uProfileId == 3) {
         float depthNorm = clamp(px.y / max(1.0, lh), 0.0, 1.0);
         float rRipple = 0.0;
@@ -474,7 +331,6 @@ void main() {
             col += vec3(0.62, 0.94, 0.96) * (abyssWash * 0.036);
         }
     } else if (uProfileId == 4) {
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         float wl = max(12.0, uWaterlineY);
         if (px.y >= wl) {
             float d = px.y - wl;
@@ -572,171 +428,6 @@ void main() {
             float canopyGlow = exp(-abs(px.x - lw * 0.50) * 0.007) * exp(-abs(px.y - lh * 0.28) * 0.012);
             col += vec3(0.98, 0.95, 0.68) * (canopyGlow * 0.055);
         }
-<<<<<<< HEAD
-    }
-
-    fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
-}`;
-
-const GLASS_FRAG_SRC = `#version 300 es
-precision highp float;
-
-uniform sampler2D uPostTex;
-uniform vec2 uViewportSize;
-uniform vec2 uPointerPos;
-uniform float uGlassTime;
-uniform float uGlassSoftness;
-uniform int uIsLight;
-uniform int uGlassCount;
-uniform vec4 uGlassBox[${MAX_GLASS_RECTS}];
-uniform vec4 uGlassStyle[${MAX_GLASS_RECTS}];
-
-in vec2 vUv;
-out vec4 fragColor;
-
-float sdRoundBox(vec2 p, vec2 b, float r) {
-    vec2 q = abs(p) - b + r;
-    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
-}
-
-vec2 sdRoundBoxGrad(vec2 p, vec2 b, float r) {
-    vec2 s = vec2(p.x >= 0.0 ? 1.0 : -1.0, p.y >= 0.0 ? 1.0 : -1.0);
-    vec2 q = abs(p) - b + r;
-    if (max(q.x, q.y) < 0.0) {
-        return q.x > q.y ? vec2(s.x, 0.0) : vec2(0.0, s.y);
-    }
-    vec2 m = max(q, 0.0);
-    float len = length(m);
-    return len > 1e-4 ? s * (m / len) : vec2(0.0, -1.0);
-}
-
-vec2 cssToUv(vec2 pCss) {
-    return vec2(
-        clamp(pCss.x / max(1.0, uViewportSize.x), 0.001, 0.999),
-        clamp(1.0 - (pCss.y / max(1.0, uViewportSize.y)), 0.001, 0.999)
-    );
-}
-
-// 13-tap Golden-Angle Vogel Disc optical liquid blur (silky smooth, zero cross artifacts or grey fog)
-vec3 sampleVogelDisc(vec2 pCss, float radiusPx) {
-    vec2 uv0 = cssToUv(pCss);
-    if (radiusPx < 0.35) {
-        return texture(uPostTex, uv0).rgb;
-    }
-    vec2 pxToUv = 1.0 / max(vec2(1.0), uViewportSize);
-    vec3 acc = vec3(0.0);
-    float wSum = 0.0;
-    const float GOLDEN_ANGLE = 2.39996323;
-    for (int k = 0; k < 13; k++) {
-        float fk = float(k);
-        float rNorm = sqrt((fk + 0.5) / 13.0);
-        float ang = fk * GOLDEN_ANGLE;
-        vec2 tapCss = pCss + vec2(cos(ang), sin(ang)) * (rNorm * radiusPx);
-        float w = exp(-1.6 * rNorm * rNorm);
-        acc += texture(uPostTex, cssToUv(tapCss)).rgb * w;
-        wSum += w;
-    }
-    return acc / max(0.001, wSum);
-}
-
-void main() {
-    vec2 pCss = vec2(vUv.x, 1.0 - vUv.y) * uViewportSize;
-    vec3 col = texture(uPostTex, vUv).rgb;
-    float lightF = float(uIsLight);
-    vec3 L1 = normalize(vec3(-0.62, -0.78, 0.24));
-
-    for (int i = 0; i < ${MAX_GLASS_RECTS}; i++) {
-        if (i >= uGlassCount) break;
-        vec4 box = uGlassBox[i];
-        vec4 st = uGlassStyle[i];
-        vec2 center = box.xy;
-        vec2 halfSize = box.zw;
-
-        if (abs(pCss.x - center.x) > halfSize.x + 22.0 || abs(pCss.y - center.y) > halfSize.y + 24.0) {
-            continue;
-        }
-
-        float rad = min(st.x, min(halfSize.x, halfSize.y));
-        float bezelW = max(4.0, min(st.y, min(halfSize.x, halfSize.y) * 0.72));
-        float hoverF = st.z;
-        float kind = st.w; // 0=pill, 1=card/search/widget, 2=popover
-
-        float d = sdRoundBox(pCss - center, halfSize, rad);
-
-        // Clean neutral elevation shadow + subtle pure-white downward transmitted caustic outside glass
-        if (d > -0.75) {
-            float dSh = sdRoundBox(pCss - center - vec2(0.0, 5.0), halfSize, rad);
-            float sh = exp(-max(dSh, 0.0) * 0.13) * 0.34 * step(-0.75, dSh);
-            float nearRimSh = exp(-max(d, 0.0) * 0.42) * 0.15;
-            float maskOut = smoothstep(-0.75, 0.90, d);
-            col *= (1.0 - clamp((sh + nearRimSh) * maskOut, 0.0, 0.46));
-
-            if (d > 0.0 && d < 8.0) {
-                float lowerBias = clamp((pCss.y - center.y) / max(1.0, halfSize.y), 0.0, 1.0);
-                float caustic = exp(-d * 0.65) * lowerBias * (0.055 + 0.03 * hoverF);
-                col += vec3(1.0) * caustic;
-            }
-        }
-
-        if (d < 0.85) {
-            float edgeAA = smoothstep(0.85, -0.75, d);
-            vec2 grad = sdRoundBoxGrad(pCss - center, halfSize, rad);
-            float t = clamp(-d / bezelW, 0.0, 1.0); // 0 at outer rim -> 1 in crystal center
-
-            // Tight Spherical-Cap Meniscus Slope (IOR 1.50 physical Snell's Law refraction)
-            float hSlope = clamp(1.0 - t, 0.0, 1.0);
-            float domeZ = sqrt(max(0.06, 1.0 - hSlope * hSlope));
-
-            // Gentle interactive cursor ripple near pointer
-            vec2 toPtr = pCss - uPointerPos;
-            float ptrDist = length(toPtr);
-            vec2 ptrWave = vec2(0.0);
-            float ptrSpot = 0.0;
-            if (ptrDist < 105.0 && uPointerPos.x > -200.0) {
-                float pAtt = exp(-ptrDist * 0.028);
-                float rippleOsc = cos(ptrDist * 0.18 - uGlassTime * 4.2);
-                ptrWave = (ptrDist > 0.5 ? (toPtr / ptrDist) : vec2(0.0)) * pAtt * (0.30 + 0.18 * rippleOsc);
-                ptrSpot = exp(-ptrDist * 0.022) * 0.10;
-            }
-
-            vec3 N = normalize(vec3(grad * hSlope + ptrWave * 0.22, domeZ));
-            vec3 refr = refract(vec3(0.0, 0.0, -1.0), N, 1.0 / 1.50);
-            vec2 refractPx = refr.xy * (bezelW * 2.15) - (pCss - center) * (0.015 * (1.0 - t * 0.5)) + ptrWave * 4.5;
-
-            // Dual-Zone blur: razor-sharp refractive lip (0.45px) -> silky creamy Vogel interior
-            float targetSoft = kind > 1.5 ? uGlassSoftness * 1.35 : (kind > 0.5 ? uGlassSoftness : uGlassSoftness * 0.72);
-            float blurCenter = mix(0.45, targetSoft, smoothstep(0.08, 0.88, t));
-            vec3 glassCol = sampleVogelDisc(pCss + refractPx, blurCenter);
-
-            // Authentic physical RGB chromatic dispersion strictly on the curved glass lip
-            if (hSlope > 0.04) {
-                float rEdge = texture(uPostTex, cssToUv(pCss + refractPx * 0.88)).r;
-                float bEdge = texture(uPostTex, cssToUv(pCss + refractPx * 1.12)).b;
-                glassCol = mix(glassCol, vec3(rEdge, glassCol.g, bEdge), smoothstep(0.04, 0.45, hSlope) * 0.65);
-            }
-
-            // Pure achromatic saturation lift & adaptive neutral charcoal absorption (ZERO BLUE CAST!)
-            float bgLum = dot(glassCol, vec3(0.299, 0.587, 0.114));
-            glassCol = clamp(mix(vec3(bgLum), glassCol, 1.16) * (1.02 + 0.03 * hoverF), 0.0, 1.0);
-
-            float lumScale = clamp(bgLum * 1.25, 0.0, 1.0);
-            float baseTint = kind > 1.5 ? mix(0.32, 0.44, lumScale) : (kind > 0.5 ? mix(0.22, 0.38, lumScale) : mix(0.18, 0.34, lumScale));
-            float tintMix = clamp(baseTint + lightF * 0.06, 0.0, 0.52);
-            glassCol = mix(glassCol, vec3(0.05, 0.05, 0.055), tintMix);
-
-            // Micro inner optical dark crease just inside the outer bright lip (machined glass depth)
-            float innerCrease = smoothstep(-3.4, -2.0, d) * (1.0 - smoothstep(-2.0, -0.8, d));
-            glassCol *= (1.0 - innerCrease * 0.12);
-
-            // Razor-sharp Apple 1.2px diagonal specular catchlight hairline + tight 38-power gloss (zero cloudy corner blobs!)
-            float rimLine = smoothstep(1.35, 0.0, max(-d, 0.0));
-            float diag = dot(grad, normalize(vec2(-0.62, -0.78)));
-            float rimStrength = 0.10 + pow(max(diag, 0.0), 1.8) * (0.58 + 0.16 * hoverF) + pow(max(-diag, 0.0), 2.2) * (0.34 + 0.10 * hoverF);
-            float specGloss = pow(max(dot(N, L1), 0.0), 38.0) * (0.28 + 0.10 * hoverF);
-
-            glassCol += vec3(1.0) * (rimLine * rimStrength + specGloss + ptrSpot);
-            col = mix(col, clamp(glassCol, 0.0, 1.0), edgeAA);
-=======
     } else if (uProfileId == 7) {
         float wl = max(12.0, uWaterlineY);
         if (px.y >= wl) {
@@ -814,81 +505,18 @@ void main() {
         if (tierF >= 2.0) {
             float ledWash = exp(-pow((px.x / lw - 0.50) * 1.9, 2.0)) * exp(-depthNorm * 1.55);
             col += (lightF > 0.5 ? vec3(0.84, 0.99, 0.96) : vec3(0.32, 0.72, 0.92)) * (ledWash * mix(0.028, 0.048, lightF));
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         }
     }
 
     fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }`;
 
-<<<<<<< HEAD
-function compileShader(type, source) {
-    const sh = gl.createShader(type);
-    if (!sh) return null;
-    gl.shaderSource(sh, source);
-    gl.compileShader(sh);
-    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-        gl.deleteShader(sh);
-        return null;
-    }
-    return sh;
-}
-
-function linkProgram(vsSrc, fsSrc) {
-    const vs = compileShader(gl.VERTEX_SHADER, vsSrc);
-    const fs = compileShader(gl.FRAGMENT_SHADER, fsSrc);
-    if (!vs || !fs) {
-        if (vs) gl.deleteShader(vs);
-        if (fs) gl.deleteShader(fs);
-        return null;
-    }
-    const prog = gl.createProgram();
-    if (!prog) {
-        gl.deleteShader(vs);
-        gl.deleteShader(fs);
-        return null;
-    }
-    gl.attachShader(prog, vs);
-    gl.attachShader(prog, fs);
-    gl.linkProgram(prog);
-    gl.deleteShader(vs);
-    gl.deleteShader(fs);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-        gl.deleteProgram(prog);
-        return null;
-    }
-    return prog;
-}
-
-=======
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 function setLiquidBodyClass(enabled) {
     if (typeof document !== 'undefined' && document.body && document.body.classList) {
         document.body.classList.toggle('ag-webgl-liquid-active', Boolean(enabled));
     }
 }
 
-<<<<<<< HEAD
-function teardownGlResources() {
-    setLiquidBodyClass(false);
-    if (!gl) return;
-    try {
-        if (postFbo) gl.deleteFramebuffer(postFbo);
-        if (postTex) gl.deleteTexture(postTex);
-        if (sceneTex) gl.deleteTexture(sceneTex);
-        if (vao) gl.deleteVertexArray(vao);
-        if (sceneProgram) gl.deleteProgram(sceneProgram);
-        if (glassProgram) gl.deleteProgram(glassProgram);
-    } catch { /* ignore cleanup on lost context */ }
-    postFbo = null;
-    postTex = null;
-    sceneTex = null;
-    vao = null;
-    sceneProgram = null;
-    glassProgram = null;
-    sceneUniforms = null;
-    glassUniforms = null;
-=======
 function createSceneTexture(sourceCanvas) {
     const tex = new THREE.CanvasTexture(sourceCanvas);
     tex.minFilter = THREE.NearestFilter;
@@ -946,21 +574,10 @@ function teardownThreeResources() {
     quadGeometry = null;
     quadCamera = null;
     renderer = null;
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     texW = 0;
     texH = 0;
     postW = 0;
     postH = 0;
-<<<<<<< HEAD
-    gpuReady = false;
-}
-
-function setupGlPipeline(canvasEl) {
-    teardownGlResources();
-    let ctx = null;
-    try {
-        ctx = canvasEl.getContext('webgl2', {
-=======
     softW = 0;
     softH = 0;
     lastEnvKey = '';
@@ -999,26 +616,12 @@ function setupThreePipeline(canvasEl) {
     let gl2 = null;
     try {
         gl2 = canvasEl.getContext('webgl2', {
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
             alpha: false,
             antialias: false,
             depth: false,
             stencil: false,
             desynchronized: true,
             preserveDrawingBuffer: false,
-<<<<<<< HEAD
-            powerPreference: 'low-power',
-        });
-    } catch {
-        ctx = null;
-    }
-    if (
-        !ctx ||
-        typeof ctx.createShader !== 'function' ||
-        typeof ctx.texSubImage2D !== 'function' ||
-        typeof ctx.createFramebuffer !== 'function' ||
-        typeof ctx.drawArrays !== 'function'
-=======
             powerPreference: 'default',
         });
     } catch {
@@ -1029,83 +632,10 @@ function setupThreePipeline(canvasEl) {
         typeof gl2.createShader !== 'function' ||
         typeof gl2.texSubImage2D !== 'function' ||
         typeof gl2.createFramebuffer !== 'function'
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     ) {
         return false;
     }
 
-<<<<<<< HEAD
-    gl = ctx;
-    sceneProgram = linkProgram(VERT_SHADER_SRC, SCENE_FRAG_SRC);
-    glassProgram = linkProgram(VERT_SHADER_SRC, GLASS_FRAG_SRC);
-    if (!sceneProgram || !glassProgram) {
-        teardownGlResources();
-        gl = null;
-        return false;
-    }
-
-    vao = gl.createVertexArray();
-    sceneTex = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, sceneTex);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-
-    postTex = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, postTex);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-
-    postFbo = gl.createFramebuffer();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, postFbo);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, postTex, 0);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-    gl.disable(gl.DEPTH_TEST);
-    gl.disable(gl.BLEND);
-
-    sceneUniforms = {
-        sceneTex: gl.getUniformLocation(sceneProgram, 'uSceneTex'),
-        logicalSize: gl.getUniformLocation(sceneProgram, 'uLogicalSize'),
-        time: gl.getUniformLocation(sceneProgram, 'uTime'),
-        profileId: gl.getUniformLocation(sceneProgram, 'uProfileId'),
-        isLight: gl.getUniformLocation(sceneProgram, 'uIsLight'),
-        weatherId: gl.getUniformLocation(sceneProgram, 'uWeatherId'),
-        detailTier: gl.getUniformLocation(sceneProgram, 'uDetailTier'),
-        waterlineY: gl.getUniformLocation(sceneProgram, 'uWaterlineY'),
-        ripples: gl.getUniformLocation(sceneProgram, 'uRipples[0]'),
-    };
-
-    glassUniforms = {
-        postTex: gl.getUniformLocation(glassProgram, 'uPostTex'),
-        viewportSize: gl.getUniformLocation(glassProgram, 'uViewportSize'),
-        pointerPos: gl.getUniformLocation(glassProgram, 'uPointerPos'),
-        glassTime: gl.getUniformLocation(glassProgram, 'uGlassTime'),
-        glassSoftness: gl.getUniformLocation(glassProgram, 'uGlassSoftness'),
-        isLight: gl.getUniformLocation(glassProgram, 'uIsLight'),
-        glassCount: gl.getUniformLocation(glassProgram, 'uGlassCount'),
-        glassBox: gl.getUniformLocation(glassProgram, 'uGlassBox[0]'),
-        glassStyle: gl.getUniformLocation(glassProgram, 'uGlassStyle[0]'),
-    };
-
-    gl.useProgram(sceneProgram);
-    gl.uniform1i(sceneUniforms.sceneTex, 0);
-    gl.useProgram(glassProgram);
-    gl.uniform1i(glassUniforms.postTex, 0);
-
-    gpuReady = true;
-    gpuLost = false;
-    setLiquidBodyClass(true);
-    return true;
-}
-
-export function isGpuCompositorActive() {
-    return gpuReady && !gpuDisabled && !gpuLost && Boolean(gl);
-=======
     try {
         renderer = new THREE.WebGLRenderer({
             canvas: canvasEl,
@@ -1254,7 +784,6 @@ export function getGpuEngineInfo() {
         softSize: [softW, softH],
         envSize: [256, 128],
     };
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 }
 
 export function pushGpuWaterRipple(normX, normY, strength = 0.85, timeMs = null) {
@@ -1271,9 +800,6 @@ export function pushGpuWaterRipple(normX, normY, strength = 0.85, timeMs = null)
     rippleCursor = (rippleCursor + 1) % MAX_RIPPLES;
 }
 
-<<<<<<< HEAD
-export function setGpuGlassRects(rects, count, pointerX = -1000, pointerY = -1000, softnessPx = 1.3) {
-=======
 export function setGpuGlassRects(
     rects,
     count,
@@ -1284,14 +810,10 @@ export function setGpuGlassRects(
     pointerVelX = 0,
     pointerVelY = 0,
 ) {
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     const safeCount = Math.max(0, Math.min(MAX_GLASS_RECTS, Math.round(Number(count) || 0)));
     glassCount = safeCount;
     glassPointerX = Number.isFinite(pointerX) ? pointerX : -1000;
     glassPointerY = Number.isFinite(pointerY) ? pointerY : -1000;
-<<<<<<< HEAD
-    glassSoftnessPx = Math.max(0.2, Math.min(5.0, Number(softnessPx) || 1.3));
-=======
     glassPointerVelX = Number.isFinite(pointerVelX) ? pointerVelX : 0;
     glassPointerVelY = Number.isFinite(pointerVelY) ? pointerVelY : 0;
 
@@ -1308,7 +830,6 @@ export function setGpuGlassRects(
         ? Math.max(0.25, Math.min(1.0, Number(tintAlpha)))
         : 0.85;
 
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     if (!rects || safeCount === 0) return;
 
     for (let i = 0; i < safeCount; i++) {
@@ -1319,25 +840,16 @@ export function setGpuGlassRects(
             glassBoxes[off + 1] = 0;
             glassBoxes[off + 2] = 0;
             glassBoxes[off + 3] = 0;
-<<<<<<< HEAD
-=======
             glassMotion[off] = 0;
             glassMotion[off + 1] = -1;
             glassMotion[off + 2] = 0;
             glassMotion[off + 3] = 0;
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
             continue;
         }
         glassBoxes[off] = r.cx;
         glassBoxes[off + 1] = r.cy;
         glassBoxes[off + 2] = r.hw;
         glassBoxes[off + 3] = r.hh;
-<<<<<<< HEAD
-        glassStyles[off] = r.radius;
-        glassStyles[off + 1] = r.bezelW;
-        glassStyles[off + 2] = r.hover;
-        glassStyles[off + 3] = r.kind;
-=======
 
         glassStyles[off] = r.radius;
         glassStyles[off + 1] = r.bezelW;
@@ -1348,7 +860,6 @@ export function setGpuGlassRects(
         glassMotion[off + 1] = Number.isFinite(r.rippleAge) ? r.rippleAge : -1;
         glassMotion[off + 2] = Number.isFinite(r.rippleLocalX) ? r.rippleLocalX : 0;
         glassMotion[off + 3] = Number.isFinite(r.rippleLocalY) ? r.rippleLocalY : 0;
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     }
 }
 
@@ -1374,11 +885,7 @@ export function initGpuCompositor(sourceCanvas) {
         targetCanvas.setAttribute('tabindex', '-1');
     }
 
-<<<<<<< HEAD
-    if (!setupGlPipeline(targetCanvas)) {
-=======
     if (!setupThreePipeline(targetCanvas)) {
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         gpuDisabled = true;
         return false;
     }
@@ -1393,12 +900,8 @@ export function initGpuCompositor(sourceCanvas) {
         }
     }
 
-<<<<<<< HEAD
-    if (typeof gpuCanvas.addEventListener === 'function') {
-=======
     if (!contextListenersAttached && typeof gpuCanvas.addEventListener === 'function') {
         contextListenersAttached = true;
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         gpuCanvas.addEventListener('webglcontextlost', (ev) => {
             if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
             gpuLost = true;
@@ -1406,11 +909,7 @@ export function initGpuCompositor(sourceCanvas) {
             if (sourceCanvasRef && sourceCanvasRef.style) sourceCanvasRef.style.opacity = '';
         });
         gpuCanvas.addEventListener('webglcontextrestored', () => {
-<<<<<<< HEAD
-            if (setupGlPipeline(gpuCanvas)) {
-=======
             if (setupThreePipeline(gpuCanvas)) {
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
                 if (sourceCanvasRef && sourceCanvasRef.style) sourceCanvasRef.style.opacity = '0';
             }
         });
@@ -1423,30 +922,17 @@ export function initGpuCompositor(sourceCanvas) {
 }
 
 export function resizeGpuCompositor(logicalW, logicalH, cssW = 0, cssH = 0, detailTier = 1) {
-<<<<<<< HEAD
-    if (!isGpuCompositorActive() || !gpuCanvas) return;
-=======
     if (!isGpuCompositorActive() || !gpuCanvas || !renderer) return;
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     const rawW = Math.max(1, Math.round(cssW || gpuCanvas.clientWidth || (typeof window !== 'undefined' ? window.innerWidth : logicalW) || 1280));
     const rawH = Math.max(1, Math.round(cssH || gpuCanvas.clientHeight || (typeof window !== 'undefined' ? window.innerHeight : logicalH) || 720));
     const winDpr = typeof window !== 'undefined' ? (Number(window.devicePixelRatio) || 1) : 1;
     const tier = Math.max(1, Math.min(3, Number(detailTier) || 1));
-<<<<<<< HEAD
-    const dprCap = tier === 1 ? 1.0 : (tier === 2 ? Math.min(winDpr, 1.5) : Math.min(winDpr, 2.0));
-=======
     const dprCap = tier === 1 ? Math.min(winDpr, 1.25) : (tier === 2 ? Math.min(winDpr, 1.5) : Math.min(winDpr, 2.0));
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 
     const targetW = Math.max(1, Math.round(rawW * dprCap));
     const targetH = Math.max(1, Math.round(rawH * dprCap));
     if (gpuCanvas.width !== targetW || gpuCanvas.height !== targetH || rawW !== lastCssW || rawH !== lastCssH || dprCap !== lastDprCap) {
-<<<<<<< HEAD
-        gpuCanvas.width = targetW;
-        gpuCanvas.height = targetH;
-=======
         renderer.setSize(targetW, targetH, false);
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
         lastCssW = rawW;
         lastCssH = rawH;
         lastDprCap = dprCap;
@@ -1455,17 +941,12 @@ export function resizeGpuCompositor(logicalW, logicalH, cssW = 0, cssH = 0, deta
     if (postW !== targetW || postH !== targetH) {
         postW = targetW;
         postH = targetH;
-<<<<<<< HEAD
-        gl.bindTexture(gl.TEXTURE_2D, postTex);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, postW, postH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-=======
         postTarget.setSize(postW, postH);
 
         softW = Math.max(32, Math.round(postW * 0.5));
         softH = Math.max(32, Math.round(postH * 0.5));
         blurTargetA.setSize(softW, softH);
         blurTargetB.setSize(softW, softH);
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     }
 
     const lw = Math.max(1, Math.round(logicalW || 1));
@@ -1473,15 +954,10 @@ export function resizeGpuCompositor(logicalW, logicalH, cssW = 0, cssH = 0, deta
     if (lw !== texW || lh !== texH) {
         texW = lw;
         texH = lh;
-<<<<<<< HEAD
-        gl.bindTexture(gl.TEXTURE_2D, sceneTex);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, texW, texH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-=======
         if (sceneTexture) {
             sceneTexture.dispose();
             sceneTexture = null;
         }
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     }
 }
 
@@ -1504,8 +980,6 @@ export function presentGpuFrame(sourceCanvas, frameState = {}) {
         resizeGpuCompositor(lw, lh, cssW, cssH, tier);
     }
 
-<<<<<<< HEAD
-=======
     if (!sceneTexture || sceneTexture.image !== sourceCanvas) {
         if (sceneTexture) sceneTexture.dispose();
         sceneTexture = createSceneTexture(sourceCanvas);
@@ -1514,51 +988,11 @@ export function presentGpuFrame(sourceCanvas, frameState = {}) {
         sceneTexture.needsUpdate = true;
     }
 
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     const profile = BIOME_GPU_PROFILES[frameState.profile] || BIOME_GPU_PROFILES.none;
     const weatherId = WEATHER_ID_MAP[frameState.weather] ?? 0;
     const isLight = frameState.isLight ? 1 : 0;
     const timeMs = Number(frameState.time) || 0;
 
-<<<<<<< HEAD
-    // PASS 1: Scene + Water Mirror Reflections + Underwater Caustics + Ripples -> postFbo
-    gl.bindFramebuffer(gl.FRAMEBUFFER, postFbo);
-    gl.viewport(0, 0, postW, postH);
-    gl.useProgram(sceneProgram);
-    gl.bindVertexArray(vao);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, sceneTex);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, sourceCanvas);
-
-    gl.uniform2f(sceneUniforms.logicalSize, lw, lh);
-    gl.uniform1f(sceneUniforms.time, timeMs);
-    gl.uniform1i(sceneUniforms.profileId, profile.id);
-    gl.uniform1i(sceneUniforms.isLight, isLight);
-    gl.uniform1i(sceneUniforms.weatherId, weatherId);
-    gl.uniform1i(sceneUniforms.detailTier, tier);
-    gl.uniform1f(sceneUniforms.waterlineY, Number(frameState.waterlineY) || (lh * 0.825));
-    gl.uniform4fv(sceneUniforms.ripples, rippleData);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-    // PASS 2: Physical Liquid Glass (3D Meniscus SDF + Snell's Law Edge Refraction + RGB Dispersion) -> Screen
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.viewport(0, 0, gpuCanvas.width, gpuCanvas.height);
-    gl.useProgram(glassProgram);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, postTex);
-
-    gl.uniform2f(glassUniforms.viewportSize, cssW, cssH);
-    gl.uniform2f(glassUniforms.pointerPos, glassPointerX, glassPointerY);
-    gl.uniform1f(glassUniforms.glassTime, timeMs * 0.001);
-    gl.uniform1f(glassUniforms.glassSoftness, glassSoftnessPx);
-    gl.uniform1i(glassUniforms.isLight, isLight);
-    gl.uniform1i(glassUniforms.glassCount, glassCount);
-    if (glassCount > 0) {
-        gl.uniform4fv(glassUniforms.glassBox, glassBoxes);
-        gl.uniform4fv(glassUniforms.glassStyle, glassStyles);
-    }
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-=======
     // Pass 0 (zero-cost when cached): Update procedural HDR Environment Map if biome/theme/weather changed
     updateHdrEnvMap(profile.id, isLight, weatherId);
 
@@ -1603,14 +1037,9 @@ export function presentGpuFrame(sourceCanvas, frameState = {}) {
 
     renderer.setRenderTarget(null);
     renderer.render(glassScene, quadCamera);
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
     return true;
 }
 
 // ============================================================================
-<<<<<<< HEAD
-// BÖLÜM SONU: WEBGL2 PİKSEL KOMPOZİTÖR + FİZİKSEL SIVI CAM MOTORU
-=======
 // BÖLÜM SONU: THREE.JS WEBGL2 PİKSEL KOMPOZİTÖR + FİZİKSEL SIVI CAM MOTORU
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 // ============================================================================

@@ -57,44 +57,6 @@
 }
 
 :root {
-<<<<<<< HEAD
-  /* Unified Hybrid Smoked-Crystal Liquid Glass System */
-  --we-glass-border: rgba(255, 255, 255, 0.24);
-  --we-glass-border-hover: rgba(255, 255, 255, 0.42);
-  --we-glass-bevel:
-    inset 0 1px 0.5px 0 rgba(255, 255, 255, 0.44),
-    inset 0 -1px 1px 0 rgba(255, 255, 255, 0.14),
-    inset 1px 0 1px 0 rgba(255, 255, 255, 0.16);
-  --we-glass-shadow: 0 22px 54px -12px rgba(0, 0, 0, 0.58);
-  --we-glass-float-bg: rgba(16, 16, 20, 0.34);
-  --we-glass-float-scrim: linear-gradient(158deg, rgba(255, 255, 255, 0.08) 0%, rgba(14, 14, 18, 0.26) 100%);
-  --we-glass-pill-bg: rgba(16, 16, 20, 0.30);
-  --we-glass-pill-scrim: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(14, 14, 18, 0.24) 100%);
-  --we-glass-pill-scrim-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(20, 20, 26, 0.28) 100%);
-  --we-glass-plate-bg: rgba(14, 14, 17, 0.56);
-  --we-glass-plate-scrim: linear-gradient(158deg, rgba(255, 255, 255, 0.08) 0%, rgba(12, 12, 16, 0.34) 100%);
-  --we-glass-pocket-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
-  --we-glass-pocket-border: rgba(255, 255, 255, 0.15);
-}
-
-body.theme-light {
-  --we-glass-border: rgba(255, 255, 255, 0.44);
-  --we-glass-border-hover: rgba(255, 255, 255, 0.66);
-  --we-glass-bevel:
-    inset 0 1px 0.5px 0 rgba(255, 255, 255, 0.70),
-    inset 0 -1px 1px 0 rgba(255, 255, 255, 0.24),
-    inset 1px 0 1px 0 rgba(255, 255, 255, 0.28);
-  --we-glass-shadow: 0 20px 46px -12px rgba(0, 0, 0, 0.38);
-  --we-glass-float-bg: rgba(20, 22, 26, 0.36);
-  --we-glass-float-scrim: linear-gradient(158deg, rgba(255, 255, 255, 0.16) 0%, rgba(18, 19, 23, 0.28) 100%);
-  --we-glass-pill-bg: rgba(20, 22, 26, 0.34);
-  --we-glass-pill-scrim: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(18, 19, 23, 0.30) 100%);
-  --we-glass-pill-scrim-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(22, 24, 30, 0.34) 100%);
-  --we-glass-plate-bg: rgba(18, 19, 23, 0.58);
-  --we-glass-plate-scrim: linear-gradient(158deg, rgba(255, 255, 255, 0.14) 0%, rgba(16, 18, 22, 0.38) 100%);
-  --we-glass-pocket-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.045) 100%);
-  --we-glass-pocket-border: rgba(255, 255, 255, 0.24);
-=======
   /* Unified Weightless Dielectric Liquid Glass System */
   --we-glass-border: rgba(255, 255, 255, 0.20);
   --we-glass-border-hover: rgba(255, 255, 255, 0.34);
@@ -125,7 +87,6 @@ body.theme-light {
   --we-glass-plate-scrim: linear-gradient(158deg, rgba(255, 255, 255, 0.10) 0%, rgba(16, 20, 26, 0.22) 100%);
   --we-glass-pocket-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
   --we-glass-pocket-border: rgba(255, 255, 255, 0.16);
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 }
 
 /* Optional Pixel Font Switcher (default 'classic' leaves Silkscreen & Pixelify Sans untouched) */
@@ -219,19 +180,6 @@ body.we-hide-headline #headlineBar { display: none !important; }
   white-space: nowrap;
   flex-shrink: 0;
   background: var(--ag-pill-bg);
-<<<<<<< HEAD
-  backdrop-filter: blur(18px) saturate(210%) brightness(var(--ag-bright));
-  -webkit-backdrop-filter: blur(18px) saturate(210%) brightness(var(--ag-bright));
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow:
-    0 10px 26px -6px rgba(0, 0, 0, 0.40),
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.44),
-    inset 0 -1px 0.5px rgba(255, 255, 255, 0.12);
-}
-.main-header .optical-pill.we-liquid-pill:hover {
-  background: var(--ag-pill-hover-bg);
-  transform: translateY(-1px) scale(1.015);
-=======
   backdrop-filter: blur(14px) saturate(170%) brightness(var(--ag-bright));
   -webkit-backdrop-filter: blur(14px) saturate(170%) brightness(var(--ag-bright));
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -240,7 +188,6 @@ body.we-hide-headline #headlineBar { display: none !important; }
 .main-header .optical-pill.we-liquid-pill:hover {
   background: var(--ag-pill-hover-bg);
   transform: translateY(-0.5px) scale(1.012);
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 }
 .main-header .optical-pill.we-liquid-pill > :where(*:not(canvas.glass-lens)) {
   position: relative;
@@ -269,17 +216,10 @@ body.we-plate-ready .popover-panel.editorial-modal :is(
   .we-cal-free-box,
   .we-cal-holiday-banner
 ) {
-<<<<<<< HEAD
-  background: linear-gradient(170deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.04)) !important;
-  border-color: rgba(255, 255, 255, 0.20) !important;
-  border-radius: 18px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 20px -6px rgba(0, 0, 0, 0.18) !important;
-=======
   background: rgba(255, 255, 255, 0.055) !important;
   border-color: rgba(255, 255, 255, 0.13) !important;
   border-radius: 16px;
   box-shadow: none !important;
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 }
 
 /* 16x16 Pixel-Art Habitat Icons */

@@ -1,13 +1,8 @@
 import { pw, ph, frameScale, pRect, frameSmoothing, ctx, creatures } from './07-habitat-state.js';
 import { isLightMode } from './01-core-ui.js';
 import { findAvailableStimulus } from './creature-utils.js';
-<<<<<<< HEAD
-import { getGroundY } from './habitat-geometry.js';
-import { RasterBuffer } from './pixel-shaders.js';
-=======
 import { getReefFloorY, getReefCurrent } from './reef-diorama.js';
 import { pushGpuWaterRipple } from './pixel-gpu-engine.js';
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
 
 /* PIXELJELLYFISH — Show-Grade Translucent Bioluminescent Jellyfish Engine.
    - 8 unique real-ocean bioluminescent species morphs across 3 true 3D depth tiers (far / mid / near)
@@ -628,58 +623,6 @@ export class PixelJellyfish {
             this._surfInit = true;
             this._surf = jfCreateBellSurface();
         }
-<<<<<<< HEAD
-
-        const invBellW = 1 / Math.max(1, bellW);
-        const invBellH = 1 / Math.max(1, bellH);
-        const canalMidX = Math.round(bellW * 0.45);
-        const canalOuterX = Math.round(bellW * 0.80);
-        const coreTopY = -bellH * 0.75;
-
-        const jellyPal = [null, p.bellShade, p.bell, p.rim, p.core, p.gonad];
-        RasterBuffer.begin(this.x - 18, this.y - 18, 36, 36);
-
-        for (let dy = -bellH; dy <= 2; dy++) {
-            const ny = dy * invBellH;
-            const ny2 = ny * ny;
-            for (let dx = -bellW; dx <= bellW; dx++) {
-                const nx = dx * invBellW;
-                const distSq = nx * nx + ny2;
-
-                if (dy >= 1) {
-                    if (Math.abs(dx) > bellW - 1) continue;
-                    const lappetWave = Math.sin(dx * 1.4 + this.phase) > -0.1;
-                    if (dy === 2 && !lappetWave) continue;
-                } else if (distSq > 1.0) {
-                    continue;
-                }
-
-                let cIdx = 2;
-                const isApexCap = (dy <= -bellH + 2 && distSq <= 0.85);
-                const isOuterRim = (distSq > 0.76 && dy <= 0) || dy >= 1;
-                const isInnerCore = (distSq < 0.22 && dy < -1 && dy > coreTopY);
-                const isGonadRing = (distSq >= 0.22 && distSq <= 0.44 && dy < -1);
-                const adx = Math.abs(dx);
-                const isRadialCanal = (adx === 0 || adx === canalMidX || adx === canalOuterX);
-
-                if (isApexCap) {
-                    cIdx = 3;
-                } else if (isOuterRim) {
-                    cIdx = (dy === 2 || distSq > 0.88) ? 3 : 2;
-                } else if (isInnerCore) {
-                    cIdx = 4;
-                } else if (isGonadRing) {
-                    cIdx = (dx + dy) % 2 === 0 ? 5 : 2;
-                } else if (isRadialCanal && dy < 0) {
-                    cIdx = 3;
-                } else if (distSq > 0.48 && dy < 0) {
-                    cIdx = (dx + dy) % 2 === 0 ? 2 : 1;
-                }
-
-                const px = this.x + cos * (-dy) + perpX * dx;
-                const py = this.y + sin * (-dy) + perpY * dx;
-                RasterBuffer.plotWorld(px, py, cIdx);
-=======
         const bx = Math.round(this.x);
         const by = Math.round(this.y);
         if (this._surf && ctx && typeof ctx.drawImage === 'function') {
@@ -695,13 +638,11 @@ export class PixelJellyfish {
                 this._lastDrawContract = curContract;
                 this._lastDrawAngle = this.angle;
                 this._lastDrawBoost = curBoost;
->>>>>>> 760fc83 (Güncelleme: Tasarım Güncellemesi)
             }
             ctx.drawImage(this._surf.canvas, bx - JF_BUF_C, by - JF_BUF_C);
         } else {
             pRect(bx - 6, by - 5, 12, 8, p.bellMid);
         }
-        RasterBuffer.finalizeAndFlush(pRect, jellyPal, 0, true);
     }
 }
 
