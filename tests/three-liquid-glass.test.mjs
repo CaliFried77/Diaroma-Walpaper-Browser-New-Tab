@@ -9,7 +9,7 @@ import {
   FULLSCREEN_VERT_SRC,
   HDR_ENV_FRAG_SRC,
   OPTICAL_BLUR_FRAG_SRC,
-  LIQUID_GLASS_FRAG_SRC,
+  FROST_GLASS_FRAG_SRC,
 } from '../js/three-liquid-glass.js';
 import {
   getGpuEngineInfo,
@@ -43,9 +43,9 @@ test('self-hosted Three.js r187 bundle exports required WebGL2 classes without u
   assert.match(notices, /Three\.js/);
 });
 
-test('GLSL ES 3.00 Liquid Glass & HDR Environment shaders implement physical optical features', () => {
+test('GLSL ES 3.00 pixel-frost & HDR environment shaders compile-ready', () => {
   assert.ok(MAX_GLASS_RECTS >= 32, 'Must support all floating widgets, focus HUD and popovers simultaneously');
-  for (const src of [FULLSCREEN_VERT_SRC, HDR_ENV_FRAG_SRC, OPTICAL_BLUR_FRAG_SRC, LIQUID_GLASS_FRAG_SRC]) {
+  for (const src of [FULLSCREEN_VERT_SRC, HDR_ENV_FRAG_SRC, OPTICAL_BLUR_FRAG_SRC, FROST_GLASS_FRAG_SRC]) {
     assert.doesNotMatch(src, /^\s*#version\s+300\s+es/, 'RawShaderMaterial with glslVersion: THREE.GLSL3 prepends #version 300 es automatically');
     assert.match(src, /precision\s+highp\s+float;/);
   }
@@ -57,28 +57,14 @@ test('GLSL ES 3.00 Liquid Glass & HDR Environment shaders implement physical opt
     assert.ok(Math.max(...day.sun) > 3.5, `Day sun radiance must be HDR (>3.5) for biome ${id}`);
     assert.ok(Math.max(...night.sun) > 1.8, `Night moon/lantern radiance must be HDR (>1.8) for biome ${id}`);
   }
-  // Physical optical terms in LIQUID_GLASS_FRAG_SRC (zero metallic groove / zero heavy drop shadow!)
-  for (const term of [
-    'uPostTex',
-    'uSoftTex',
-    'uHdrEnvTex',
-    'uGlassMotion',
-    'refract(',
-    '1.484',
-    '1.500',
-    '1.518',
-    'sampleHdrEnvSoft',
-    'acesHighlight',
-    'ggxSpec',
-    'fresnel',
-    'fineRim',
-    'clickWave',
-  ]) {
-    assert.ok(LIQUID_GLASS_FRAG_SRC.includes(term), `LIQUID_GLASS_FRAG_SRC missing optical term: ${term}`);
+  // Pixel frost: blurred scene inside each rect, snapped to the scene's logical pixel grid
+  for (const term of ['uPostTex', 'uSoftTex', 'uPixelCss', 'uGlassBox', 'sdRoundBox', 'floor(pCss / cellSize)']) {
+    assert.ok(FROST_GLASS_FRAG_SRC.includes(term), `FROST_GLASS_FRAG_SRC missing frost term: ${term}`);
   }
-  assert.equal(LIQUID_GLASS_FRAG_SRC.includes('tirRing'), false, 'Metallic dark inner groove must remain removed');
-  assert.equal(LIQUID_GLASS_FRAG_SRC.includes('botArcGlow'), false, 'Bottom-stuck glare strip must remain removed');
-  assert.equal(LIQUID_GLASS_FRAG_SRC.includes('dropShadow'), false, 'Heavy exterior drop shadow must remain removed');
+  // The liquid-glass optics the redesign removed must not come back
+  for (const gone of ['refract(', 'fresnel', 'clickWave', 'ggxSpec', 'uHdrEnvTex']) {
+    assert.equal(FROST_GLASS_FRAG_SRC.includes(gone), false, `Liquid glass term returned: ${gone}`);
+  }
 });
 
 test('GPU engine exposes Three.js WebGL2 diagnostics and degrades gracefully in headless Node', () => {
@@ -117,9 +103,12 @@ test('dual targets (dist/ and dist-wallpaper/) bundle Three.js cleanly with unif
   assert.match(wpBundle, /new THREE\.WebGLRenderTarget/);
   assert.match(wpBundle, /glslVersion:\s*THREE\.GLSL3/);
 
+  // The old liquid-glass layers that forced every widget transparent are gone everywhere
   for (const [name, css] of [['base.css', baseCss], ['wallpaper.css', wpCss], ['web-studio.css', studioCss]]) {
-    assert.match(css, /body\.ag-webgl-liquid-active/, `${name} missing WebGL2 liquid glass active override`);
-    assert.match(css, /\.focus-stage-shell/, `${name} missing .focus-stage-shell WebGL2 glass coverage`);
-    assert.match(css, /\.popover-panel\.editorial-modal/, `${name} missing popover sheet WebGL2 glass coverage`);
+    assert.doesNotMatch(css, /ag-webgl-liquid-active[^{]*\{[^}]*background:\s*transparent/, `${name} still forces glass transparent`);
   }
+  assert.match(baseCss, /--frost-tint:/);
+  assert.match(baseCss, /body\.ag-webgl-liquid-active[^{]*\{[^}]*backdrop-filter:\s*none/);
+  const frostCss = await readFile(new URL('../css/frost.css', import.meta.url), 'utf8');
+  assert.match(frostCss, /\.cmdbar::before/);
 });

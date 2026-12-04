@@ -69,36 +69,9 @@
   --font-pixel: var(--we-pixel-font) !important;
   --font-pixelnum: var(--we-clock-font) !important;
 
-  /* Unified Weightless Dielectric Liquid Glass Tokens */
-  --we-glass-border: rgba(255, 255, 255, 0.20);
-  --we-glass-border-hover: rgba(255, 255, 255, 0.34);
-  --we-glass-bevel: inset 0 0.5px 0 0 rgba(255, 255, 255, 0.28);
-  --we-glass-shadow: 0 8px 22px -8px rgba(0, 0, 0, 0.16);
-  --we-glass-float-bg: rgba(16, 18, 22, 0.16);
-  --we-glass-float-scrim: linear-gradient(158deg, rgba(255, 255, 255, 0.06) 0%, rgba(16, 18, 22, 0.12) 100%);
-  --we-glass-pill-bg: rgba(16, 18, 22, 0.14);
-  --we-glass-pill-scrim: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(16, 18, 22, 0.10) 100%);
-  --we-glass-pill-scrim-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(20, 22, 28, 0.14) 100%);
-  --we-glass-plate-bg: rgba(16, 18, 22, 0.32);
-  --we-glass-plate-scrim: linear-gradient(158deg, rgba(255, 255, 255, 0.06) 0%, rgba(14, 16, 20, 0.20) 100%);
-  --we-glass-pocket-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
-  --we-glass-pocket-border: rgba(255, 255, 255, 0.12);
-}
-
-body.theme-light {
-  --we-glass-border: rgba(255, 255, 255, 0.32);
-  --we-glass-border-hover: rgba(255, 255, 255, 0.48);
-  --we-glass-bevel: inset 0 0.5px 0 0 rgba(255, 255, 255, 0.40);
-  --we-glass-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.12);
-  --we-glass-float-bg: rgba(20, 24, 30, 0.16);
-  --we-glass-float-scrim: linear-gradient(158deg, rgba(255, 255, 255, 0.12) 0%, rgba(18, 22, 28, 0.14) 100%);
-  --we-glass-pill-bg: rgba(20, 24, 30, 0.14);
-  --we-glass-pill-scrim: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(18, 22, 28, 0.14) 100%);
-  --we-glass-pill-scrim-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(22, 26, 32, 0.18) 100%);
-  --we-glass-plate-bg: rgba(18, 22, 28, 0.34);
-  --we-glass-plate-scrim: linear-gradient(158deg, rgba(255, 255, 255, 0.10) 0%, rgba(16, 20, 26, 0.22) 100%);
-  --we-glass-pocket-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
-  --we-glass-pocket-border: rgba(255, 255, 255, 0.16);
+  /* Inner pockets follow the frost wells (css/frost.css, css/base.css) */
+  --we-glass-pocket-bg: var(--well-bg);
+  --we-glass-pocket-border: var(--well-rim);
 }
 
 body[data-pixel-font="jersey20"] {
@@ -228,50 +201,6 @@ body.we-topbar-autohide:has(.popover-panel.open) .main-header .header-controls-r
 body.we-topbar-hidden .main-header .header-controls-left,
 body.we-topbar-hidden .main-header .header-controls-right > *:not(#weSettingsBtnWrapper) {
   display: none !important;
-}
-
-/* ==========================================================================
-   APPLE LIQUID GLASS TOP-BAR CAPSULES & POPOVER SHEETS
-   GPU-native backdrop-filter + masked Fresnel specular rim + spring physics.
-   ========================================================================== */
-.main-header .optical-pill.we-liquid-pill {
-  position: relative;
-  overflow: hidden;
-  height: 36px !important;
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-  border-radius: 9999px !important;
-  white-space: nowrap !important;
-  flex-shrink: 0 !important;
-  background: var(--ag-pill-bg) !important;
-  backdrop-filter: blur(calc(var(--ag-blur) - 3px)) saturate(var(--ag-sat)) brightness(var(--ag-bright)) !important;
-  -webkit-backdrop-filter: blur(calc(var(--ag-blur) - 3px)) saturate(var(--ag-sat)) brightness(var(--ag-bright)) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.12) !important;
-}
-
-.main-header .optical-pill.we-liquid-pill:hover {
-  background: var(--ag-pill-hover-bg) !important;
-  transform: translateY(-0.5px) scale(1.012) !important;
-}
-
-.main-header .optical-pill.we-liquid-pill.is-popover-open,
-.main-header .optical-pill.we-liquid-pill[aria-expanded="true"] {
-  background: var(--ag-pill-active-bg) !important;
-  border-color: rgba(255, 255, 255, 0.32) !important;
-  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.14) !important;
-}
-
-.main-header .optical-pill.we-liquid-pill > :where(*:not(canvas.glass-lens)) {
-  position: relative;
-  z-index: 3 !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
-}
-
-#airPurifierBtn {
-  gap: 6px !important;
-  padding-left: 11px !important;
-  padding-right: 12px !important;
 }
 
 /* Kept hidden cleanly so GPU backdrop-filter renders directly on each scrolling popover */
@@ -3203,82 +3132,4 @@ body.we-hide-system #weSystemWidget {
 .we-sys-compact-pill strong {
   color: rgba(255, 255, 255, 0.94);
   font-variant-numeric: tabular-nums;
-}
-
-/* ==========================================================================
-   THREE.JS WEBGL2 + GLSL ES 3.00 PHOTOREALISTIC LIQUID GLASS — WALLPAPER SYNC
-   Lets Three.js render 100% of curved meniscus Snell refraction, HDR environment
-   reflections, Fresnel catchlights & optical scattering across ALL widgets!
-   ========================================================================== */
-body.ag-webgl-liquid-active :is(
-  .main-header .optical-pill.we-liquid-pill,
-  .main-header .optical-pill.we-liquid-pill:hover,
-  .main-header .optical-pill.we-liquid-pill:active,
-  .main-header .optical-pill.we-liquid-pill.is-popover-open,
-  .main-header .optical-pill.we-liquid-pill[aria-expanded="true"],
-  #searchForm.optical-glass,
-  #shortcutsGrid .shortcut-card.optical-glass,
-  #shortcutsGrid .shortcut-card.optical-glass:hover,
-  #headlineBar.optical-glass,
-  #weMusicWidget.optical-glass,
-  #weSystemWidget.optical-glass,
-  #pinnedFocusBanner.optical-pill,
-  .focus-stage-shell,
-  .popover-panel.editorial-modal,
-  #shortcutModal .editorial-modal
-) {
-  background: transparent !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-}
-
-body.ag-webgl-liquid-active :is(
-  .main-header .optical-pill.we-liquid-pill,
-  #searchForm.optical-glass,
-  #shortcutsGrid .shortcut-card.optical-glass,
-  #headlineBar.optical-glass,
-  #weMusicWidget.optical-glass,
-  #weSystemWidget.optical-glass,
-  #pinnedFocusBanner.optical-pill,
-  .focus-stage-shell
-)::before,
-body.ag-webgl-liquid-active :is(
-  .main-header .optical-pill.we-liquid-pill,
-  #searchForm.optical-glass,
-  #shortcutsGrid .shortcut-card.optical-glass,
-  #headlineBar.optical-glass,
-  #weMusicWidget.optical-glass,
-  #weSystemWidget.optical-glass,
-  #pinnedFocusBanner.optical-pill,
-  .focus-stage-shell
-)::after {
-  display: none !important;
-}
-
-body.ag-webgl-liquid-active .desktop-launcher-drawer {
-  background: rgba(12, 14, 18, 0.22) !important;
-  backdrop-filter: blur(6px) saturate(135%) !important;
-  -webkit-backdrop-filter: blur(6px) saturate(135%) !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-}
-
-body.ag-webgl-liquid-active :is(
-  .popover-panel.editorial-modal .wx-stat-card,
-  .popover-panel.editorial-modal .wx-air-card,
-  .popover-panel.editorial-modal .wx-uv-card,
-  .popover-panel.editorial-modal .wx-moon-card,
-  .popover-panel.editorial-modal .wx-solar-card,
-  .popover-panel.editorial-modal .calendar-day-panel,
-  .popover-panel.editorial-modal .we-cal-section-card,
-  .popover-panel.editorial-modal .we-air-config-box,
-  .popover-panel.editorial-modal .we-biome-audio-toggles,
-  .we-sys-diorama-well,
-  .we-sys-compact-pill
-) {
-  background: rgba(255, 255, 255, 0.055) !important;
-  border-color: rgba(255, 255, 255, 0.13) !important;
-  box-shadow: none !important;
 }

@@ -3,11 +3,10 @@
      * Pass 0 (cached on biome/theme/weather change): Procedural HDR Equirectangular Environment Map
        -> hdrEnvTarget (THREE.WebGLRenderTarget, RGBM HDR radiance for realistic sky/sun reflections)
      * Pass 1: Biome pixel-art & water/caustic/lantern shader -> postTarget (THREE.WebGLRenderTarget)
-     * Pass 1B (half-res, active only when widgets visible): 2-pass separable optical scattering blur
+     * Pass 1B (quarter-res, active only when widgets visible): 2x separable blur
        -> blurTargetA / blurTargetB (THREE.WebGLRenderTarget)
-     * Pass 2: Photorealistic GLSL ES 3.00 Liquid Glass shader -> Screen
-       (3D convex dome & meniscus SDF, Snell's Law refraction, Cauchy chromatic dispersion,
-        Schlick Fresnel + HDR environment mapping, GGX specular, dynamic mouse/touch light & click ripples)
+     * Pass 2: Buzlu Kehribar pixel-frost compositor -> Screen
+       (blurred scene inside each widget rect, sampled on the scene's 3px pixel grid)
    - Graceful zero-noise fallback to Canvas2D in headless/Node/non-WebGL2 runtimes. */
 
 import * as THREE from '../vendor/three-r187.mjs';
@@ -17,7 +16,7 @@ import {
     FULLSCREEN_VERT_SRC,
     HDR_ENV_FRAG_SRC,
     OPTICAL_BLUR_FRAG_SRC,
-    LIQUID_GLASS_FRAG_SRC,
+    FROST_GLASS_FRAG_SRC,
 } from './three-liquid-glass.js';
 
 // ============================================================================
@@ -605,10 +604,6 @@ function updateHdrEnvMap(profileId, isLight, weatherId) {
     renderer.render(hdrEnvScene, quadCamera);
     renderer.setRenderTarget(null);
 
-    if (glassMaterial) {
-        glassMaterial.uniforms.uSunDir.value.copy(hdrEnvMaterial.uniforms.uSunDir.value);
-        glassMaterial.uniforms.uSunCol.value.set(pal.sun[0], pal.sun[1], pal.sun[2]);
-    }
 }
 
 function setupThreePipeline(canvasEl) {
@@ -722,26 +717,17 @@ function setupThreePipeline(canvasEl) {
         glassMaterial = new THREE.RawShaderMaterial({
             glslVersion: THREE.GLSL3,
             vertexShader: FULLSCREEN_VERT_SRC,
-            fragmentShader: LIQUID_GLASS_FRAG_SRC,
+            fragmentShader: FROST_GLASS_FRAG_SRC,
             depthTest: false,
             depthWrite: false,
             uniforms: {
                 uPostTex: { value: postTarget.texture },
                 uSoftTex: { value: blurTargetA.texture },
-                uHdrEnvTex: { value: hdrEnvTarget.texture },
                 uViewportSize: { value: new THREE.Vector2(1280, 720) },
-                uPointerPos: { value: new THREE.Vector2(-1000, -1000) },
-                uPointerVel: { value: new THREE.Vector2(0, 0) },
-                uGlassTime: { value: 0 },
-                uGlassRoughness: { value: glassRoughness },
-                uGlassTintAlpha: { value: glassTintAlpha },
-                uIsLight: { value: 0 },
-                uSunDir: { value: new THREE.Vector3(-0.46, 0.56, 0.69).normalize() },
-                uSunCol: { value: new THREE.Vector3(4.8, 4.5, 3.9) },
+                uPixelCss: { value: 3 },
                 uGlassCount: { value: 0 },
                 uGlassBox: { value: glassBoxes },
                 uGlassStyle: { value: glassStyles },
-                uGlassMotion: { value: glassMotion },
             },
         });
         glassScene = new THREE.Scene();
@@ -943,8 +929,9 @@ export function resizeGpuCompositor(logicalW, logicalH, cssW = 0, cssH = 0, deta
         postH = targetH;
         postTarget.setSize(postW, postH);
 
-        softW = Math.max(32, Math.round(postW * 0.5));
-        softH = Math.max(32, Math.round(postH * 0.5));
+        // Quarter-res frost target: cheaper and softer than half-res, the blur hides the lost detail.
+        softW = Math.max(32, Math.round(postW * 0.25));
+        softH = Math.max(32, Math.round(postH * 0.25));
         blurTargetA.setSize(softW, softH);
         blurTargetB.setSize(softW, softH);
     }
@@ -1010,29 +997,28 @@ export function presentGpuFrame(sourceCanvas, frameState = {}) {
 
     // Pass 1B (only when glass widgets are visible): Separable half-res optical scattering blur -> blurTargetA
     if (glassCount > 0 && softW > 0 && softH > 0) {
-        const blurSpread = 1.0 + glassRoughness * 1.65;
-        blurMaterial.uniforms.uSourceTex.value = postTarget.texture;
-        blurMaterial.uniforms.uTexelStep.value.set(blurSpread / softW, 0);
-        renderer.setRenderTarget(blurTargetB);
-        renderer.render(blurScene, quadCamera);
+        // Two separable passes so the frost reads as a smooth ~25px blur without tap ghosting.
+        const blurSpread = 1.0 + glassRoughness * 0.6;
+        let source = postTarget.texture;
+        for (let pass = 0; pass < 2; pass++) {
+            blurMaterial.uniforms.uSourceTex.value = source;
+            blurMaterial.uniforms.uTexelStep.value.set(blurSpread / softW, 0);
+            renderer.setRenderTarget(blurTargetB);
+            renderer.render(blurScene, quadCamera);
 
-        blurMaterial.uniforms.uSourceTex.value = blurTargetB.texture;
-        blurMaterial.uniforms.uTexelStep.value.set(0, blurSpread / softH);
-        renderer.setRenderTarget(blurTargetA);
-        renderer.render(blurScene, quadCamera);
+            blurMaterial.uniforms.uSourceTex.value = blurTargetB.texture;
+            blurMaterial.uniforms.uTexelStep.value.set(0, blurSpread / softH);
+            renderer.setRenderTarget(blurTargetA);
+            renderer.render(blurScene, quadCamera);
+            source = blurTargetA.texture;
+        }
     }
 
     // Pass 2: Photorealistic Three.js + GLSL ES 3.00 Liquid Glass Compositor -> Screen
     glassMaterial.uniforms.uPostTex.value = postTarget.texture;
     glassMaterial.uniforms.uSoftTex.value = blurTargetA.texture;
-    glassMaterial.uniforms.uHdrEnvTex.value = hdrEnvTarget.texture;
     glassMaterial.uniforms.uViewportSize.value.set(cssW, cssH);
-    glassMaterial.uniforms.uPointerPos.value.set(glassPointerX, glassPointerY);
-    glassMaterial.uniforms.uPointerVel.value.set(glassPointerVelX, glassPointerVelY);
-    glassMaterial.uniforms.uGlassTime.value = timeMs * 0.001;
-    glassMaterial.uniforms.uGlassRoughness.value = glassRoughness;
-    glassMaterial.uniforms.uGlassTintAlpha.value = glassTintAlpha;
-    glassMaterial.uniforms.uIsLight.value = isLight;
+    glassMaterial.uniforms.uPixelCss.value = cssW / lw;
     glassMaterial.uniforms.uGlassCount.value = glassCount;
 
     renderer.setRenderTarget(null);
